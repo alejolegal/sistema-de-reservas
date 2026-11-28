@@ -333,7 +333,7 @@ const Admin = (() => {
             UI.modal({
                 titulo: '¿Cancelar este turno?',
                 cuerpo: `<p>${Utils.esc(r.cliente_nombre)} · ${Utils.esc(Utils.fechaLarga(r.fecha))}, ${Booking.rango(r)}. El horario queda libre.</p>
-                    ${pagada ? `<label class="check"><input type="checkbox" id="c-reembolso" checked> Devolver la seña de ${Utils.moneda(r.monto_senia)} por Mercado Pago (automático)</label>` : ''}
+                    ${pagada ? `<label class="check"><input type="checkbox" id="c-reembolso"${Config.get().politicaReembolso === 'reembolso' ? ' checked' : ''}> Devolver la seña de ${Utils.moneda(r.monto_senia)} por Mercado Pago (tildalo si cancela el complejo, ej. por lluvia)</label>` : ''}
                     ${transferida ? `<p class="hint">La seña fue por transferencia: si corresponde, devolvela a mano.</p>` : ''}
                     <div class="field"><label for="c-motivo">Motivo (opcional, lo ve el cliente)</label><input type="text" id="c-motivo" maxlength="140" placeholder="Ej: lluvia, cancha en mantenimiento"></div>`,
                 botones: [
