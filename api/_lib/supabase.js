@@ -44,8 +44,10 @@ export async function reservaPorId(id) {
     return filas?.[0] || null;
 }
 
-export async function actualizarReserva(id, cambios) {
-    const filas = await pedir(`/rest/v1/reservas?id=eq.${id}`, {
+// filtro: condición extra de PostgREST (ej. '&estado=eq.pendiente_pago') para que el cambio
+// solo se aplique si la reserva sigue en ese estado (evita pisar un pago recién confirmado).
+export async function actualizarReserva(id, cambios, filtro = '') {
+    const filas = await pedir(`/rest/v1/reservas?id=eq.${id}${filtro}`, {
         method: 'PATCH', body: cambios, headers: { Prefer: 'return=representation' }
     });
     return filas?.[0] || null;

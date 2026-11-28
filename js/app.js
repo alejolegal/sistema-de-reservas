@@ -299,9 +299,9 @@
                     <span><strong>Transferencia</strong><small>Tenés ${cfg.minutosRetencionTransferencia} min para mandar el comprobante.</small></span></label>
             </fieldset>` : '';
 
-        const politica = cfg.politicaReembolso === 'reembolso'
+        const politica = (cfg.pagoMercadoPago ? 'El turno queda reservado cuando se acredita la seña. ' : '') + (cfg.politicaReembolso === 'reembolso'
             ? `Si cancelás hasta ${cfg.limiteHorasCancelacion} hs antes, te devolvemos la seña.`
-            : `La seña no se devuelve si cancelás.`;
+            : `La seña no se devuelve si cancelás.`);
 
         UI.modal({
             titulo: 'Confirmá tu turno',
@@ -381,7 +381,7 @@
                 </div>
                 <p class="hint centrado">El sistema todavía no tiene conectada la cuenta de Mercado Pago del complejo, así que este pago es <strong>simulado</strong>: no se cobra dinero. Cuando se conecte, acá se abre el checkout real.</p>`,
             botones: [
-                { texto: 'Abandonar pago', clase: 'btn-secundario', accion: () => { location.href = destino; return false; } },
+                { texto: 'Abandonar pago', clase: 'btn-secundario', accion: () => { location.href = `${destino}&abandono=1`; return false; } },
                 {
                     texto: 'Simular pago aprobado', clase: 'btn-mp',
                     accion: async (ctl, boton) => {

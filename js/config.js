@@ -8,7 +8,7 @@ const CONFIG_DEFAULT = Object.freeze({
     descuentoSegundaHora: 50,
     limiteHorasCancelacion: 3,
     politicaReembolso: 'reembolso',   // 'reembolso' | 'sin_reembolso'
-    minutosRetencionMP: 15,
+    minutosRetencionMP: 10,
     minutosRetencionTransferencia: 30,
     puntosPorHora: 10,
     horaApertura: 9,

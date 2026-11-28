@@ -28,6 +28,10 @@ const Booking = (() => {
     const senaPagada = (r) => ['aprobado', 'demo', 'confirmado_admin'].includes(r.pago_estado);
     const saldo = (r) => Math.max(0, (r.precio_total || 0) - (senaPagada(r) || r.metodo_pago === 'manual' ? r.monto_senia || 0 : 0));
     const vigente = (r) => ['confirmada', 'pendiente_pago'].includes(r.estado) && !terminada(r);
+    // Intento de pago con Mercado Pago que todavía no se pagó (o se abandonó): NO es una reserva.
+    // Se oculta en "Mis reservas" y en el panel; solo aparta el horario mientras dura el pago.
+    const esIntentoSinPagar = (r) => r.metodo_pago === 'mercadopago' && !r.mp_payment_id
+        && (r.estado === 'pendiente_pago' || r.estado === 'vencida');
 
     // ---------- Disponibilidad ----------
     // ctx = { ocupacion: [...filas de la función ocupacion()], cerradas: Set, ahora }
@@ -134,7 +138,7 @@ const Booking = (() => {
     }
 
     return {
-        ESTADOS, METODOS, PAGOS, inicio, fin, rango, terminada, estadoVisible, etiqueta, senaPagada, saldo, vigente,
+        ESTADOS, METODOS, PAGOS, inicio, fin, rango, terminada, estadoVisible, etiqueta, senaPagada, saldo, vigente, esIntentoSinPagar,
         cargarContexto, ocupante, estadoHora, horasConsecutivas, calcularPrecio, validarSeleccion, puedeCancelar,
         recordar, recordadas, cargarRecordadas, linkReserva, linkCalendario
     };
