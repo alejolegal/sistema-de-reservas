@@ -62,7 +62,7 @@ Tiempo: **10 minutos**. Se hace una sola vez. Hace falta:
 - **¿Dónde se ve la plata?** En la cuenta de Mercado Pago del complejo, como cualquier cobro.
 - **¿Cuánto cobra Mercado Pago?** La comisión estándar de Checkout Pro según el plazo de
   acreditación elegido en la cuenta (se configura en Mercado Pago, no en la web).
-- **¿Y si alguien paga tarde?** El turno se guarda 15 minutos (configurable). Si paga después y el
+- **¿Y si alguien paga tarde?** El turno se aparta 5 minutos (configurable). Si paga después y el
   horario ya lo tomó otro, el panel avisa "seña a devolver".
 - **¿Por qué no aparece Rapipago/Pago Fácil?** Están desactivados a propósito: tardan días en
   acreditarse y el turno no puede quedar trabado.
