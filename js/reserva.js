@@ -18,10 +18,15 @@
         if (!reserva) return;
         Booking.recordar(id, token);
 
-        // Volvió de Mercado Pago: confirmamos el pago sin esperar al aviso automático.
+        // Volvió de Mercado Pago (o del pago de demostración).
+        const estadoMP = String(params.get('collection_status') || params.get('status') || '').toLowerCase();
         const volvioDeMP = params.has('payment_id') || params.has('collection_status') || params.has('status');
-        if (reserva.estado === 'pendiente_pago' && reserva.metodo_pago === 'mercadopago' && (volvioDeMP || Config.servidor().modoPago === 'mercadopago')) {
-            verificarPago();
+        const volvioSinPagar = params.has('abandono') || ['null', 'rejected', 'failure', 'cancelled'].includes(estadoMP);
+        const esperandoMP = reserva.estado === 'pendiente_pago' && reserva.metodo_pago === 'mercadopago';
+        if (esperandoMP && volvioSinPagar) {
+            await liberar();            // no pagó: el horario se libera al instante
+        } else if (esperandoMP && (volvioDeMP || Config.servidor().modoPago === 'mercadopago')) {
+            verificarPago();            // pagó: confirmamos sin esperar al aviso automático
         }
         if (params.has('nuevo') && reserva.estado === 'confirmada') festejar();
         history.replaceState(null, '', Booking.linkReserva(reserva, token));
@@ -49,6 +54,15 @@
         if (reserva.estado === 'pendiente_pago' && ++intentosVerificacion < 15) setTimeout(verificarPago, 4000);
     }
 
+    async function liberar() {
+        try {
+            const { reserva: r } = await Db.api('abandonar', { id, token });
+            reserva = { ...reserva, ...r };
+            render();
+            if (r.estado === 'confirmada') festejar();
+        } catch (_) { /* si falla, igual vence sola a los pocos minutos */ }
+    }
+
     function noEncontrada() {
         const main = document.getElementById('contenido');
         main.innerHTML = `<div class="estado-vacio"><div class="estado-icono" aria-hidden="true">?</div>
@@ -72,8 +86,12 @@
         const HEROES = {
             confirmada: ['ok', '✓', '¡Turno confirmado!', 'Te esperamos. Llegá 10 minutos antes.'],
             jugada: ['neutro', '⚽', 'Turno jugado', '¡Gracias por venir!'],
-            pendiente_pago: ['espera', '⏳', r.metodo_pago === 'transferencia' ? 'Falta la transferencia' : 'Esperando el pago', ''],
-            vencida: ['mal', '✕', 'Se venció el plazo de pago', 'El horario se liberó. Podés reservar de nuevo.'],
+            pendiente_pago: r.metodo_pago === 'transferencia'
+                ? ['espera', '⏳', 'Falta la transferencia', '']
+                : ['espera', '⏳', 'Falta pagar para reservar', 'El turno queda reservado recién cuando se acredita la seña.'],
+            vencida: r.motivo === 'Pago no completado'
+                ? ['mal', '✕', 'No se completó el pago', 'El turno no quedó reservado. Si querés, intentalo de nuevo.']
+                : ['mal', '✕', 'Se venció el plazo de pago', 'El turno no quedó reservado. Podés intentarlo de nuevo.'],
             cancelada: ['mal', '✕', 'Reserva cancelada', r.motivo || '']
         };
         const [tono, icono, titulo, sub] = HEROES[visible] || HEROES.cancelada;
@@ -94,7 +112,7 @@
         let pago = '';
         if (r.estado === 'pendiente_pago') {
             pago = `<div class="pago-pendiente">
-                <p>Tu horario está guardado por <strong class="cuenta-regresiva" data-vence="${Utils.esc(r.vence_en)}">--:--</strong>. Si no se paga a tiempo, se libera.</p>
+                <p>Te apartamos el horario por <strong class="cuenta-regresiva" data-vence="${Utils.esc(r.vence_en)}">--:--</strong>. Si no se paga a tiempo, se libera.</p>
                 ${r.metodo_pago === 'transferencia' ? htmlTransferencia(r) : htmlPagarMP(r)}
             </div>`;
         }

@@ -100,7 +100,7 @@ const Admin = (() => {
         const ocupacion = capacidad ? Math.round((horasHoy / capacidad) * 100) : 0;
         const facturacion = deHoy.reduce((s, r) => s + r.precio_total, 0);
         const aCobrar = deHoy.filter((r) => !r.saldo_cobrado).reduce((s, r) => s + Booking.saldo(r), 0);
-        const pendientes = reservas.filter((r) => r.estado === 'pendiente_pago').length;
+        const pendientes = reservas.filter((r) => r.estado === 'pendiente_pago' && !Booking.esIntentoSinPagar(r)).length;
         const semana = reservas.filter((r) => r.estado === 'confirmada').length;
 
         const kpi = (valor, etiqueta, extra = '') => `<div class="kpi ${extra}"><strong>${valor}</strong><span>${etiqueta}</span></div>`;
@@ -147,6 +147,9 @@ const Admin = (() => {
                 const r = activas.find((x) => x.cancha_id === c.id && x.hora_inicio === h);
                 if (r) {
                     for (let i = 1; i < r.horas; i++) cubiertas.add(`${c.id}|${h + i}`);
+                    if (Booking.esIntentoSinPagar(r)) {
+                        return `<td rowspan="${r.horas}" class="celda-libre"><span class="pagando" title="Alguien está pagando este horario en Mercado Pago. Si no paga, se libera solo.">⏳ Alguien está pagando…</span></td>`;
+                    }
                     return `<td rowspan="${r.horas}" class="celda-turno">${htmlTurno(r)}</td>`;
                 }
                 if (cierre || pasado) return `<td class="celda-libre pasado"><span aria-hidden="true">—</span></td>`;
@@ -203,6 +206,7 @@ const Admin = (() => {
         if (agendaPendiente !== pedido) return;
 
         const filas = reservas.filter((r) => {
+            if (Booking.esIntentoSinPagar(r) && !['pendiente_pago', 'vencida'].includes(estado)) return false;
             if (estado === 'vigentes' && !Booking.vigente(r)) return false;
             if (estado === 'saldo' && !(r.estado === 'confirmada' && !r.saldo_cobrado && Booking.saldo(r) > 0)) return false;
             if (['pendiente_pago', 'confirmada', 'cancelada', 'vencida'].includes(estado) && r.estado !== estado) return false;
@@ -469,8 +473,6 @@ const Admin = (() => {
                 if (r.estado === 'confirmada' && recien && r.metodo_pago === 'mercadopago') {
                     UI.toast(`💰 Nueva reserva pagada: ${r.cliente_nombre} · ${r.cancha_nombre} · ${Utils.fechaCorta(r.fecha)} ${Utils.hhmm(r.hora_inicio)}`);
                     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
-                } else if (p.eventType === 'INSERT' && r.estado === 'pendiente_pago') {
-                    UI.toast(`⏳ ${r.cliente_nombre} está pagando ${r.cancha_nombre} · ${Utils.fechaCorta(r.fecha)} ${Utils.hhmm(r.hora_inicio)}`, 'aviso');
                 }
                 actualizar();
             })

@@ -74,6 +74,7 @@
             return;
         }
 
+        reservas = reservas.filter((r) => !Booking.esIntentoSinPagar(r));
         const { vigentes, resto } = ordenar(reservas);
         if (!reservas.length) {
             contenedor.innerHTML = `<div class="vacio"><p>${usuario ? 'Todavía no tenés reservas.' : 'No hay reservas hechas desde este celular.'}</p><a class="btn" href="index.html">Reservar un turno</a></div>`;

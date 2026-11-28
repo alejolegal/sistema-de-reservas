@@ -202,3 +202,4 @@
     .admin-titulo-der { width: 100%; justify-content: space-between; }
 }
 .kpi strong { white-space: nowrap; font-size: clamp(1.1rem, 2.2vw, 1.6rem); }
+.pagando { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 46px; border: 1px dashed #e3c58a; border-radius: 8px; color: #8a6a2b; font-size: .76rem; font-weight: 600; background: #fffaf0; text-align: center; padding: .25rem; }
