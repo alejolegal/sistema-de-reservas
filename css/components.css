@@ -200,3 +200,6 @@ a.reserva-card:hover { border-color: var(--azul); }
 .invitado .acciones-fila { display: flex; gap: .5rem; flex-wrap: wrap; }
 .sub-titulo { font-size: 1.05rem; margin: .5rem 0 .75rem; }
 .vacio .btn { margin-top: .75rem; }
+.torneos-acciones { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1.25rem; }
+.torneos-acciones .btn[hidden], .torneos-desc[hidden] { display: none; }
+.torneos-wrapper { align-items: flex-start; }

@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Torneos y comunidad | Un Show Más</title>
+    <title>Torneos | Un Show Más</title>
+    <meta name="robots" content="noindex">
     <meta name="theme-color" content="#03045E">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
@@ -18,21 +19,19 @@
 
     <main id="contenido" class="container torneos-wrapper">
         <section class="torneos-card">
-            <span class="torneos-badge">Próximamente</span>
-            <h1 class="torneos-title">Gran Torneo Relámpago de Penales</h1>
+            <span class="torneos-badge">En desarrollo</span>
+            <h1 class="torneos-title">Torneos: muy pronto</h1>
             <p class="torneos-desc">
-                Muy pronto habilitaremos las inscripciones para nuestro primer campeonato de penales del complejo.
-                Habrá premios en efectivo, copas y sorpresas para todos los participantes.
+                Estamos preparando los torneos del complejo. Cuando tengamos fechas, formato e inscripciones,
+                los vas a encontrar acá.
             </p>
-            <div class="torneos-detalles">
-                <h2>Detalles preliminares</h2>
-                <ul>
-                    <li>Categorías: Libre (masculino y femenino)</li>
-                    <li>Formato: pareja (arquero + pateador)</li>
-                    <li>Inscripción online: próximamente desde esta web</li>
-                </ul>
+            <p class="torneos-desc" id="torneos-aviso" hidden>
+                ¿Te interesa jugar? Escribinos y te avisamos apenas abramos la inscripción.
+            </p>
+            <div class="torneos-acciones">
+                <a id="torneos-whatsapp" class="btn btn-whatsapp" target="_blank" rel="noopener" hidden>Quiero que me avisen</a>
+                <a href="index.html" class="btn btn-secundario">Reservar una cancha</a>
             </div>
-            <a href="index.html" class="btn">Volver a reservar canchas</a>
         </section>
     </main>
 
@@ -45,7 +44,16 @@
     <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/ui.js"></script>
-    <script>document.addEventListener('DOMContentLoaded', () => UI.arrancar('torneos', () => {}));</script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => UI.arrancar('torneos', () => {
+            const cfg = Config.get();
+            if (!cfg.whatsapp) return;
+            const boton = document.getElementById('torneos-whatsapp');
+            boton.href = Utils.linkWhatsApp(cfg.whatsapp, `Hola, me interesa participar de los torneos de ${cfg.nombreComplejo}. Avisenme cuando abran la inscripción.`);
+            boton.hidden = false;
+            document.getElementById('torneos-aviso').hidden = false;
+        }));
+    </script>
 </body>
 
 </html>
