@@ -1,13 +1,13 @@
 /* css/main.css - Base: variables, tipografía, estructura, botones, formularios, modales. */
 
 :root {
-    /* ---- Marca "Un Show Más" (sale del logo: césped, cinta, pelota, Mordecai) ---- */
+    /* ---- Marca "Un Show Más" (sale del logo: banda verde, cinta, pelota y contornos) ---- */
     --marca: #15702c;          /* verde principal: botones, títulos, enlaces fuertes */
     --marca-2: #0f5a22;        /* hover del verde principal */
     --marca-oscuro: #0c2a14;   /* encabezado y superficies oscuras (contornos del logo) */
     --acento: #3cc80a;         /* verde lima de la banda del logo (solo con texto oscuro) */
     --acento-suave: #e6f6dc;   /* fondos suaves verdes */
-    --celeste: #84a8d8;        /* celeste de Mordecai (detalles decorativos) */
+    --celeste: #84a8d8;        /* celeste de apoyo (detalles decorativos, uso mínimo) */
     --enlace: #1d5fa8;         /* enlaces e información */
     --suave: #eef4ea;          /* fondos de apoyo (resúmenes, chips) */
 
