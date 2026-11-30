@@ -134,7 +134,7 @@ const UI = (() => {
         host.innerHTML = `
             <div class="header-inner">
                 <a class="brand" href="index.html" aria-label="${Utils.esc(nombre)}, ir al inicio">
-                    <img src="assets/logo-mark.svg" alt="" width="44" height="44">
+                    <img class="brand-logo" src="assets/img/marca/logo-160.webp" alt="" width="54" height="48">
                     <span class="brand-text"><strong>${Utils.esc(nombre)}</strong><small>${Utils.esc(tipos || 'Reservas online')}</small></span>
                 </a>
                 <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu">Menú</button>

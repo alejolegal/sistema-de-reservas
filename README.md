@@ -26,6 +26,12 @@ reserve en un minuto desde el celular.
 - Canchas, precios, horarios, días cerrados, seña, promo 2.ª hora, política de devolución, etc.
 - Exportar todo a CSV/Excel o JSON.
 
+## Marca y colores
+
+Los colores salen del logo y están definidos **una sola vez** en `css/main.css` (`:root`):
+`--marca` (verde principal), `--marca-oscuro` (encabezado), `--acento` (verde lima de la banda, siempre
+con texto oscuro), `--celeste` (detalles), `--enlace`. Para cambiar la paleta se tocan solo esas variables.
+
 ## Arquitectura
 
 ```
@@ -55,6 +61,11 @@ api/  reservar · pago-demo · verificar-pago · mp-webhook · cancelar · admin
       _lib/ (supabase, mercadopago, http)
 supabase/migrations/   esquema SQL completo (tablas, reglas, funciones, tareas automáticas)
 vendor/                supabase-js 2.119.0 (copia local, sin CDN)
+assets/img/            TODAS las imágenes del sitio, ordenadas por carpeta
+  marca/               logo-original.svg (fuente, no se publica) · logo-160/640.webp (encabezado e inicio)
+                       favicon-32/48/96.png (pestaña) · apple-touch-icon.png · icono-192/512.png (app)
+                       compartir.jpg (vista previa al compartir el link por WhatsApp)
+  (canchas/, torneos/, … para imágenes futuras)
 ```
 
 ## Variables de entorno (Vercel → Settings → Environment Variables)

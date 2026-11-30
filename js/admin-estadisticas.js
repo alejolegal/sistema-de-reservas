@@ -80,6 +80,7 @@ const AdminEstadisticas = (() => {
         const kpis = `<div class="kpis kpis-chicos">
             ${kpi(Utils.moneda(m.facturacion), 'Facturación', delta(m.facturacion, a.facturacion))}
             ${kpi(m.turnos, 'Turnos jugados o reservados', delta(m.turnos, a.turnos))}
+            ${kpi(m.horas, 'Horas alquiladas', delta(m.horas, a.horas))}
             ${kpi(`${Math.round(m.ocupacion)}%`, 'Ocupación de las canchas', delta(m.ocupacion, a.ocupacion))}
             ${kpi(Utils.moneda(m.seniasOnline), 'Señas cobradas online')}
             ${kpi(m.clientes, 'Clientes distintos', delta(m.clientes, a.clientes))}

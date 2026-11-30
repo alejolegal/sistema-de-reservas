@@ -6,8 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Panel de gestión | Un Show Más</title>
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#03045E">
-    <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+    <meta name="theme-color" content="#0c2a14">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/marca/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/img/marca/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="assets/img/marca/favicon-96.png">
+    <link rel="apple-touch-icon" href="assets/img/marca/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/components.css">
@@ -169,12 +172,12 @@
             <div class="card-box">
                 <h2 class="perfil-sec-title">Horarios</h2>
                 <form id="form-horarios" onsubmit="return false" novalidate>
-                    <div class="form-grid">
-                        <div class="field"><label for="h-apertura">Primer turno (hora)</label><input type="number" id="h-apertura" min="0" max="23" required></div>
-                        <div class="field"><label for="h-cierre">Fin del último turno (24 = medianoche)</label><input type="number" id="h-cierre" min="1" max="24" required></div>
-                        <div class="field"><label for="h-dias">Días de anticipación para reservar</label><input type="number" id="h-dias" min="1" max="60" required></div>
-                        <div class="field"><label for="h-max">Máximo de horas seguidas</label><input type="number" id="h-max" min="1" max="4" required></div>
-                        <div class="field"><label for="h-tolerancia">Minutos para reservar un turno ya empezado</label><input type="number" id="h-tolerancia" min="0" max="59" required></div>
+                    <div class="form-grid cols-5">
+                        <div class="field"><label for="h-apertura">Abre (1.er turno)</label><input type="number" id="h-apertura" min="0" max="23" required></div>
+                        <div class="field"><label for="h-cierre">Cierra (24 = medianoche)</label><input type="number" id="h-cierre" min="1" max="24" required></div>
+                        <div class="field"><label for="h-dias">Días para reservar antes</label><input type="number" id="h-dias" min="1" max="60" required></div>
+                        <div class="field"><label for="h-max">Máx. horas seguidas</label><input type="number" id="h-max" min="1" max="4" required></div>
+                        <div class="field"><label for="h-tolerancia">Tolerancia (min)</label><input type="number" id="h-tolerancia" min="0" max="59" required></div>
                     </div>
                     <button type="submit" class="btn">Guardar horarios</button>
                 </form>
@@ -197,41 +200,45 @@
             <form id="form-ajustes" onsubmit="return false" novalidate>
                 <div class="card-box">
                     <h2 class="perfil-sec-title">Seña, cancelaciones y promociones</h2>
-                    <div class="form-grid">
+                    <div class="form-grid cols-3">
                         <div class="field"><label for="a-senia">Monto de la seña ($)</label><input type="number" id="a-senia" min="0" step="500" required></div>
-                        <div class="field"><label for="a-cancelacion">Se puede cancelar hasta (horas antes)</label><input type="number" id="a-cancelacion" min="0" max="168" required></div>
+                        <div class="field"><label for="a-cancelacion">Cancelar hasta (horas antes)</label><input type="number" id="a-cancelacion" min="0" max="168" required></div>
                         <div class="field">
                             <label for="a-politica">Si el cliente cancela a tiempo</label>
                             <select id="a-politica">
-                                <option value="reembolso">Se le devuelve la seña automáticamente</option>
+                                <option value="reembolso">Se le devuelve la seña</option>
                                 <option value="sin_reembolso">No se devuelve la seña</option>
                             </select>
                         </div>
-                        <div class="field"><label for="a-retencion-mp">Minutos para completar el pago con Mercado Pago</label><input type="number" id="a-retencion-mp" min="5" max="60" required></div>
+                        <div class="field"><label for="a-retencion-mp">Minutos para pagar (Mercado Pago)</label><input type="number" id="a-retencion-mp" min="5" max="60" required></div>
                         <div class="field"><label for="a-descuento">Descuento en la 2.ª hora (%)</label><input type="number" id="a-descuento" min="0" max="100" required></div>
-                        <div class="field field-check"><label class="check"><input type="checkbox" id="a-descuento-activo"> Promo de 2.ª hora activa</label></div>
-                        <div class="field"><label for="a-puntos">Puntos por hora (clientes con cuenta)</label><input type="number" id="a-puntos" min="0" required></div>
-                        <div class="field field-check"><label class="check"><input type="checkbox" id="a-nombres"> Mostrar "Juan P. juega a las 20" en la web</label></div>
+                        <div class="field"><label for="a-puntos">Puntos por hora (con cuenta)</label><input type="number" id="a-puntos" min="0" required></div>
+                    </div>
+                    <div class="opciones">
+                        <label class="opcion"><input type="checkbox" id="a-descuento-activo"><span><strong>Promo de 2.ª hora activa</strong><small>Aplica el descuento de arriba al reservar 2 horas seguidas.</small></span></label>
+                        <label class="opcion"><input type="checkbox" id="a-nombres"><span><strong>Mostrar quién juega</strong><small>En la web se ve "Juan P. juega a las 20".</small></span></label>
                     </div>
                 </div>
                 <div class="card-box">
                     <h2 class="perfil-sec-title">Medios de pago</h2>
-                    <div class="form-grid">
-                        <div class="field field-check"><label class="check"><input type="checkbox" id="a-mp"> Mercado Pago (recomendado: confirma solo)</label></div>
-                        <div class="field field-check"><label class="check"><input type="checkbox" id="a-transf"> Transferencia (hay que confirmarla a mano)</label></div>
+                    <div class="opciones">
+                        <label class="opcion"><input type="checkbox" id="a-mp"><span><strong>Mercado Pago</strong><small>Recomendado: el turno se confirma solo al pagar.</small></span></label>
+                        <label class="opcion"><input type="checkbox" id="a-transf"><span><strong>Transferencia</strong><small>Hay que confirmar cada pago a mano desde el panel.</small></span></label>
+                    </div>
+                    <div class="form-grid cols-2">
                         <div class="field"><label for="a-alias">Alias para transferencias</label><input type="text" id="a-alias" maxlength="40"></div>
                         <div class="field"><label for="a-retencion">Minutos para mandar el comprobante</label><input type="number" id="a-retencion" min="5" max="1440" required></div>
                     </div>
                 </div>
                 <div class="card-box">
                     <h2 class="perfil-sec-title">El complejo</h2>
-                    <div class="form-grid">
+                    <div class="form-grid cols-4">
                         <div class="field"><label for="a-nombre">Nombre</label><input type="text" id="a-nombre" maxlength="40" required></div>
-                        <div class="field"><label for="a-whatsapp">WhatsApp (con 54 9, ej: 5493415551234)</label><input type="tel" id="a-whatsapp" inputmode="numeric"></div>
+                        <div class="field"><label for="a-whatsapp">WhatsApp (ej: 5493794789285)</label><input type="tel" id="a-whatsapp" inputmode="numeric"></div>
                         <div class="field"><label for="a-direccion">Dirección (para "Cómo llegar")</label><input type="text" id="a-direccion" maxlength="120"></div>
                         <div class="field"><label for="a-instagram">Instagram (sin @)</label><input type="text" id="a-instagram" maxlength="40"></div>
                     </div>
-                    <div class="field"><label for="a-aviso">Aviso destacado en la web (opcional)</label><input type="text" id="a-aviso" maxlength="280" placeholder="Ej: Este sábado cerramos a las 20 hs por el torneo"></div>
+                    <div class="field"><label for="a-aviso">Aviso destacado en la web (opcional)</label><input type="text" id="a-aviso" maxlength="280" placeholder="Ej: Este sábado cerramos a las 20 hs"></div>
                 </div>
                 <p id="ajustes-error" class="error-msg" role="alert" hidden></p>
                 <div class="barra-guardar"><button type="submit" class="btn">Guardar ajustes</button></div>
