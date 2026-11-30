@@ -30,7 +30,7 @@
 .cancha-card { background: var(--blanco); border: 1px solid var(--borde); border-radius: 18px; overflow: hidden; box-shadow: var(--sombra); }
 .cancha-head { padding: 1.25rem 1.25rem 1rem; color: #fff; background: linear-gradient(135deg, var(--marca-oscuro), var(--marca)); position: relative; }
 .cancha-head.tema-1 { background: linear-gradient(135deg, #0f4d1c, #187a26); }
-.cancha-head.tema-2 { background: linear-gradient(135deg, #1d4f8a, #2a6fb8); }
+.cancha-head.tema-2 { background: linear-gradient(135deg, #10160e, #2b3a27); }
 .cancha-head h3 { color: #fff; font-size: 1.3rem; margin-bottom: .25rem; }
 .chip { display: inline-block; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); padding: .15rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .5rem; }
 .price { font-size: 1.7rem; font-weight: 800; margin: 0; }
@@ -140,7 +140,7 @@ form[hidden] { display: none; }
 .chip-promo.chico { font-size: .68rem; padding: 0 .4rem; }
 .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1.25rem; margin-top: 2rem; }
 .info-grid .reglas-card { margin: 0; }
-.cta-fijo { background: linear-gradient(135deg, #1d4f8a, #2a6fb8); color: #fff; border-radius: var(--radio); padding: 1.25rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.cta-fijo { background: linear-gradient(135deg, var(--marca-oscuro), var(--marca)); color: #fff; border-radius: var(--radio); padding: 1.25rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
 .cta-fijo[hidden] { display: none; }
 .cta-fijo h2 { color: #fff; font-size: 1.2rem; margin: 0; }
 .cta-fijo p { margin: 0 0 .5rem; opacity: .95; }
