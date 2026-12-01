@@ -46,7 +46,7 @@ Navegador (HTML + CSS + JS, sin compilación)
 
 - **La regla anti-reservas-dobles vive en la base** (`EXCLUDE USING gist`): aunque dos personas
   paguen el mismo horario en el mismo segundo, entra una sola.
-- Un turno queda apartado 5 min mientras se paga (configurable). Si vuelve sin pagar se libera al instante; si cierra la app, a los 5 min. Cada WhatsApp puede tener 1 solo pago en curso (uno nuevo reemplaza al anterior) y cada conexión 2.
+- **Gana el que paga primero:** ir a pagar no aparta el horario. El turno queda reservado al instante cuando se acredita el pago. Si dos personas pagan el mismo horario, entra la primera y a la segunda se le devuelve la plata automáticamente por Mercado Pago (`api/_lib/pagos.js`).
 - Si un pago llega tarde y el horario ya se ocupó, la reserva queda marcada "seña a devolver"
   y aparece un aviso en el panel.
 - Todas las fechas son **hora de Argentina**, sin importar el reloj del celular.

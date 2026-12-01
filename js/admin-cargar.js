@@ -1,25 +1,47 @@
 // js/admin-cargar.js - "Cargar turno": reservas que llegan por WhatsApp, teléfono o en persona.
-// Pensado para usarse rápido desde el celular: se toca cancha, día y horario libre, y listo.
+// Pensado para usarse rápido en computadora y en celular: se toca cancha, día y horario libre, y listo.
 // Al guardar ofrece mandarle la confirmación al cliente por WhatsApp con el link de su comprobante.
 
-(() => {
+const AdminCargar = (() => {
     const $ = (id) => document.getElementById(id);
-    const DIAS_VISIBLES = 14;
+    const SEMANAS = 2;
     const estado = { cancha: null, fecha: null, hora: null, horas: 1 };
     let ctx = null;
     let conocidos = [];
+    let precarga = null;
+
+    // Abre la sección con datos ya cargados (desde la grilla o desde un cliente)
+    function abrir(datos = {}) {
+        precarga = datos;
+        Admin.activar('cargar');
+    }
 
     async function render() {
         const canchas = Config.canchasActivas();
-        if (!estado.cancha || !canchas.some((c) => c.id === estado.cancha)) estado.cancha = canchas[0]?.id || null;
-        if (!estado.fecha || estado.fecha < Utils.hoyISO()) estado.fecha = Utils.hoyISO();
         $('cg-listo').hidden = true;
         $('form-cargar').hidden = false;
-        conocidos = await Admin.cargarClientesConocidos().catch(() => []);
-        $('cg-clientes').innerHTML = conocidos.map((c) => `<option value="${Utils.esc(c.cliente_nombre)}" label="${Utils.esc(c.cliente_telefono)}"></option>`).join('');
+
+        if (precarga) {
+            const p = precarga;
+            precarga = null;
+            if (p.cancha) estado.cancha = p.cancha;
+            if (p.fecha) estado.fecha = p.fecha;
+            estado.hora = p.hora ?? null;
+            estado.horas = 1;
+            if (p.nombre !== undefined) $('cg-nombre').value = p.nombre;
+            if (p.telefono !== undefined) $('cg-tel').value = p.telefono;
+        }
+        if (!estado.cancha || !canchas.some((c) => c.id === estado.cancha)) estado.cancha = canchas[0]?.id || null;
+        if (!estado.fecha || estado.fecha < Utils.hoyISO()) estado.fecha = Utils.hoyISO();
+
         renderCanchas();
         renderDias();
         await cargarHorarios();
+        Admin.cargarClientesConocidos().then((lista) => {
+            conocidos = lista;
+            $('cg-clientes').innerHTML = lista.map((c) => `<option value="${Utils.esc(c.cliente_nombre)}" label="${Utils.esc(c.cliente_telefono)}"></option>`).join('');
+        }).catch(() => {});
+        if (!$('cg-nombre').value) $('cg-nombre').focus({ preventScroll: true });
     }
 
     function renderCanchas() {
@@ -28,12 +50,17 @@
             || '<p class="vacio">No hay canchas activas.</p>';
     }
 
+    // Calendario de 2 semanas (lunes a domingo): todo a la vista, sin barras de desplazamiento.
     function renderDias() {
         const hoy = Utils.hoyISO();
-        $('cg-dias').innerHTML = Array.from({ length: DIAS_VISIBLES }, (_, i) => {
-            const iso = Utils.sumarDias(hoy, i);
-            const etiqueta = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : Utils.fechaCorta(iso);
-            return `<button type="button" class="btn-dia${iso === estado.fecha ? ' active' : ''}" data-fecha="${iso}" aria-pressed="${iso === estado.fecha}">${etiqueta}</button>`;
+        const offset = (Utils.diaSemana(hoy) + 6) % 7; // 0 = lunes
+        const inicio = Utils.sumarDias(hoy, -offset);
+        $('cg-dias').innerHTML = Array.from({ length: SEMANAS * 7 }, (_, i) => {
+            const iso = Utils.sumarDias(inicio, i);
+            const dia = Number(iso.slice(8));
+            if (iso < hoy) return `<span class="dia-cal pasado" aria-hidden="true">${dia}</span>`;
+            const etiqueta = iso === hoy ? 'Hoy' : Utils.fechaLarga(iso);
+            return `<button type="button" class="dia-cal${iso === estado.fecha ? ' active' : ''}${iso === hoy ? ' hoy' : ''}" data-fecha="${iso}" aria-pressed="${iso === estado.fecha}" aria-label="${Utils.esc(etiqueta)}">${dia}${iso === hoy ? '<small>hoy</small>' : ''}</button>`;
         }).join('');
     }
 
@@ -64,7 +91,7 @@
                 const marcado = tramo.includes(h);
                 return `<button type="button" class="slot libre${marcado ? ' seleccionado' : ''}" data-hora="${h}" aria-pressed="${marcado}">${Utils.hhmm(h)}</button>`;
             }
-            const texto = { ocupado: 'Ocupado', fijo: 'Fijo', reservando: 'Pagando', vencido: 'Pasó' }[e] || '';
+            const texto = { ocupado: 'Ocupado', fijo: 'Fijo', reservando: 'Ocupado', vencido: 'Pasó' }[e] || '';
             return `<button type="button" class="slot ${e}" disabled>${Utils.hhmm(h)}<small>${texto}</small></button>`;
         }).join('');
         $('cg-duracion').innerHTML = cfg.maxHorasReserva > 1
@@ -79,12 +106,19 @@
         const p = Booking.calcularPrecio(cancha, estado.horas);
         const tipo = $('cg-pago').value;
         const pagado = tipo === 'senia' ? p.senia : tipo === 'otro' ? Math.min(Math.max(0, Number($('cg-monto').value) || 0), p.total) : 0;
-        return { cancha, total: p.total, pagado, resta: p.total - pagado };
+        return { cancha, total: p.total, senia: p.senia, pagado, resta: p.total - pagado };
     }
 
     function renderResumen() {
-        $('cg-monto-campo').hidden = $('cg-pago').value !== 'otro';
+        const tipo = $('cg-pago').value;
+        $('cg-monto-campo').hidden = tipo !== 'otro';
+        document.querySelectorAll('#cg-pago-opciones [data-pago]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.pago === tipo);
+            b.setAttribute('aria-pressed', String(b.dataset.pago === tipo));
+        });
         const c = calculo();
+        const seniaBtn = document.querySelector('#cg-pago-opciones [data-pago="senia"]');
+        seniaBtn.textContent = c ? `Pagó la seña (${Utils.moneda(c.senia)})` : 'Pagó la seña';
         $('cg-resumen').innerHTML = c
             ? `<strong>${Utils.esc(c.cancha.nombre)}</strong> · ${Utils.esc(Utils.fechaAmigable(estado.fecha))} · ${Booking.rango({ hora_inicio: estado.hora, horas: estado.horas })}<br>
                Total ${Utils.moneda(c.total)} · Pagó ${Utils.moneda(c.pagado)} · <strong>Resta ${Utils.moneda(c.resta)}</strong>`
@@ -101,7 +135,6 @@
         if (telefono && (telefono.length < 8 || telefono.length > 13)) { mostrar('Revisá el WhatsApp: con característica, sin 0 ni 15.'); $('cg-tel').focus(); return; }
         const c = calculo();
         if (!c) { mostrar('Elegí un horario libre.'); return; }
-        if (estado.horas > 1 && !Booking.horasConsecutivas(estado.hora, estado.horas)) { mostrar('Ese horario no tiene esa cantidad de horas seguidas.'); return; }
         mostrar('');
 
         const notas = ['Cargado desde el panel', $('cg-notas').value.trim()].filter(Boolean).join('. ');
@@ -116,6 +149,7 @@
             cargarHorarios();
             return;
         }
+        Admin.olvidarClientes();
         mostrarListo(r, c);
         Admin.refrescar();
     }
@@ -148,11 +182,13 @@
         });
         $('cg-listo').querySelector('[data-otro]').addEventListener('click', () => {
             $('form-cargar').reset();
+            $('cg-pago').value = '0';
             estado.hora = null;
+            estado.horas = 1;
             render();
-            $('cg-nombre').focus();
         });
         $('cg-listo').querySelector('[data-ver-grilla]').addEventListener('click', () => Admin.activar('grilla'));
+        $('cg-listo').scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -192,7 +228,14 @@
             }
             renderHorarios();
         });
-        ['cg-pago', 'cg-monto'].forEach((id) => $(id).addEventListener('input', renderResumen));
+        $('cg-pago-opciones').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-pago]');
+            if (!b) return;
+            $('cg-pago').value = b.dataset.pago;
+            renderResumen();
+            if (b.dataset.pago === 'otro') $('cg-monto').focus();
+        });
+        $('cg-monto').addEventListener('input', renderResumen);
         $('cg-nombre').addEventListener('change', () => {
             const c = conocidos.find((x) => x.cliente_nombre === $('cg-nombre').value);
             if (c && !$('cg-tel').value) $('cg-tel').value = c.cliente_telefono;
@@ -203,4 +246,5 @@
     // Al refrescarse el panel (cada minuto o cuando entra una reserva) solo se actualizan los horarios libres.
     const refrescar = () => { if (!$('form-cargar').hidden && estado.cancha) cargarHorarios(); };
     Admin.registrar('cargar', { render, refrescar });
+    return { abrir };
 })();

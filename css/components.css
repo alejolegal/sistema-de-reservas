@@ -208,3 +208,22 @@ a.reserva-card:hover { border-color: var(--enlace); }
 .hero-logo { display: block; width: min(300px, 70vw); height: auto; margin: 0 auto .75rem; filter: drop-shadow(0 8px 18px rgba(12, 42, 20, .18)); }
 .auth-logo { display: block; width: 110px; height: auto; margin: 0 auto .5rem; }
 @media (max-width: 720px) { .hero-logo { width: min(210px, 56vw); } }
+
+/* ---------- Carrusel de días: deslizar con el dedo o flechas en computadora ---------- */
+.carrusel { position: relative; }
+.carrusel .dias-slider { scroll-behavior: smooth; padding-bottom: 0; }
+.carrusel.con-mas .dias-slider { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+.carrusel.con-mas.con-menos .dias-slider { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 85%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 85%, transparent); }
+.carrusel.con-menos:not(.con-mas) .dias-slider { -webkit-mask-image: linear-gradient(to right, transparent, #000 15%); mask-image: linear-gradient(to right, transparent, #000 15%); }
+.carrusel-btn { display: none; position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--borde); background: var(--blanco); color: var(--marca); font-size: 1.2rem; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(12, 42, 20, .15); z-index: 2; }
+.carrusel-btn:hover { background: var(--suave); }
+.carrusel-btn.prev { left: -6px; }
+.carrusel-btn.next { right: -6px; }
+@media (hover: hover) and (pointer: fine) {
+    .carrusel.con-menos .carrusel-btn.prev, .carrusel.con-mas .carrusel-btn.next { display: flex; align-items: center; justify-content: center; }
+}
+@media (hover: hover) and (pointer: fine) {
+    .carrusel.con-mas, .carrusel.con-menos { padding: 0 30px; }
+    .carrusel-btn.prev { left: 0; }
+    .carrusel-btn.next { right: 0; }
+}

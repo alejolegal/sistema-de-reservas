@@ -191,7 +191,7 @@
             <div class="cancha-body">
                 ${feed}
                 <p class="etiqueta-campo">Elegí el día</p>
-                <div class="dias-slider" role="group" aria-label="Días disponibles">${dias}</div>
+                <div class="carrusel"><button type="button" class="carrusel-btn prev" data-carrusel="-1" aria-label="Ver días anteriores">‹</button><div class="dias-slider" role="group" aria-label="Días disponibles">${dias}</div><button type="button" class="carrusel-btn next" data-carrusel="1" aria-label="Ver más días">›</button></div>
                 ${cuerpo}
             </div>`;
         return { html, itemsFeed };
@@ -299,7 +299,7 @@
                     <span><strong>Transferencia</strong><small>Tenés ${cfg.minutosRetencionTransferencia} min para mandar el comprobante.</small></span></label>
             </fieldset>` : '';
 
-        const politica = (cfg.pagoMercadoPago ? 'El turno queda reservado cuando se acredita la seña. ' : '') + (cfg.politicaReembolso === 'reembolso'
+        const politica = (cfg.pagoMercadoPago ? 'El turno se reserva al instante cuando se acredita el pago: gana quien paga primero. ' : '') + (cfg.politicaReembolso === 'reembolso'
             ? `Si cancelás hasta ${cfg.limiteHorasCancelacion} hs antes, te devolvemos la seña.`
             : `La seña no se devuelve si cancelás.`);
 

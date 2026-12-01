@@ -62,8 +62,8 @@ Tiempo: **10 minutos**. Se hace una sola vez. Hace falta:
 - **¿Dónde se ve la plata?** En la cuenta de Mercado Pago del complejo, como cualquier cobro.
 - **¿Cuánto cobra Mercado Pago?** La comisión estándar de Checkout Pro según el plazo de
   acreditación elegido en la cuenta (se configura en Mercado Pago, no en la web).
-- **¿Y si alguien paga tarde?** El turno se aparta 5 minutos (configurable). Si paga después y el
-  horario ya lo tomó otro, el panel avisa "seña a devolver".
+- **¿Y si dos personas pagan el mismo horario?** Gana la que paga primero: el turno se reserva al
+  instante con el primer pago acreditado y a la otra persona se le devuelve la plata automáticamente.
 - **¿Por qué no aparece Rapipago/Pago Fácil?** Están desactivados a propósito: tardan días en
   acreditarse y el turno no puede quedar trabado.
 - **Quiero volver al modo demostración:** borrar `MP_ACCESS_TOKEN` en Vercel y hacer Redeploy.

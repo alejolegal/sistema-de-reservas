@@ -205,3 +205,10 @@ details.plegable > summary::-webkit-details-marker { display: none; }
 .opcion strong { display: block; color: var(--texto); }
 .opcion small { display: block; color: var(--texto-suave); font-size: .82rem; }
 .field[hidden] { display: none; }
+
+/* ---------- Sin barras de desplazamiento visibles ----------
+   Las tiras horizontales se mueven deslizando con el dedo (celular/trackpad)
+   y, en computadora, con flechas (ver .carrusel en components.css). */
+.dias-slider, .admin-tabs, .grilla-wrap, .tabla-wrap, .calor-wrap { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain; }
+.dias-slider::-webkit-scrollbar, .admin-tabs::-webkit-scrollbar, .grilla-wrap::-webkit-scrollbar,
+.tabla-wrap::-webkit-scrollbar, .calor-wrap::-webkit-scrollbar { display: none; }
