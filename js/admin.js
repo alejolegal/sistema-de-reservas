@@ -56,7 +56,9 @@ const Admin = (() => {
 
     async function refrescar() {
         await Promise.allSettled([renderKpis(), renderGrilla(), revisarDevoluciones()]);
-        if (pestanaActual !== 'grilla' && modulos[pestanaActual]?.render) modulos[pestanaActual].render();
+        // Cada sección decide cómo refrescarse (ej. "Cargar turno" no borra lo que se está escribiendo).
+        const m = modulos[pestanaActual];
+        if (pestanaActual !== 'grilla' && m) (m.refrescar || m.render)();
     }
 
     async function revisarDevoluciones() {
@@ -268,7 +270,9 @@ const Admin = (() => {
         }
         if (['cancelada', 'vencida'].includes(r.estado) && !Booking.terminada(r)) botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="reactivar">Reactivar turno</button>');
         if (r.pago_estado === 'reembolso_pendiente') botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="devuelta">Ya devolví la seña</button>');
-        if (vigente) botones.push('<button type="button" class="btn btn-sm btn-peligro" data-acc="cancelar">Cancelar turno</button>');
+        // El perfil Control solo cancela turnos cargados a mano (WhatsApp / mostrador / transferencia).
+        const puedeCancelar = Auth.esDuenio() || ['manual', 'transferencia'].includes(r.metodo_pago);
+        if (vigente && puedeCancelar) botones.push('<button type="button" class="btn btn-sm btn-peligro" data-acc="cancelar">Cancelar turno</button>');
 
         const ctl = UI.modal({
             titulo: 'Detalle del turno',
@@ -328,7 +332,7 @@ const Admin = (() => {
 
     function cancelarTurno(r) {
         return new Promise((resolve) => {
-            const pagada = Booking.senaPagada(r) && r.pago_estado !== 'confirmado_admin';
+            const pagada = Auth.esDuenio() && Booking.senaPagada(r) && r.pago_estado !== 'confirmado_admin';
             const transferida = r.pago_estado === 'confirmado_admin';
             UI.modal({
                 titulo: '¿Cancelar este turno?',
@@ -390,7 +394,7 @@ const Admin = (() => {
                     <div class="field"><label for="m-hora">Horario</label><select id="m-hora"></select></div>
                     <div class="field"><label for="m-horas">Duración</label><select id="m-horas">${Array.from({ length: cfg.maxHorasReserva }, (_, i) => `<option value="${i + 1}">${i + 1} hora${i ? 's' : ''}</option>`).join('')}</select></div>
                     <div class="field"><label for="m-senia">Seña que ya cobraste ($)</label><input type="number" id="m-senia" min="0" step="500" value="0"></div>
-                    <div class="field field-check"><label class="check"><input type="checkbox" id="m-fijo"> Repetir todas las semanas (turno fijo)</label></div>
+                    ${Auth.esDuenio() ? '<div class="field field-check"><label class="check"><input type="checkbox" id="m-fijo"> Repetir todas las semanas (turno fijo)</label></div>' : ''}
                 </form>
                 <datalist id="m-clientes">${conocidos.map((c) => `<option value="${Utils.esc(c.cliente_nombre)}" label="${Utils.esc(c.cliente_telefono)}"></option>`).join('')}</datalist>
                 <p id="m-resumen" class="resumen-linea"></p>
@@ -423,9 +427,9 @@ const Admin = (() => {
             if (opcion) el('m-hora').value = opcion.value;
             const cancha = Config.canchaPorId(canchaId);
             const p = Booking.calcularPrecio(cancha, Number(el('m-horas').value));
-            el('m-resumen').textContent = `Total ${Utils.moneda(p.total)}${p.descuento ? ' (con promo)' : ''}. ${el('m-fijo').checked ? `Se reservará todos los ${Utils.DIAS[Utils.diaSemana(f)]} a esta hora.` : ''}`;
+            el('m-resumen').textContent = `Total ${Utils.moneda(p.total)}${p.descuento ? ' (con promo)' : ''}. ${el('m-fijo')?.checked ? `Se reservará todos los ${Utils.DIAS[Utils.diaSemana(f)]} a esta hora.` : ''}`;
         }
-        ['m-cancha', 'm-fecha', 'm-horas', 'm-fijo'].forEach((id) => el(id).addEventListener('change', actualizar));
+        ['m-cancha', 'm-fecha', 'm-horas', 'm-fijo'].forEach((id) => el(id)?.addEventListener('change', actualizar));
         actualizar();
         el('m-nombre').focus();
     }
@@ -443,7 +447,7 @@ const Admin = (() => {
         };
         try {
             await UI.conBoton(boton, 'Guardando…', async () => {
-                if (el('m-fijo').checked) {
+                if (el('m-fijo')?.checked) {
                     const res = await AdminFijos.crear({ ...datos, dia_semana: Utils.diaSemana(datos.fecha), desde: datos.fecha });
                     UI.toast(`Turno fijo creado: ${res.creadas} turno(s) reservados.`);
                 } else {

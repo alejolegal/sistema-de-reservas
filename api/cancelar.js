@@ -14,10 +14,15 @@ export default manejador(['POST'], async (req) => {
     if (!r) throw new ErrorUsuario('Reserva no encontrada.', 404);
 
     const usuario = await usuarioDesdeToken(tokenBearer(req));
-    const staff = ['empleado', 'duenio'].includes(usuario?.rol);
+    const staff = ['control', 'duenio'].includes(usuario?.rol);
+    const duenio = usuario?.rol === 'duenio';
     const duenioDeLaReserva = (usuario && r.usuario_id === usuario.id) || (b.token && b.token === r.token);
     if (!staff && !duenioDeLaReserva) throw new ErrorUsuario('No tenés permisos para cancelar esta reserva.', 403);
     if (!['confirmada', 'pendiente_pago'].includes(r.estado)) throw new ErrorUsuario('Esta reserva ya no se puede cancelar.');
+    // El perfil Control solo cancela turnos cargados a mano (WhatsApp / mostrador), nunca los pagados online.
+    if (staff && !duenio && !duenioDeLaReserva && !['manual', 'transferencia'].includes(r.metodo_pago)) {
+        throw new ErrorUsuario('Solo el dueño puede cancelar turnos pagados online o turnos fijos.', 403);
+    }
 
     const cfg = await ajustes();
     const limite = Number(cfg.limiteHorasCancelacion ?? 3);
@@ -29,7 +34,7 @@ export default manejador(['POST'], async (req) => {
 
     // ¿Se devuelve la seña?
     const pagada = ['aprobado', 'demo'].includes(r.pago_estado);
-    const devolver = pagada && (staff ? b.reembolsar !== false : cfg.politicaReembolso !== 'sin_reembolso');
+    const devolver = pagada && (staff ? (duenio && b.reembolsar === true) : cfg.politicaReembolso !== 'sin_reembolso');
     let pagoEstado = r.pago_estado;
     let aviso = null;
 

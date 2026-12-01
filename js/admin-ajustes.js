@@ -54,8 +54,8 @@
                 let cuenta = '<small class="muted">Sin cuenta</small>';
                 if (p) {
                     if (p.rol === 'duenio') cuenta = '<span class="badge badge-activa">Dueño</span>';
-                    else if (duenio) cuenta = `<select data-rol="${Utils.esc(p.id)}" aria-label="Rol de ${Utils.esc(c.nombre)}"><option value="cliente"${p.rol === 'cliente' ? ' selected' : ''}>Cliente</option><option value="empleado"${p.rol === 'empleado' ? ' selected' : ''}>Empleado</option></select>`;
-                    else cuenta = p.rol === 'empleado' ? 'Empleado' : 'Cliente';
+                    else if (duenio) cuenta = `<select data-rol="${Utils.esc(p.id)}" aria-label="Rol de ${Utils.esc(c.nombre)}"><option value="cliente"${p.rol === 'cliente' ? ' selected' : ''}>Cliente</option><option value="control"${p.rol === 'control' ? ' selected' : ''}>Control</option></select>`;
+                    else cuenta = p.rol === 'control' ? 'Control' : 'Cliente';
                     cuenta += `<br><small>${Utils.numero(p.puntos)} pts</small>`;
                 }
                 const wa = Utils.linkWhatsApp(c.telefono, `Hola ${c.nombre.split(' ')[0]}, te escribimos de ${Config.get().nombreComplejo}.`);
@@ -382,7 +382,7 @@
             if (!s) return;
             try {
                 await Db.rpc('cambiar_rol', { p_usuario: s.dataset.rol, p_rol: s.value });
-                UI.toast(s.value === 'empleado' ? 'Ahora es empleado: puede usar el panel.' : 'Rol actualizado.');
+                UI.toast(s.value === 'control' ? 'Listo: ahora tiene perfil de Control (ve turnos y clientes, y carga reservas).' : 'Rol actualizado.');
             } catch (err) { UI.toast(err.message, 'error'); }
             renderClientes();
         });
@@ -396,7 +396,7 @@
             if (k) nuevaClave(k.dataset.clave);
         });
 
-        if (!$('lista-canchas')) return; // empleado: no ve estas secciones
+        if (!$('lista-canchas')) return; // por seguridad (el perfil Control no ve estas secciones)
         $('btn-nueva-cancha').addEventListener('click', nuevaCancha);
         $('lista-canchas').addEventListener('submit', (e) => { e.preventDefault(); guardarCancha(e.target); });
         $('lista-canchas').addEventListener('click', (e) => {

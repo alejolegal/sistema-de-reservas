@@ -10,7 +10,7 @@ const Booking = (() => {
         cancelada: { texto: 'Cancelada', clase: 'badge-cancelada' },
         vencida: { texto: 'Pago vencido', clase: 'badge-cancelada' }
     };
-    const METODOS = { mercadopago: 'Mercado Pago', transferencia: 'Transferencia', manual: 'Mostrador', fijo: 'Turno fijo' };
+    const METODOS = { mercadopago: 'Mercado Pago', transferencia: 'Transferencia', manual: 'WhatsApp / mostrador', fijo: 'Turno fijo' };
     const PAGOS = {
         pendiente: 'Pago pendiente', aprobado: 'Seña pagada (Mercado Pago)', demo: 'Seña pagada (demostración)',
         en_cancha: 'Se paga en la cancha', manual: 'Cargada en el mostrador', confirmado_admin: 'Transferencia confirmada',

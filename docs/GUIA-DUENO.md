@@ -44,10 +44,18 @@ Ese día no se puede reservar. Si ya había turnos, cancelalos desde la grilla.
 - WhatsApp, dirección (aparece "Cómo llegar"), Instagram.
 - **Aviso destacado**: un cartel arriba de todo en la web (ej. "Este sábado cerramos a las 20").
 
-## Empleados
-Pedile al empleado que se cree una cuenta en la web. Después, en **Clientes**, buscalo y
-cambiá su rol a **Empleado**: va a poder usar la grilla, la agenda y los turnos fijos,
-pero no cambiar precios ni ajustes.
+## Perfil de Control (la gente que trabaja en el complejo)
+Pedile que se cree una cuenta en la web. Después, en **Clientes**, buscala y cambiá su rol a
+**Control**. Con ese perfil puede:
+- ver la **grilla** y la **agenda**: quién alquila, a qué hora y quién pagó la seña online;
+- **cargar turnos** que llegan por WhatsApp, teléfono o en persona (pestaña *Cargar turno*), y
+  mandarle al cliente la confirmación por WhatsApp con un toque;
+- ver los **clientes** y escribirles por WhatsApp;
+- marcar "cobré el resto", "no vinieron" y dejar notas;
+- cancelar **solo** los turnos cargados a mano.
+
+No puede: cancelar ni devolver turnos pagados online, manejar turnos fijos, ver estadísticas,
+cambiar precios, horarios, ajustes ni roles.
 
 ## Si un cliente olvidó su contraseña
 **Clientes** → buscalo → **Nueva contraseña** → pasásela por WhatsApp.

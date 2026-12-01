@@ -40,9 +40,10 @@
 
         <div class="admin-tabs" role="tablist" aria-label="Secciones del panel">
             <button type="button" role="tab" class="admin-tab" data-tab="grilla">Grilla del día</button>
+            <button type="button" role="tab" class="admin-tab" data-tab="cargar">Cargar turno</button>
             <button type="button" role="tab" class="admin-tab" data-tab="agenda">Agenda</button>
-            <button type="button" role="tab" class="admin-tab" data-tab="fijos">Turnos fijos</button>
-            <button type="button" role="tab" class="admin-tab" data-tab="estadisticas">Estadísticas</button>
+            <button type="button" role="tab" class="admin-tab" data-tab="fijos" data-duenio>Turnos fijos</button>
+            <button type="button" role="tab" class="admin-tab" data-tab="estadisticas" data-duenio>Estadísticas</button>
             <button type="button" role="tab" class="admin-tab" data-tab="clientes">Clientes</button>
             <button type="button" role="tab" class="admin-tab" data-tab="canchas" data-duenio>Canchas y horarios</button>
             <button type="button" role="tab" class="admin-tab" data-tab="ajustes" data-duenio>Ajustes y cobros</button>
@@ -63,6 +64,49 @@
             <div id="g-resumen" class="resumen-dia"></div>
             <div id="grilla" class="grilla-wrap"></div>
             <p class="hint">Tocá un horario libre para cargar una reserva, o un turno para ver el detalle, cobrar el saldo o cancelarlo.</p>
+        </section>
+
+        <!-- CARGAR TURNO (reservas que llegan por WhatsApp, teléfono o en persona) -->
+        <section class="admin-panel" id="panel-cargar" role="tabpanel" hidden>
+            <div class="card-box cargar">
+                <h2 class="perfil-sec-title">Cargar un turno</h2>
+                <p class="muted">Para las reservas que llegan por WhatsApp, por teléfono o en persona. En 4 pasos queda reservado y nadie más lo puede tomar.</p>
+                <form id="form-cargar" onsubmit="return false" novalidate>
+                    <p class="paso-titulo"><span>1</span> ¿Quién reserva?</p>
+                    <div class="form-grid cols-2">
+                        <div class="field"><label for="cg-nombre">Nombre y apellido</label><input type="text" id="cg-nombre" list="cg-clientes" autocomplete="off" required maxlength="80"></div>
+                        <div class="field"><label for="cg-tel">WhatsApp</label><input type="tel" id="cg-tel" inputmode="numeric" placeholder="Ej: 3794789285"></div>
+                    </div>
+                    <datalist id="cg-clientes"></datalist>
+
+                    <p class="paso-titulo"><span>2</span> ¿Qué cancha y qué día?</p>
+                    <div id="cg-canchas" class="chips-elegir" role="group" aria-label="Cancha"></div>
+                    <div id="cg-dias" class="dias-slider" role="group" aria-label="Día"></div>
+
+                    <p class="paso-titulo"><span>3</span> ¿A qué hora y cuánto tiempo?</p>
+                    <div id="cg-horas" class="horarios-grid"></div>
+                    <div id="cg-duracion" class="duracion"></div>
+
+                    <p class="paso-titulo"><span>4</span> ¿Pagó seña?</p>
+                    <div class="form-grid cols-2">
+                        <div class="field">
+                            <label for="cg-pago">Seña</label>
+                            <select id="cg-pago">
+                                <option value="0">No pagó seña</option>
+                                <option value="senia">Pagó la seña</option>
+                                <option value="otro">Pagó otro monto</option>
+                            </select>
+                        </div>
+                        <div class="field" id="cg-monto-campo" hidden><label for="cg-monto">Monto que pagó ($)</label><input type="number" id="cg-monto" min="0" step="500"></div>
+                    </div>
+                    <div class="field"><label for="cg-notas">Nota (opcional)</label><input type="text" id="cg-notas" maxlength="140" placeholder="Ej: reservó por WhatsApp, traen pelota"></div>
+
+                    <div id="cg-resumen" class="resumen-linea" aria-live="polite"></div>
+                    <p id="cg-error" class="error-msg" role="alert" hidden></p>
+                    <button type="submit" class="btn btn-block" id="cg-guardar">Guardar turno</button>
+                </form>
+                <div id="cg-listo" hidden></div>
+            </div>
         </section>
 
         <!-- AGENDA -->
@@ -265,6 +309,7 @@
     <script src="js/booking.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/admin.js"></script>
+    <script src="js/admin-cargar.js"></script>
     <script src="js/admin-fijos.js"></script>
     <script src="js/admin-estadisticas.js"></script>
     <script src="js/admin-ajustes.js"></script>
