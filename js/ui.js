@@ -250,5 +250,33 @@ const UI = (() => {
         new MutationObserver(Utils.debounce(actualizarCarruseles, 50)).observe(document.documentElement, { childList: true, subtree: true });
     }
 
-    return { modal, alerta, confirmar, toast, iniciarPagina, montarEncabezado, arrancar, conBoton };
+    // ---------- Paginador (listas largas divididas en páginas: 1 · 2 · 3 · 4) ----------
+    // Devuelve qué parte de la lista mostrar y el HTML de los botones. Los botones llevan
+    // data-pagina="n": cada lista escucha el clic y vuelve a dibujarse en esa página.
+    function paginador({ total, pagina = 1, porPagina = 25, etiqueta = 'resultados' }) {
+        const paginas = Math.max(1, Math.ceil(total / porPagina));
+        const actual = Math.min(Math.max(1, pagina), paginas);
+        const desde = (actual - 1) * porPagina;
+        const hasta = Math.min(total, desde + porPagina);
+        if (paginas === 1) return { pagina: actual, desde, hasta, html: total > 5 ? `<p class="paginador-info">${total} ${etiqueta}</p>` : '' };
+
+        // Números visibles: primera, última y las cercanas a la actual (1 … 4 5 6 … 12)
+        const numeros = [...new Set([1, paginas, actual - 1, actual, actual + 1].filter((n) => n >= 1 && n <= paginas))].sort((a, b) => a - b);
+        const botones = [];
+        numeros.forEach((n, i) => {
+            if (i && n - numeros[i - 1] > 1) botones.push('<span class="paginador-salto" aria-hidden="true">…</span>');
+            botones.push(`<button type="button" class="paginador-num${n === actual ? ' active' : ''}" data-pagina="${n}"${n === actual ? ' aria-current="page"' : ''} aria-label="Página ${n}">${n}</button>`);
+        });
+        const html = `<nav class="paginador" aria-label="Páginas">
+            <p class="paginador-info">Mostrando ${desde + 1} a ${hasta} de ${total} ${etiqueta}</p>
+            <div class="paginador-botones">
+                <button type="button" class="paginador-flecha" data-pagina="${actual - 1}"${actual === 1 ? ' disabled' : ''} aria-label="Página anterior">‹<span class="paginador-txt"> Anterior</span></button>
+                ${botones.join('')}
+                <button type="button" class="paginador-flecha" data-pagina="${actual + 1}"${actual === paginas ? ' disabled' : ''} aria-label="Página siguiente"><span class="paginador-txt">Siguiente </span>›</button>
+            </div>
+        </nav>`;
+        return { pagina: actual, desde, hasta, html };
+    }
+
+    return { modal, alerta, confirmar, toast, iniciarPagina, montarEncabezado, arrancar, conBoton, paginador };
 })();

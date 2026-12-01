@@ -245,3 +245,21 @@
 .dia-cal.pasado { border-style: dashed; color: #b7c0ae; background: transparent; cursor: default; }
 .cargar #cg-horas { margin-top: .25rem; }
 #cg-pago-opciones { margin-bottom: .5rem; }
+
+/* ---------- Paginador ---------- */
+.paginador { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border-top: 1px solid var(--borde); background: var(--blanco); }
+.paginador-info { margin: 0; color: var(--texto-suave); font-size: .88rem; }
+p.paginador-info { padding: .6rem 1rem; }
+.paginador .paginador-info { padding: 0; }
+.paginador-botones { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.paginador-num, .paginador-flecha { min-width: 40px; min-height: 40px; padding: 0 .7rem; border-radius: 10px; border: 1px solid var(--borde); background: var(--blanco); font: inherit; font-weight: 600; color: var(--texto); cursor: pointer; }
+.paginador-num:hover, .paginador-flecha:hover:not(:disabled) { background: var(--suave); }
+.paginador-num.active { background: var(--marca); border-color: var(--marca); color: #fff; }
+.paginador-flecha:disabled { opacity: .4; cursor: default; }
+.paginador-salto { color: var(--texto-suave); padding: 0 .15rem; }
+@media (max-width: 720px) {
+    .paginador { flex-direction: column; align-items: stretch; text-align: center; }
+    .paginador-botones { justify-content: center; }
+    .paginador-num, .paginador-flecha { min-height: 44px; }
+}
+@media (max-width: 480px) { .paginador-txt { display: none; } .paginador-botones { flex-wrap: nowrap; } }

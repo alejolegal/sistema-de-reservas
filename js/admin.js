@@ -187,6 +187,7 @@ const Admin = (() => {
     }
 
     let agendaPendiente = null;
+    let paginaAgenda = 1;
     async function renderAgenda() {
         const desde = $('f-desde').value || Utils.hoyISO();
         const hasta = $('f-hasta').value || desde;
@@ -218,10 +219,12 @@ const Admin = (() => {
         });
 
         if (!filas.length) { $('lista-agenda').innerHTML = '<p class="vacio">No hay reservas con estos filtros.</p>'; return; }
+        const pag = UI.paginador({ total: filas.length, pagina: paginaAgenda, porPagina: 25, etiqueta: 'turnos' });
+        paginaAgenda = pag.pagina;
         $('lista-agenda').innerHTML = `
             <table class="tabla tabla-clic">
                 <thead><tr><th>Turno</th><th>Cancha</th><th>Cliente</th><th>Pago</th><th>Estado</th></tr></thead>
-                <tbody>${filas.map((r) => {
+                <tbody>${filas.slice(pag.desde, pag.hasta).map((r) => {
                     const e = Booking.etiqueta(r);
                     return `<tr data-reserva="${Utils.esc(r.id)}" tabindex="0">
                         <td data-label="Turno"><strong>${Utils.esc(Utils.fechaCorta(r.fecha))}</strong><br>${Booking.rango(r)}</td>
@@ -231,7 +234,7 @@ const Admin = (() => {
                         <td data-label="Estado"><span class="badge ${e.clase}">${e.texto}</span>${r.estado === 'confirmada' && !r.saldo_cobrado && Booking.saldo(r) ? `<br><small>Saldo ${Utils.moneda(Booking.saldo(r))}</small>` : ''}</td>
                     </tr>`;
                 }).join('')}</tbody>
-            </table>`;
+            </table>${pag.html}`;
     }
 
     // ---------- Detalle de un turno ----------
@@ -417,9 +420,15 @@ const Admin = (() => {
             if (libre) AdminCargar.abrir({ cancha: libre.dataset.cancha, hora: Number(libre.dataset.hora), fecha: fechaGrilla });
         });
 
-        ['f-desde', 'f-hasta', 'f-cancha', 'f-estado'].forEach((id) => $(id).addEventListener('change', renderAgenda));
-        $('f-buscar').addEventListener('input', Utils.debounce(renderAgenda, 300));
-        $('lista-agenda').addEventListener('click', (e) => { const f = e.target.closest('[data-reserva]'); if (f) detalle(f.dataset.reserva); });
+        const filtrarAgenda = () => { paginaAgenda = 1; renderAgenda(); };
+        ['f-desde', 'f-hasta', 'f-cancha', 'f-estado'].forEach((id) => $(id).addEventListener('change', filtrarAgenda));
+        $('f-buscar').addEventListener('input', Utils.debounce(filtrarAgenda, 300));
+        $('lista-agenda').addEventListener('click', (e) => {
+            const pg = e.target.closest('[data-pagina]');
+            if (pg) { paginaAgenda = Number(pg.dataset.pagina); renderAgenda(); $('panel-agenda').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+            const f = e.target.closest('[data-reserva]');
+            if (f) detalle(f.dataset.reserva);
+        });
         $('lista-agenda').addEventListener('keydown', (e) => { const f = e.target.closest('[data-reserva]'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); detalle(f.dataset.reserva); } });
 
         document.addEventListener('click', (e) => {

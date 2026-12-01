@@ -7,6 +7,8 @@
     // CLIENTES
     // =====================================================================
     let clientes = [];
+    let paginaClientes = 1;
+    const POR_PAGINA = 25;
 
     async function cargarClientes() {
         const [perfiles, reservas] = await Promise.all([
@@ -47,9 +49,12 @@
         if (!lista.length) { contenedor.innerHTML = '<p class="vacio">No se encontraron clientes.</p>'; return; }
 
         const duenio = Auth.esDuenio();
+        const pag = UI.paginador({ total: lista.length, pagina: paginaClientes, porPagina: POR_PAGINA, etiqueta: 'clientes' });
+        paginaClientes = pag.pagina;
         contenedor.innerHTML = `<table class="tabla">
             <thead><tr><th>Cliente</th><th>Turnos</th><th>Último</th><th>Facturó</th><th>Ausencias</th><th>Cuenta</th><th>Acciones</th></tr></thead>
-            <tbody>${lista.slice(0, 300).map((c, i) => {
+            <tbody>${lista.slice(pag.desde, pag.hasta).map((c, j) => {
+                const i = pag.desde + j;
                 const p = c.perfil;
                 let cuenta = '<small class="muted">Sin cuenta</small>';
                 if (p) {
@@ -73,7 +78,7 @@
                     </td>
                 </tr>`;
             }).join('')}</tbody></table>
-            ${lista.length > 300 ? `<p class="hint">Mostrando 300 de ${lista.length}. Usá el buscador.</p>` : ''}`;
+            ${pag.html}`;
         contenedor.dataset.lista = '';
         contenedor._lista = lista;
     }
@@ -375,7 +380,7 @@
 
     // =====================================================================
     document.addEventListener('DOMContentLoaded', () => {
-        $('c-buscar').addEventListener('input', Utils.debounce(() => renderClientes(false), 200));
+        $('c-buscar').addEventListener('input', Utils.debounce(() => { paginaClientes = 1; renderClientes(false); }, 200));
         $('btn-clientes-csv').addEventListener('click', exportarClientes);
         $('lista-clientes').addEventListener('change', async (e) => {
             const s = e.target.closest('[data-rol]');
@@ -387,6 +392,13 @@
             renderClientes();
         });
         $('lista-clientes').addEventListener('click', (e) => {
+            const pg = e.target.closest('[data-pagina]');
+            if (pg) {
+                paginaClientes = Number(pg.dataset.pagina);
+                renderClientes(false);
+                $('panel-clientes').scrollIntoView({ block: 'start', behavior: 'smooth' });
+                return;
+            }
             const r = e.target.closest('[data-reservar]');
             if (r) {
                 const c = $('lista-clientes')._lista[Number(r.dataset.reservar)];
