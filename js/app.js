@@ -55,7 +55,7 @@
         if (!usuario) return;
         panel.innerHTML = `
             <div>
-                <p class="user-name">Hola, <strong>${Utils.esc(usuario.nombre.split(' ')[0])}</strong>${Auth.esStaff() ? ` <span class="role-badge">${usuario.rol === 'duenio' ? 'Dueño' : 'Empleado'}</span>` : ''}</p>
+                <p class="user-name">Hola, <strong>${Utils.esc(usuario.nombre.split(' ')[0])}</strong>${Auth.esStaff() ? ` <span class="role-badge">${usuario.rol === 'duenio' ? 'Dueño' : 'Control'}</span>` : ''}</p>
                 <p class="user-points">Tenés <strong>${Utils.numero(usuario.puntos)} puntos</strong></p>
             </div>
             <div class="user-actions">

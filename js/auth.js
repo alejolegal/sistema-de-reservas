@@ -7,7 +7,7 @@ const Auth = (() => {
     const PAGINAS_PERMITIDAS = ['index.html', 'perfil.html', 'admin.html', 'torneos.html'];
     let usuario = null; // perfil + email
 
-    const esStaff = (u = usuario) => !!u && ['empleado', 'duenio'].includes(u.rol);
+    const esStaff = (u = usuario) => !!u && ['control', 'duenio'].includes(u.rol);
     const esDuenio = (u = usuario) => !!u && u.rol === 'duenio';
 
     function traducir(error) {

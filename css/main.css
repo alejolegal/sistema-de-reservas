@@ -204,3 +204,4 @@ details.plegable > summary::-webkit-details-marker { display: none; }
 .opcion input { width: 20px; height: 20px; margin-top: .1rem; accent-color: var(--marca); flex: none; }
 .opcion strong { display: block; color: var(--texto); }
 .opcion small { display: block; color: var(--texto-suave); font-size: .82rem; }
+.field[hidden] { display: none; }
