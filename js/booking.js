@@ -6,6 +6,7 @@ const Booking = (() => {
     const ESTADOS = {
         confirmada: { texto: 'Confirmada', clase: 'badge-activa' },
         jugada: { texto: 'Jugada', clase: 'badge-completada' },
+        pagando: { texto: 'Pago sin terminar', clase: 'badge-pendiente' },
         pendiente_pago: { texto: 'Esperando pago', clase: 'badge-pendiente' },
         cancelada: { texto: 'Cancelada', clase: 'badge-cancelada' },
         vencida: { texto: 'Pago vencido', clase: 'badge-cancelada' }
@@ -31,7 +32,7 @@ const Booking = (() => {
     // Intento de pago con Mercado Pago que todavía no se pagó (o se abandonó): NO es una reserva.
     // Se oculta en "Mis reservas" y en el panel; solo aparta el horario mientras dura el pago.
     const esIntentoSinPagar = (r) => r.metodo_pago === 'mercadopago' && !r.mp_payment_id
-        && (r.estado === 'pendiente_pago' || r.estado === 'vencida');
+        && ['pagando', 'pendiente_pago', 'vencida'].includes(r.estado);
 
     // ---------- Disponibilidad ----------
     // ctx = { ocupacion: [...filas de la función ocupacion()], cerradas: Set, ahora }

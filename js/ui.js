@@ -227,5 +227,28 @@ const UI = (() => {
         }
     }
 
+    // ---------- Carruseles (tiras horizontales sin barra de desplazamiento) ----------
+    // En celular se deslizan con el dedo; en computadora aparecen flechas a los costados.
+    function actualizarCarrusel(c) {
+        const s = c.querySelector('.dias-slider');
+        if (!s) return;
+        c.classList.toggle('con-menos', s.scrollLeft > 4);
+        c.classList.toggle('con-mas', s.scrollLeft + s.clientWidth < s.scrollWidth - 4);
+    }
+    const actualizarCarruseles = () => document.querySelectorAll('.carrusel').forEach(actualizarCarrusel);
+    document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-carrusel]');
+        if (!b) return;
+        const s = b.parentElement.querySelector('.dias-slider');
+        s.scrollBy({ left: Number(b.dataset.carrusel) * Math.max(120, s.clientWidth * 0.75), behavior: 'smooth' });
+    });
+    document.addEventListener('scroll', (e) => {
+        if (e.target instanceof Element && e.target.matches('.carrusel .dias-slider')) actualizarCarrusel(e.target.parentElement);
+    }, true);
+    window.addEventListener('resize', Utils.debounce(actualizarCarruseles, 150));
+    if (window.MutationObserver) {
+        new MutationObserver(Utils.debounce(actualizarCarruseles, 50)).observe(document.documentElement, { childList: true, subtree: true });
+    }
+
     return { modal, alerta, confirmar, toast, iniciarPagina, montarEncabezado, arrancar, conBoton };
 })();

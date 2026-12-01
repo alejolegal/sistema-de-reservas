@@ -1,7 +1,8 @@
 // POST /api/mp-webhook — Mercado Pago avisa acá cada vez que cambia un pago.
 // Nunca se confía en el contenido del aviso: se consulta el pago a Mercado Pago.
 import { manejador, leerCuerpo, responder } from './_lib/http.js';
-import { rpc, reservaPorId, registrarEvento, actualizarReserva } from './_lib/supabase.js';
+import { reservaPorId, registrarEvento, actualizarReserva } from './_lib/supabase.js';
+import { aplicarPagoAprobado } from './_lib/pagos.js';
 import { modoPago, obtenerPago, firmaValida } from './_lib/mercadopago.js';
 
 export default manejador(['POST', 'GET'], async (req, res) => {
@@ -31,7 +32,7 @@ export default manejador(['POST', 'GET'], async (req, res) => {
             await registrarEvento('monto-insuficiente', r.id, { pagado: pago.transaction_amount, esperado: r.monto_senia });
             return { ok: true, montoInsuficiente: true };
         }
-        const resultado = await rpc('confirmar_pago', { p_id: r.id, p_payment_id: String(pago.id), p_pago_estado: 'aprobado' });
+        const resultado = await aplicarPagoAprobado(r, pago.id);
         return { ok: true, resultado: resultado.resultado };
     }
     if (['refunded', 'charged_back'].includes(pago.status) && reservaId) {

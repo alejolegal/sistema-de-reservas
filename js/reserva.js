@@ -22,7 +22,7 @@
         const estadoMP = String(params.get('collection_status') || params.get('status') || '').toLowerCase();
         const volvioDeMP = params.has('payment_id') || params.has('collection_status') || params.has('status');
         const volvioSinPagar = params.has('abandono') || ['null', 'rejected', 'failure', 'cancelled'].includes(estadoMP);
-        const esperandoMP = reserva.estado === 'pendiente_pago' && reserva.metodo_pago === 'mercadopago';
+        const esperandoMP = ['pagando', 'pendiente_pago'].includes(reserva.estado) && reserva.metodo_pago === 'mercadopago';
         if (esperandoMP && volvioSinPagar) {
             await liberar();            // no pagó: el horario se libera al instante
         } else if (esperandoMP && (volvioDeMP || Config.servidor().modoPago === 'mercadopago')) {
@@ -51,7 +51,7 @@
             render();
             if (cambio && r.estado === 'confirmada') festejar();
         } catch (_) { /* reintenta abajo */ }
-        if (reserva.estado === 'pendiente_pago' && ++intentosVerificacion < 15) setTimeout(verificarPago, 4000);
+        if (['pagando', 'pendiente_pago'].includes(reserva.estado) && ++intentosVerificacion < 15) setTimeout(verificarPago, 4000);
     }
 
     async function liberar() {
@@ -86,17 +86,20 @@
         const HEROES = {
             confirmada: ['ok', '✓', '¡Turno confirmado!', 'Te esperamos. Llegá 10 minutos antes.'],
             jugada: ['neutro', '⚽', 'Turno jugado', '¡Gracias por venir!'],
+            pagando: ['espera', '⏳', 'Falta pagar para reservar', 'El turno queda reservado al instante cuando se acredita el pago.'],
             pendiente_pago: r.metodo_pago === 'transferencia'
                 ? ['espera', '⏳', 'Falta la transferencia', '']
-                : ['espera', '⏳', 'Falta pagar para reservar', 'El turno queda reservado recién cuando se acredita la seña.'],
+                : ['espera', '⏳', 'Falta pagar para reservar', 'El turno queda reservado al instante cuando se acredita el pago.'],
             vencida: r.motivo === 'Pago no completado'
                 ? ['mal', '✕', 'No se completó el pago', 'El turno no quedó reservado. Si querés, intentalo de nuevo.']
                 : ['mal', '✕', 'Se venció el plazo de pago', 'El turno no quedó reservado. Podés intentarlo de nuevo.'],
-            cancelada: ['mal', '✕', 'Reserva cancelada', r.motivo || '']
+            cancelada: String(r.motivo || '').startsWith('Otra persona pagó')
+                ? ['espera', '↩', 'Ese horario lo pagó otra persona antes', r.motivo]
+                : ['mal', '✕', 'Reserva cancelada', r.motivo || '']
         };
         const [tono, icono, titulo, sub] = HEROES[visible] || HEROES.cancelada;
         let subtitulo = sub;
-        if (r.pago_estado === 'reembolsado') subtitulo += ' La seña fue devuelta al mismo medio de pago.';
+        if (r.pago_estado === 'reembolsado' && !String(r.motivo || '').startsWith('Otra persona pagó')) subtitulo += ' La seña fue devuelta al mismo medio de pago.';
         if (r.pago_estado === 'reembolso_pendiente') subtitulo = `${r.motivo || ''} El complejo te va a devolver la seña.`;
 
         const filas = [
@@ -110,7 +113,12 @@
         ].filter(Boolean);
 
         let pago = '';
-        if (r.estado === 'pendiente_pago') {
+        if (r.estado === 'pagando') {
+            pago = `<div class="pago-pendiente">
+                <p>El turno <strong>todavía no está reservado</strong>: se reserva cuando se acredita el pago. Si otra persona paga ese horario antes, te devolvemos la plata automáticamente.</p>
+                ${htmlPagarMP(r)}
+            </div>`;
+        } else if (r.estado === 'pendiente_pago') {
             pago = `<div class="pago-pendiente">
                 <p>Te apartamos el horario por <strong class="cuenta-regresiva" data-vence="${Utils.esc(r.vence_en)}">--:--</strong>. Si no se paga a tiempo, se libera.</p>
                 ${r.metodo_pago === 'transferencia' ? htmlTransferencia(r) : htmlPagarMP(r)}

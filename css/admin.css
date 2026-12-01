@@ -211,7 +211,6 @@
 @media (max-width: 720px) { .kpis-chicos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Cargar turno ---------- */
-.cargar { max-width: 760px; }
 .paso-titulo { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--marca); margin: 1.25rem 0 .6rem; }
 .paso-titulo span { width: 28px; height: 28px; border-radius: 50%; background: var(--marca); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; flex: none; }
 .chips-elegir { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
@@ -222,3 +221,27 @@
 .cargar .resumen-linea { margin: 1rem 0; }
 .cargar .estado-hero h3 { font-size: 1.4rem; margin-bottom: .25rem; }
 .cargar #cg-listo .acciones-reserva { margin-top: .75rem; }
+
+/* ---------- Cargar turno: cómodo en computadora (2 columnas) y en celular (1 columna) ---------- */
+.cargar-grid { display: grid; gap: 0 2rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "quien" "cuando" "pago"; }
+.cargar-quien { grid-area: quien; }
+.cargar-cuando { grid-area: cuando; }
+.cargar-pago { grid-area: pago; }
+@media (min-width: 900px) {
+    .cargar-grid { grid-template-columns: minmax(260px, 1fr) minmax(0, 1.6fr); grid-template-areas: "quien cuando" "pago cuando"; align-items: start; }
+    .cargar-cuando { border-left: 1px solid var(--borde); padding-left: 2rem; }
+    .cargar-pago { position: sticky; top: 90px; }
+}
+.cargar .paso-titulo:first-child { margin-top: .5rem; }
+.btn-grande { min-height: 52px; font-size: 1.05rem; }
+.calendario-cabecera, .calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+.calendario-cabecera { margin-bottom: .3rem; }
+.calendario-cabecera span { text-align: center; font-size: .72rem; font-weight: 700; color: var(--texto-suave); text-transform: uppercase; }
+.dia-cal { min-height: 44px; border-radius: 10px; border: 1px solid var(--borde); background: var(--blanco); font: inherit; font-weight: 700; color: var(--texto); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 0; }
+.dia-cal small { font-size: .6rem; font-weight: 600; color: var(--marca); }
+.dia-cal:hover { background: var(--suave); }
+.dia-cal.active { background: var(--marca); border-color: var(--marca); color: #fff; }
+.dia-cal.active small { color: #d8f3cb; }
+.dia-cal.pasado { border-style: dashed; color: #b7c0ae; background: transparent; cursor: default; }
+.cargar #cg-horas { margin-top: .25rem; }
+#cg-pago-opciones { margin-bottom: .5rem; }

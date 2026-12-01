@@ -211,7 +211,8 @@ const Admin = (() => {
             if (Booking.esIntentoSinPagar(r) && !['pendiente_pago', 'vencida'].includes(estado)) return false;
             if (estado === 'vigentes' && !Booking.vigente(r)) return false;
             if (estado === 'saldo' && !(r.estado === 'confirmada' && !r.saldo_cobrado && Booking.saldo(r) > 0)) return false;
-            if (['pendiente_pago', 'confirmada', 'cancelada', 'vencida'].includes(estado) && r.estado !== estado) return false;
+            const coincide = estado === 'pendiente_pago' ? ['pendiente_pago', 'pagando'].includes(r.estado) : r.estado === estado;
+            if (['pendiente_pago', 'confirmada', 'cancelada', 'vencida'].includes(estado) && !coincide) return false;
             if (texto && ![r.cliente_nombre, r.cliente_telefono, r.codigo, r.cliente_email].some((v) => String(v || '').toLowerCase().includes(texto))) return false;
             return true;
         });
@@ -375,97 +376,6 @@ const Admin = (() => {
         return clientesConocidos;
     }
 
-    async function nuevaReserva(pre = {}) {
-        const canchas = Config.canchasActivas();
-        if (!canchas.length) { UI.alerta('Sin canchas', 'Primero activá o agregá una cancha.'); return; }
-        const cfg = Config.get();
-        const conocidos = await cargarClientesConocidos().catch(() => []);
-        const fecha = pre.fecha || fechaGrilla || Utils.hoyISO();
-
-        const ctl = UI.modal({
-            titulo: 'Nueva reserva',
-            clase: 'modal-ancho',
-            cuerpo: `
-                <form id="form-manual" class="form-grid" novalidate>
-                    <div class="field"><label for="m-nombre">Nombre del cliente</label><input type="text" id="m-nombre" list="m-clientes" required autocomplete="off" value="${Utils.esc(pre.nombre || '')}"></div>
-                    <div class="field"><label for="m-tel">WhatsApp</label><input type="tel" id="m-tel" inputmode="numeric" value="${Utils.esc(pre.telefono || '')}"></div>
-                    <div class="field"><label for="m-cancha">Cancha</label><select id="m-cancha">${canchas.map((c) => `<option value="${Utils.esc(c.id)}"${c.id === pre.cancha ? ' selected' : ''}>${Utils.esc(c.nombre)}</option>`).join('')}</select></div>
-                    <div class="field"><label for="m-fecha">Fecha</label><input type="date" id="m-fecha" value="${fecha}" min="${Utils.hoyISO()}"></div>
-                    <div class="field"><label for="m-hora">Horario</label><select id="m-hora"></select></div>
-                    <div class="field"><label for="m-horas">Duración</label><select id="m-horas">${Array.from({ length: cfg.maxHorasReserva }, (_, i) => `<option value="${i + 1}">${i + 1} hora${i ? 's' : ''}</option>`).join('')}</select></div>
-                    <div class="field"><label for="m-senia">Seña que ya cobraste ($)</label><input type="number" id="m-senia" min="0" step="500" value="0"></div>
-                    ${Auth.esDuenio() ? '<div class="field field-check"><label class="check"><input type="checkbox" id="m-fijo"> Repetir todas las semanas (turno fijo)</label></div>' : ''}
-                </form>
-                <datalist id="m-clientes">${conocidos.map((c) => `<option value="${Utils.esc(c.cliente_nombre)}" label="${Utils.esc(c.cliente_telefono)}"></option>`).join('')}</datalist>
-                <p id="m-resumen" class="resumen-linea"></p>
-                <p id="m-error" class="error-msg" role="alert" hidden></p>`,
-            botones: [
-                { texto: 'Cancelar', clase: 'btn-secundario' },
-                { texto: 'Guardar reserva', accion: (c, boton) => guardarManual(c, boton) }
-            ]
-        });
-
-        const el = (id) => ctl.el.querySelector(`#${id}`);
-        el('m-nombre').addEventListener('change', () => {
-            const c = conocidos.find((x) => x.cliente_nombre === el('m-nombre').value);
-            if (c && !el('m-tel').value) el('m-tel').value = c.cliente_telefono;
-        });
-
-        async function actualizar() {
-            const canchaId = el('m-cancha').value;
-            const f = el('m-fecha').value;
-            const previa = el('m-hora').value || (pre.hora !== undefined ? String(pre.hora) : '');
-            if (!Utils.esFechaValida(f)) return;
-            let ctx;
-            try { ctx = await Booking.cargarContexto(f, f); } catch (e) { return; }
-            el('m-hora').innerHTML = Config.horarios().map((h) => {
-                const est = Booking.estadoHora(ctx, canchaId, f, h);
-                const etiqueta = { libre: '', ocupado: ' (ocupado)', fijo: ' (turno fijo)', reservando: ' (reservando)', vencido: ' (pasó)', cerrado: ' (cerrado)' }[est];
-                return `<option value="${h}"${est === 'libre' ? '' : ' disabled'}>${Utils.hhmm(h)}${etiqueta}</option>`;
-            }).join('');
-            const opcion = el('m-hora').querySelector(`option[value="${previa}"]:not([disabled])`) || el('m-hora').querySelector('option:not([disabled])');
-            if (opcion) el('m-hora').value = opcion.value;
-            const cancha = Config.canchaPorId(canchaId);
-            const p = Booking.calcularPrecio(cancha, Number(el('m-horas').value));
-            el('m-resumen').textContent = `Total ${Utils.moneda(p.total)}${p.descuento ? ' (con promo)' : ''}. ${el('m-fijo')?.checked ? `Se reservará todos los ${Utils.DIAS[Utils.diaSemana(f)]} a esta hora.` : ''}`;
-        }
-        ['m-cancha', 'm-fecha', 'm-horas', 'm-fijo'].forEach((id) => el(id)?.addEventListener('change', actualizar));
-        actualizar();
-        el('m-nombre').focus();
-    }
-
-    async function guardarManual(ctl, boton) {
-        const el = (id) => ctl.el.querySelector(`#${id}`);
-        const error = el('m-error');
-        const mostrar = (m) => { error.textContent = m; error.hidden = !m; };
-        const nombre = el('m-nombre').value.trim();
-        if (nombre.length < 2) { mostrar('Ingresá el nombre del cliente.'); return false; }
-        if (!el('m-hora').value) { mostrar('No hay horarios libres para esa cancha y fecha.'); return false; }
-        const datos = {
-            cancha_id: el('m-cancha').value, fecha: el('m-fecha').value, hora: Number(el('m-hora').value),
-            horas: Number(el('m-horas').value), nombre, telefono: Utils.digitos(el('m-tel').value)
-        };
-        try {
-            await UI.conBoton(boton, 'Guardando…', async () => {
-                if (el('m-fijo')?.checked) {
-                    const res = await AdminFijos.crear({ ...datos, dia_semana: Utils.diaSemana(datos.fecha), desde: datos.fecha });
-                    UI.toast(`Turno fijo creado: ${res.creadas} turno(s) reservados.`);
-                } else {
-                    await Db.rpc('crear_reserva', { p: { ...datos, hora: Utils.hhmm(datos.hora), metodo: 'manual', senia: Number(el('m-senia').value) || 0 } });
-                    UI.toast('Reserva guardada.');
-                }
-            });
-        } catch (e) {
-            mostrar(e.message);
-            return false;
-        }
-        clientesConocidos = null;
-        fechaGrilla = datos.fecha;
-        $('g-fecha').value = fechaGrilla;
-        refrescar();
-        return true;
-    }
-
     // ---------- Tiempo real ----------
     function tiempoReal() {
         const indicador = $('estado-vivo');
@@ -488,7 +398,6 @@ const Admin = (() => {
 
     // ---------- Eventos ----------
     function iniciarEventos() {
-        $('btn-nueva-reserva').addEventListener('click', () => nuevaReserva());
         document.querySelector('.navegador-dia').addEventListener('click', (e) => {
             const b = e.target.closest('[data-dia]');
             if (!b) return;
@@ -505,7 +414,7 @@ const Admin = (() => {
             const turno = e.target.closest('[data-reserva]');
             if (turno) { detalle(turno.dataset.reserva); return; }
             const libre = e.target.closest('[data-libre]');
-            if (libre) nuevaReserva({ cancha: libre.dataset.cancha, hora: Number(libre.dataset.hora), fecha: fechaGrilla });
+            if (libre) AdminCargar.abrir({ cancha: libre.dataset.cancha, hora: Number(libre.dataset.hora), fecha: fechaGrilla });
         });
 
         ['f-desde', 'f-hasta', 'f-cancha', 'f-estado'].forEach((id) => $(id).addEventListener('change', renderAgenda));
@@ -520,5 +429,5 @@ const Admin = (() => {
         });
     }
 
-    return { $, registrar, refrescar, detalle, nuevaReserva, reservasEntre, activar, renderFiltroCanchas, cargarClientesConocidos };
+    return { $, registrar, refrescar, detalle, reservasEntre, activar, renderFiltroCanchas, cargarClientesConocidos, olvidarClientes: () => { clientesConocidos = null; } };
 })();

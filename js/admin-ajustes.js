@@ -390,7 +390,7 @@
             const r = e.target.closest('[data-reservar]');
             if (r) {
                 const c = $('lista-clientes')._lista[Number(r.dataset.reservar)];
-                Admin.nuevaReserva({ nombre: c.nombre, telefono: c.telefono });
+                AdminCargar.abrir({ nombre: c.nombre, telefono: c.telefono });
             }
             const k = e.target.closest('[data-clave]');
             if (k) nuevaClave(k.dataset.clave);
