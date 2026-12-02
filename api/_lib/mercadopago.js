@@ -48,7 +48,14 @@ export async function crearPreferencia({ reserva, sitio, nombreComplejo }) {
                 quantity: 1,
                 currency_id: 'ARS',
                 unit_price: Number(reserva.monto_senia)
-            }],
+            }, ...(Number(reserva.cargo_servicio) > 0 ? [{
+                id: `${reserva.codigo}-COM`,
+                title: 'Comisión de Mercado Pago (no es del complejo)',
+                category_id: 'services',
+                quantity: 1,
+                currency_id: 'ARS',
+                unit_price: Number(reserva.cargo_servicio)
+            }] : [])],
             payer: {
                 name: nombre,
                 surname: apellido.join(' ') || undefined,

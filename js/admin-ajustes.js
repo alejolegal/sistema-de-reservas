@@ -283,6 +283,8 @@
     async function renderAjustes() {
         const c = Config.get();
         $('a-senia').value = c.montoSenia;
+        $('a-comision').value = c.comisionMP;
+        ayudaComision();
         $('a-cancelacion').value = c.limiteHorasCancelacion;
         $('a-politica').value = c.politicaReembolso;
         $('a-retencion-mp').value = c.minutosRetencionMP;
@@ -323,6 +325,20 @@
                <p class="hint">El token es secreto: nunca se pega en la página ni se manda por WhatsApp.</p>`}`;
     }
 
+    // Ayuda para elegir la comisión: Mercado Pago descuenta un porcentaje de TODO lo que se cobra
+    // (comisión + IVA + retenciones). Con lo que informó el complejo: $487 sobre $5.000 ≈ 9,74 %.
+    const DESCUENTO_MP = 487 / 5000;
+    function ayudaComision() {
+        const senia = Number($('a-senia').value) || 0;
+        const comision = Number($('a-comision').value) || 0;
+        const cobra = senia + comision;
+        const quedan = Math.round(cobra * (1 - DESCUENTO_MP));
+        const ideal = Math.ceil(senia / (1 - DESCUENTO_MP) - senia);
+        $('a-comision-ayuda').innerHTML = senia
+            ? `Al pagar online el cliente paga <strong>${Utils.moneda(cobra)}</strong>. Si Mercado Pago descuenta cerca del 9,7 % (lo que pasa hoy: $487 cada $5.000), al complejo le quedan <strong>≈ ${Utils.moneda(quedan)}</strong>. Para que queden ${Utils.moneda(senia)} exactos, la comisión debería ser ≈ ${Utils.moneda(ideal)}. Poné 0 para no cobrar comisión. Los turnos cargados a mano no la pagan.`
+            : '';
+    }
+
     async function guardarAjustes(e) {
         e.preventDefault();
         const error = $('ajustes-error');
@@ -338,7 +354,8 @@
         if (mensaje) return;
         try {
             await UI.conBoton(e.submitter, 'Guardando…', () => Config.guardar({
-                montoSenia: Number($('a-senia').value), limiteHorasCancelacion: Number($('a-cancelacion').value),
+                montoSenia: Number($('a-senia').value), comisionMP: Number($('a-comision').value) || 0,
+                limiteHorasCancelacion: Number($('a-cancelacion').value),
                 politicaReembolso: $('a-politica').value, minutosRetencionMP: Number($('a-retencion-mp').value),
                 descuentoSegundaHora: Number($('a-descuento').value), descuentoActivo: $('a-descuento-activo').checked,
                 puntosPorHora: Number($('a-puntos').value), mostrarNombres: $('a-nombres').checked,
@@ -431,6 +448,7 @@
             } catch (err) { UI.toast(err.message, 'error'); }
         });
         $('form-ajustes').addEventListener('submit', guardarAjustes);
+        ['a-senia', 'a-comision'].forEach((id) => $(id).addEventListener('input', ayudaComision));
         $('btn-exportar-reservas').addEventListener('click', () => exportarReservas().catch((err) => UI.toast(err.message, 'error')));
         $('btn-exportar-json').addEventListener('click', () => exportarJson().catch((err) => UI.toast(err.message, 'error')));
     });

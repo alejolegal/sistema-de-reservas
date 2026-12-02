@@ -227,3 +227,7 @@ a.reserva-card:hover { border-color: var(--enlace); }
     .carrusel-btn.prev { left: 0; }
     .carrusel-btn.next { right: 0; }
 }
+
+/* ---------- Comisión de Mercado Pago ---------- */
+.nota-comision { display: block; font-size: .88rem; color: var(--texto-suave); margin-top: .2rem; }
+.resumen .fila-comision dt small { display: block; font-size: .75rem; color: var(--texto-suave); font-weight: 400; max-width: 220px; }

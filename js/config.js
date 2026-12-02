@@ -4,6 +4,7 @@
 const CONFIG_DEFAULT = Object.freeze({
     nombreComplejo: 'Un Show Más',
     montoSenia: 5000,
+    comisionMP: 0,             // comisión de Mercado Pago que paga el cliente (pesos)
     descuentoActivo: true,
     descuentoSegundaHora: 50,
     limiteHorasCancelacion: 3,
@@ -44,6 +45,7 @@ const Config = (() => {
         return {
             nombreComplejo: String(c.nombreComplejo || d.nombreComplejo).trim().slice(0, 40),
             montoSenia: aEntero(c.montoSenia, d.montoSenia, 0),
+            comisionMP: aEntero(c.comisionMP, d.comisionMP, 0, 50000),
             descuentoActivo: aBool(c.descuentoActivo, d.descuentoActivo),
             descuentoSegundaHora: aNum(c.descuentoSegundaHora, d.descuentoSegundaHora, 0, 100),
             limiteHorasCancelacion: aNum(c.limiteHorasCancelacion, d.limiteHorasCancelacion, 0, 168),

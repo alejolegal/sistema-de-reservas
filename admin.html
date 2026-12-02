@@ -246,9 +246,17 @@
             <div id="estado-cobros" class="card-box"></div>
             <form id="form-ajustes" onsubmit="return false" novalidate>
                 <div class="card-box">
-                    <h2 class="perfil-sec-title">Seña, cancelaciones y promociones</h2>
+                    <h2 class="perfil-sec-title">Seña y pago online</h2>
                     <div class="form-grid cols-3">
                         <div class="field"><label for="a-senia">Monto de la seña ($)</label><input type="number" id="a-senia" min="0" step="500" required></div>
+                        <div class="field"><label for="a-comision">Comisión de Mercado Pago que paga el cliente ($)</label><input type="number" id="a-comision" min="0" step="50" required></div>
+                        <div class="field"><label for="a-retencion-mp">Minutos que dura el link de pago</label><input type="number" id="a-retencion-mp" min="5" max="60" required></div>
+                    </div>
+                    <p class="hint" id="a-comision-ayuda"></p>
+                </div>
+                <div class="card-box">
+                    <h2 class="perfil-sec-title">Cancelaciones y promociones</h2>
+                    <div class="form-grid cols-4">
                         <div class="field"><label for="a-cancelacion">Cancelar hasta (horas antes)</label><input type="number" id="a-cancelacion" min="0" max="168" required></div>
                         <div class="field">
                             <label for="a-politica">Si el cliente cancela a tiempo</label>
@@ -257,7 +265,6 @@
                                 <option value="sin_reembolso">No se devuelve la seña</option>
                             </select>
                         </div>
-                        <div class="field"><label for="a-retencion-mp">Minutos que dura el link de pago</label><input type="number" id="a-retencion-mp" min="5" max="60" required></div>
                         <div class="field"><label for="a-descuento">Descuento en la 2.ª hora (%)</label><input type="number" id="a-descuento" min="0" max="100" required></div>
                         <div class="field"><label for="a-puntos">Puntos por hora (con cuenta)</label><input type="number" id="a-puntos" min="0" required></div>
                     </div>
