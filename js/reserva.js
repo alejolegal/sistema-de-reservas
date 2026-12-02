@@ -109,6 +109,7 @@
             ['A nombre de', Utils.esc(r.cliente_nombre)],
             ['Total del turno', Utils.moneda(r.precio_total)],
             r.monto_senia ? ['Seña', `${Utils.moneda(r.monto_senia)} <small>· ${Utils.esc(Booking.PAGOS[r.pago_estado] || '')}</small>`] : null,
+            r.cargo_servicio ? ['Comisión Mercado Pago', `${Utils.moneda(r.cargo_servicio)} <small>· ${Booking.TEXTO_COMISION}</small>`] : null,
             ['Resto a pagar en la cancha', `<strong>${Utils.moneda(saldo)}</strong>`]
         ].filter(Boolean);
 
@@ -183,7 +184,7 @@
             return '<button type="button" class="btn btn-mp btn-block" data-pagar-demo>Pagar la seña (demostración)</button>';
         }
         return r.mp_init_point
-            ? `<a class="btn btn-mp btn-block" href="${Utils.esc(r.mp_init_point)}">Pagar ${Utils.moneda(r.monto_senia)} con Mercado Pago</a>
+            ? `<a class="btn btn-mp btn-block" href="${Utils.esc(r.mp_init_point)}">Pagar ${Utils.moneda(r.monto_senia + (r.cargo_servicio || 0))} con Mercado Pago</a>
                <p class="hint centrado">¿Ya pagaste? Puede tardar unos segundos en confirmarse; esta pantalla se actualiza sola.</p>`
             : '';
     }
@@ -212,7 +213,7 @@
         const pagada = Booking.senaPagada(reserva);
         const detalle = pagada
             ? cfg.politicaReembolso === 'reembolso'
-                ? `Te devolvemos la seña de ${Utils.moneda(reserva.monto_senia)} al mismo medio de pago.`
+                ? `Te devolvemos ${Utils.moneda(reserva.monto_senia + (reserva.cargo_servicio || 0))} (seña${reserva.cargo_servicio ? ' y comisión' : ''}) al mismo medio de pago.`
                 : 'La seña no se devuelve.'
             : 'El horario queda libre para otra persona.';
         const ok = await UI.confirmar('¿Cancelar la reserva?', detalle, { textoOk: 'Sí, cancelar', textoCancelar: 'No, la mantengo', peligro: true });

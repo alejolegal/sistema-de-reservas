@@ -28,8 +28,9 @@ export default manejador(['POST', 'GET'], async (req, res) => {
     if (pago.status === 'approved' && reservaId) {
         const r = await reservaPorId(reservaId);
         if (!r) return { ok: true, sinReserva: true };
-        if (Number(pago.transaction_amount) + 0.01 < Number(r.monto_senia)) {
-            await registrarEvento('monto-insuficiente', r.id, { pagado: pago.transaction_amount, esperado: r.monto_senia });
+        const esperado = Number(r.monto_senia) + Number(r.cargo_servicio || 0);
+        if (Number(pago.transaction_amount) + 0.01 < esperado) {
+            await registrarEvento('monto-insuficiente', r.id, { pagado: pago.transaction_amount, esperado });
             return { ok: true, montoInsuficiente: true };
         }
         const resultado = await aplicarPagoAprobado(r, pago.id);

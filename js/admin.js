@@ -254,6 +254,7 @@ const Admin = (() => {
             ['Cliente', `${Utils.esc(r.cliente_nombre)}${r.cliente_telefono ? `<br><small>${Utils.esc(r.cliente_telefono)}</small>` : ''}${r.cliente_email ? `<br><small>${Utils.esc(r.cliente_email)}</small>` : ''}${r.usuario_id ? ' <span class="mini mini-azul">Con cuenta</span>' : ''}`],
             ['Total', `${Utils.moneda(r.precio_total)}${r.descuento ? ` <small>(promo -${Utils.moneda(r.descuento)})</small>` : ''}`],
             ['Seña', `${Utils.moneda(r.monto_senia)} <small>· ${Utils.esc(Booking.METODOS[r.metodo_pago] || '')} · ${Utils.esc(Booking.PAGOS[r.pago_estado] || '')}</small>`],
+            r.cargo_servicio ? ['Comisión Mercado Pago', `${Utils.moneda(r.cargo_servicio)} <small>· la pagó el cliente aparte de la seña</small>`] : null,
             r.estado === 'confirmada' ? ['Resto a cobrar', `<strong>${Utils.moneda(saldo)}</strong>${r.saldo_cobrado ? ' <span class="mini mini-verde">Cobrado ✓</span>' : ''}`] : null,
             r.mp_payment_id ? ['Pago Mercado Pago', `N.º ${Utils.esc(r.mp_payment_id)}`] : null,
             r.motivo ? ['Nota del sistema', Utils.esc(r.motivo)] : null,

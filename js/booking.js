@@ -77,7 +77,8 @@ const Booking = (() => {
         if (cfg.descuentoActivo && horas >= 2) descuento = Math.round(cancha.precioHora * cfg.descuentoSegundaHora / 100);
         total -= descuento;
         const senia = Math.min(cfg.montoSenia, total);
-        return { total, descuento, senia, saldo: total - senia };
+        const comision = cfg.pagoMercadoPago ? cfg.comisionMP : 0;
+        return { total, descuento, senia, saldo: total - senia, comision, aPagarOnline: senia + comision };
     }
 
     function validarSeleccion(ctx, { canchaId, fecha, hora, horas = 1 }) {
@@ -122,6 +123,9 @@ const Booking = (() => {
         return filas.filter(Boolean);
     }
 
+    // Texto que aclara la comisión (se usa en la web y en el comprobante)
+    const TEXTO_COMISION = 'La cobra Mercado Pago por usar la app, no es para el complejo.';
+
     const linkReserva = (r, token = r.token) => `reserva.html?id=${encodeURIComponent(r.id)}&t=${encodeURIComponent(token)}`;
 
     // Enlace para agendar el turno en Google Calendar
@@ -141,6 +145,6 @@ const Booking = (() => {
     return {
         ESTADOS, METODOS, PAGOS, inicio, fin, rango, terminada, estadoVisible, etiqueta, senaPagada, saldo, vigente, esIntentoSinPagar,
         cargarContexto, ocupante, estadoHora, horasConsecutivas, calcularPrecio, validarSeleccion, puedeCancelar,
-        recordar, recordadas, cargarRecordadas, linkReserva, linkCalendario
+        recordar, recordadas, cargarRecordadas, linkReserva, linkCalendario, TEXTO_COMISION
     };
 })();

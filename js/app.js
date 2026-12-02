@@ -82,7 +82,7 @@
             ? `Si cancelás hasta ${cfg.limiteHorasCancelacion} horas antes, <strong>te devolvemos la seña</strong> automáticamente.`
             : `Podés cancelar hasta ${cfg.limiteHorasCancelacion} horas antes para liberar el horario (la seña no se devuelve).`;
         document.getElementById('lista-reglas').innerHTML = `
-            <li><strong>Seña de ${Utils.moneda(cfg.montoSenia)}.</strong> ${pago} El resto se paga en la cancha.</li>
+            <li><strong>Seña de ${Utils.moneda(cfg.montoSenia)}.</strong> ${pago} El resto se paga en la cancha.${cfg.pagoMercadoPago && cfg.comisionMP ? ` <span class="nota-comision">Al pagar online se suman ${Utils.moneda(cfg.comisionMP)} de comisión de Mercado Pago: la cobra la app, no el complejo.</span>` : ''}</li>
             <li><strong>Cancelaciones:</strong> ${reembolso} Se hace desde <a href="perfil.html">Mis reservas</a>.</li>
             ${cfg.puntosPorHora > 0 ? `<li><strong>Sumá puntos:</strong> con <a href="login.html?tab=registro">tu cuenta</a> cada hora suma ${cfg.puntosPorHora} puntos.</li>` : ''}`;
         const fijo = document.getElementById('cta-fijo');
@@ -206,6 +206,7 @@
                 <div><dt>Turno</dt><dd>${Booking.rango({ hora_inicio: tramo[0], horas: tramo.length })}</dd></div>
                 <div><dt>Total${p.descuento ? ' <span class="chip-promo chico">promo</span>' : ''}</dt><dd>${Utils.moneda(p.total)}</dd></div>
                 <div><dt>Seña ahora</dt><dd>${Utils.moneda(p.senia)}</dd></div>
+                ${p.comision ? `<div><dt>Comisión Mercado Pago</dt><dd>${Utils.moneda(p.comision)}</dd></div>` : ''}
                 <div><dt>Resto en la cancha</dt><dd>${Utils.moneda(p.saldo)}</dd></div>
             </dl>`;
     }
@@ -313,7 +314,9 @@
                 ${datos}
                 <dl class="resumen">
                     <div><dt>Total del turno</dt><dd>${Utils.moneda(p.total)}</dd></div>
-                    <div><dt>Seña a pagar ahora</dt><dd class="destacado">${Utils.moneda(p.senia)}</dd></div>
+                    <div><dt>Seña</dt><dd>${Utils.moneda(p.senia)}</dd></div>
+                    ${p.comision ? `<div class="fila-comision"><dt>Comisión de Mercado Pago<small>${Booking.TEXTO_COMISION}</small></dt><dd>${Utils.moneda(p.comision)}</dd></div>
+                    <div><dt>Total a pagar ahora</dt><dd class="destacado">${Utils.moneda(p.aPagarOnline)}</dd></div>` : ''}
                     <div><dt>Resto, en la cancha</dt><dd>${Utils.moneda(p.saldo)}</dd></div>
                 </dl>
                 ${opciones}
@@ -322,7 +325,7 @@
             botones: [
                 { texto: 'Volver', clase: 'btn-secundario' },
                 {
-                    texto: metodos[0] === 'mercadopago' ? `Pagar ${Utils.moneda(p.senia)} con Mercado Pago` : 'Reservar y transferir',
+                    texto: metodos[0] === 'mercadopago' ? `Pagar ${Utils.moneda(p.aPagarOnline)} con Mercado Pago` : 'Reservar y transferir',
                     clase: metodos[0] === 'mercadopago' ? 'btn-mp' : '',
                     accion: (ctl, boton) => confirmar(ctl, boton, { canchaId, fecha: s.fecha, hora: s.hora, horas: v.tramo.length })
                 }
@@ -376,8 +379,8 @@
             cuerpo: `
                 <div class="mp-demo">
                     <div class="mp-demo-marca">Mercado Pago <span>DEMO</span></div>
-                    <p class="mp-demo-monto">${Utils.moneda(reserva.monto_senia)}</p>
-                    <p class="muted centrado">Seña · ${Utils.esc(reserva.cancha_nombre)}</p>
+                    <p class="mp-demo-monto">${Utils.moneda(reserva.monto_senia + (reserva.cargo_servicio || 0))}</p>
+                    <p class="muted centrado">Seña ${Utils.moneda(reserva.monto_senia)}${reserva.cargo_servicio ? ` + comisión ${Utils.moneda(reserva.cargo_servicio)}` : ''} · ${Utils.esc(reserva.cancha_nombre)}</p>
                 </div>
                 <p class="hint centrado">El sistema todavía no tiene conectada la cuenta de Mercado Pago del complejo, así que este pago es <strong>simulado</strong>: no se cobra dinero. Cuando se conecte, acá se abre el checkout real.</p>`,
             botones: [
