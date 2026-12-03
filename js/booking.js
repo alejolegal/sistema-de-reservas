@@ -15,7 +15,8 @@ const Booking = (() => {
     const PAGOS = {
         pendiente: 'Pago pendiente', aprobado: 'Seña pagada (Mercado Pago)', demo: 'Seña pagada (demostración)',
         en_cancha: 'Se paga en la cancha', manual: 'Cargada en el mostrador', confirmado_admin: 'Transferencia confirmada',
-        reembolsado: 'Seña devuelta', reembolso_pendiente: 'Devolución pendiente', sin_reembolso: 'Seña no devuelta'
+        reembolsado: 'Seña devuelta', reembolso_pendiente: 'Devolución pendiente', sin_reembolso: 'Seña no devuelta',
+        credito: 'Seña a favor de un turno suspendido'
     };
 
     const inicio = (r) => Utils.crearFecha(r.fecha, r.hora_inicio);
@@ -25,8 +26,12 @@ const Booking = (() => {
 
     // Estado "visible": una confirmada que ya terminó se muestra como jugada.
     const estadoVisible = (r) => (r.estado === 'confirmada' && terminada(r) ? 'jugada' : r.estado);
-    const etiqueta = (r) => ESTADOS[estadoVisible(r)] || { texto: r.estado, clase: '' };
-    const senaPagada = (r) => ['aprobado', 'demo', 'confirmado_admin'].includes(r.pago_estado);
+    const etiqueta = (r) => (r.suspension && r.estado === 'cancelada'
+        ? { texto: r.suspension === 'clima' ? 'Suspendido por clima' : 'Suspendido', clase: 'badge-pendiente' }
+        : ESTADOS[estadoVisible(r)] || { texto: r.estado, clase: '' });
+    const senaPagada = (r) => ['aprobado', 'demo', 'confirmado_admin', 'credito'].includes(r.pago_estado);
+    // ¿Se puede suspender por clima? Turnos confirmados de hoy, futuros o de hasta 14 días atrás.
+    const suspendible = (r) => r.estado === 'confirmada' && r.fecha >= Utils.sumarDias(Utils.hoyISO(), -14);
     const saldo = (r) => Math.max(0, (r.precio_total || 0) - (senaPagada(r) || r.metodo_pago === 'manual' ? r.monto_senia || 0 : 0));
     const vigente = (r) => ['confirmada', 'pendiente_pago'].includes(r.estado) && !terminada(r);
     // Intento de pago con Mercado Pago que todavía no se pagó (o se abandonó): NO es una reserva.
@@ -143,7 +148,7 @@ const Booking = (() => {
     }
 
     return {
-        ESTADOS, METODOS, PAGOS, inicio, fin, rango, terminada, estadoVisible, etiqueta, senaPagada, saldo, vigente, esIntentoSinPagar,
+        ESTADOS, METODOS, PAGOS, inicio, fin, rango, terminada, estadoVisible, etiqueta, senaPagada, saldo, vigente, esIntentoSinPagar, suspendible,
         cargarContexto, ocupante, estadoHora, horasConsecutivas, calcularPrecio, validarSeleccion, puedeCancelar,
         recordar, recordadas, cargarRecordadas, linkReserva, linkCalendario, TEXTO_COMISION
     };
