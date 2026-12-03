@@ -93,7 +93,11 @@
             vencida: r.motivo === 'Pago no completado'
                 ? ['mal', '✕', 'No se completó el pago', 'El turno no quedó reservado. Si querés, intentalo de nuevo.']
                 : ['mal', '✕', 'Se venció el plazo de pago', 'El turno no quedó reservado. Podés intentarlo de nuevo.'],
-            cancelada: String(r.motivo || '').startsWith('Otra persona pagó')
+            cancelada: r.suspension
+                ? ['espera', '⛈', r.suspension === 'clima' ? 'Turno suspendido por el clima' : 'Turno suspendido',
+                    r.credito_estado === 'a_favor' ? `Tu seña de ${Utils.moneda(r.monto_senia)} quedó a favor. Escribinos para elegir el nuevo día y horario.`
+                        : r.credito_estado === 'usado' ? 'Tu seña ya se usó en tu turno nuevo.' : 'Escribinos para elegir otro día y horario.']
+                : String(r.motivo || '').startsWith('Otra persona pagó')
                 ? ['espera', '↩', 'Ese horario lo pagó otra persona antes', r.motivo]
                 : ['mal', '✕', 'Reserva cancelada', r.motivo || '']
         };

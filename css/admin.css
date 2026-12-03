@@ -263,3 +263,17 @@ p.paginador-info { padding: .6rem 1rem; }
     .paginador-num, .paginador-flecha { min-height: 44px; }
 }
 @media (max-width: 480px) { .paginador-txt { display: none; } .paginador-botones { flex-wrap: nowrap; } }
+
+/* ---------- Suspensión por clima y señas a favor ---------- */
+.lista-suspender { display: grid; gap: .5rem; margin: .75rem 0 1rem; max-height: 320px; overflow-y: auto; }
+.suspendido-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .7rem 0; border-top: 1px solid var(--borde); }
+.suspendido-fila small { display: block; color: var(--texto-suave); }
+.credito-activo, .credito-sugerencia { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; border-radius: 12px; padding: .75rem .9rem; margin-bottom: .75rem; }
+.credito-activo { background: var(--acento-suave); border: 1px solid var(--marca); }
+.credito-sugerencia { background: var(--ambar-claro); border: 1px solid #f0d28a; }
+.credito-activo[hidden], .credito-sugerencia[hidden] { display: none; }
+.credito-activo small, .credito-sugerencia small { color: var(--texto-suave); }
+.grilla-barra #btn-suspender-dia { margin-left: auto; }
+.chips-elegir[hidden] { display: none; }
+input[readonly] { background: var(--suave); }
+.resumen-clima { border-left: 5px solid var(--ambar); }

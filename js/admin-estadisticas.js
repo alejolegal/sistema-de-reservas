@@ -28,7 +28,7 @@ const AdminEstadisticas = (() => {
         const diasAbiertos = Array.from({ length: dias }, (_, i) => Utils.sumarDias(desde, i)).filter((d) => !cerradas.has(d));
         const capacidad = Config.canchasActivas().length * Config.horarios().length * diasAbiertos.length;
         const horas = ok.reduce((s, r) => s + r.horas, 0);
-        const canceladas = reservas.filter((r) => r.estado === 'cancelada').length;
+        const canceladas = reservas.filter((r) => r.estado === 'cancelada' && !r.suspension).length; // las suspensiones del complejo no son cancelaciones del cliente
         const tomadas = ok.length + canceladas;
         return {
             turnos: ok.length,
@@ -96,6 +96,7 @@ const AdminEstadisticas = (() => {
         contenedor.innerHTML = `
             <p class="muted">Del ${Utils.esc(Utils.fechaLarga(desde))} al ${Utils.esc(Utils.fechaLarga(hasta))}. Se cuentan los turnos confirmados (jugados y por jugar).</p>
             ${kpis}
+            ${resumenClima(reservas)}
             <div class="graficos">
                 <figure class="card-box grafico grafico-ancho"><figcaption><h3>Facturación por día</h3></figcaption>${barrasPorDia(ok, desde, hasta)}</figure>
                 <figure class="card-box grafico grafico-ancho"><figcaption><h3>¿Cuándo se llenan las canchas?</h3><p class="muted">Porcentaje de ocupación por día de la semana y horario.</p></figcaption>${mapaCalor(ok, m.diasAbiertos)}</figure>
@@ -104,6 +105,17 @@ const AdminEstadisticas = (() => {
                 <figure class="card-box grafico grafico-ancho"><figcaption><h3>Mejores clientes</h3></figcaption>${topClientes(reservas)}</figure>
             </div>`;
         activarTooltips(contenedor);
+    }
+
+    // Turnos suspendidos por clima en el período y señas retenidas
+    function resumenClima(reservas) {
+        const susp = reservas.filter((r) => r.suspension);
+        if (!susp.length) return '';
+        const clima = susp.filter((r) => r.suspension === 'clima').length;
+        const retenido = susp.filter((r) => r.credito_estado).reduce((s, r) => s + r.monto_senia, 0);
+        const sinUsar = susp.filter((r) => r.credito_estado === 'a_favor');
+        return `<div class="card-box resumen-clima">⛈ <strong>${susp.length} turno(s) suspendido(s)</strong>${clima ? ` (${clima} por clima)` : ''} ·
+            ${Utils.moneda(retenido)} en señas que quedaron a favor (no se devolvieron)${sinUsar.length ? ` · <strong>${sinUsar.length} todavía sin usar (${Utils.moneda(sinUsar.reduce((s, r) => s + r.monto_senia, 0))})</strong>` : ' · todas ya usadas en turnos nuevos'}.</div>`;
     }
 
     // ---------- Gráficos (HTML + CSS, sin librerías) ----------

@@ -34,6 +34,7 @@
 
         <div id="aviso-modo" class="alert alert-warn" hidden></div>
         <div id="aviso-devoluciones" class="alert alert-error" hidden></div>
+        <div id="aviso-creditos" class="alert alert-warn" hidden></div>
 
         <section class="kpis" id="kpis" aria-label="Resumen de hoy"></section>
 
@@ -59,6 +60,7 @@
                     <input type="date" id="g-fecha">
                 </div>
                 <h2 id="g-titulo" class="grilla-titulo"></h2>
+                <button type="button" class="btn btn-secundario btn-sm" id="btn-suspender-dia">⛈ Suspender por clima</button>
             </div>
             <div id="g-resumen" class="resumen-dia"></div>
             <div id="grilla" class="grilla-wrap"></div>
@@ -77,6 +79,8 @@
                 <form id="form-cargar" class="cargar-grid" onsubmit="return false" novalidate>
                     <div class="cargar-col cargar-quien">
                         <p class="paso-titulo"><span>1</span> ¿Quién reserva?</p>
+                        <div id="cg-credito" class="credito-activo" hidden></div>
+                        <div id="cg-sugerencia" class="credito-sugerencia" hidden></div>
                         <div class="field"><label for="cg-nombre">Nombre y apellido</label><input type="text" id="cg-nombre" list="cg-clientes" autocomplete="off" required maxlength="80"></div>
                         <div class="field"><label for="cg-tel">WhatsApp</label><input type="tel" id="cg-tel" inputmode="numeric" placeholder="Ej: 3794789285"></div>
                         <datalist id="cg-clientes"></datalist>
@@ -95,6 +99,7 @@
 
                     <div class="cargar-col cargar-pago">
                         <p class="paso-titulo"><span>4</span> ¿Pagó seña?</p>
+                        <p id="cg-pago-credito" class="hint" hidden></p>
                         <div id="cg-pago-opciones" class="chips-elegir" role="group" aria-label="Seña">
                             <button type="button" class="chip-elegir active" data-pago="0" aria-pressed="true">No pagó</button>
                             <button type="button" class="chip-elegir" data-pago="senia" aria-pressed="false">Pagó la seña</button>
@@ -139,6 +144,8 @@
                             <option value="cancelada">Canceladas</option>
                             <option value="vencida">Pagos no completados</option>
                             <option value="devolver">Seña a devolver</option>
+                            <option value="suspendidos">Suspendidos por clima</option>
+                            <option value="afavor">Señas a favor sin usar</option>
                         </select>
                     </div>
                     <div class="field">

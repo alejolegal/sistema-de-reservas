@@ -5,7 +5,8 @@
 const AdminCargar = (() => {
     const $ = (id) => document.getElementById(id);
     const SEMANAS = 2;
-    const estado = { cancha: null, fecha: null, hora: null, horas: 1 };
+    const estado = { cancha: null, fecha: null, hora: null, horas: 1, credito: null };
+    let creditos = []; // turnos suspendidos con seña a favor
     let ctx = null;
     let conocidos = [];
     let precarga = null;
@@ -30,6 +31,7 @@ const AdminCargar = (() => {
             estado.horas = 1;
             if (p.nombre !== undefined) $('cg-nombre').value = p.nombre;
             if (p.telefono !== undefined) $('cg-tel').value = p.telefono;
+            if (p.credito) aplicarCredito(p.credito);
         }
         if (!estado.cancha || !canchas.some((c) => c.id === estado.cancha)) estado.cancha = canchas[0]?.id || null;
         if (!estado.fecha || estado.fecha < Utils.hoyISO()) estado.fecha = Utils.hoyISO();
@@ -37,6 +39,7 @@ const AdminCargar = (() => {
         renderCanchas();
         renderDias();
         await cargarHorarios();
+        Db.q(Db.sb.from('reservas').select('*').eq('credito_estado', 'a_favor')).then((l) => { creditos = l; sugerirCredito(); }).catch(() => {});
         Admin.cargarClientesConocidos().then((lista) => {
             conocidos = lista;
             $('cg-clientes').innerHTML = lista.map((c) => `<option value="${Utils.esc(c.cliente_nombre)}" label="${Utils.esc(c.cliente_telefono)}"></option>`).join('');
@@ -100,18 +103,67 @@ const AdminCargar = (() => {
         renderResumen();
     }
 
+    // ---------- Seña a favor (turnos suspendidos por clima) ----------
+    function aplicarCredito(r) {
+        estado.credito = r;
+        $('cg-nombre').value = r.cliente_nombre;
+        $('cg-tel').value = r.cliente_telefono || '';
+        $('cg-nombre').readOnly = true;
+        $('cg-tel').readOnly = true;
+        $('cg-credito').hidden = false;
+        $('cg-credito').innerHTML = `<strong>Usando seña a favor de ${Utils.moneda(r.monto_senia)}</strong>
+            <small>Del turno ${Utils.esc(r.codigo)} del ${Utils.esc(Utils.fechaCorta(r.fecha))} (${Booking.rango(r)}), suspendido${r.suspension === 'clima' ? ' por clima' : ''}.</small>
+            <button type="button" class="btn-link" data-quitar-credito>No usarla</button>`;
+        $('cg-sugerencia').hidden = true;
+        $('cg-pago-opciones').hidden = true;
+        $('cg-monto-campo').hidden = true;
+        $('cg-pago-credito').hidden = false;
+        $('cg-pago-credito').textContent = `Ya pagó ${Utils.moneda(r.monto_senia)} (seña a favor). No hace falta cobrar seña de nuevo.`;
+        if (ctx) renderResumen();
+    }
+
+    function quitarCredito() {
+        estado.credito = null;
+        $('cg-nombre').readOnly = false;
+        $('cg-tel').readOnly = false;
+        $('cg-credito').hidden = true;
+        $('cg-pago-opciones').hidden = false;
+        $('cg-pago-credito').hidden = true;
+        sugerirCredito();
+        if (ctx) renderResumen();
+    }
+
+    // Si quien reserva tiene una seña a favor, se avisa para usarla
+    function sugerirCredito() {
+        const caja = $('cg-sugerencia');
+        if (estado.credito) { caja.hidden = true; return; }
+        const nombre = $('cg-nombre').value.trim().toLowerCase();
+        const tel = Utils.claveTelefono($('cg-tel').value);
+        const r = creditos.find((c) => (tel && Utils.claveTelefono(c.cliente_telefono) === tel) || (nombre.length > 3 && c.cliente_nombre.toLowerCase() === nombre));
+        caja.hidden = !r;
+        if (r) {
+            caja.innerHTML = `⛈ <strong>${Utils.esc(r.cliente_nombre)} tiene ${Utils.moneda(r.monto_senia)} a favor</strong>
+                <small>Turno del ${Utils.esc(Utils.fechaCorta(r.fecha))} suspendido${r.suspension === 'clima' ? ' por clima' : ''}.</small>
+                <button type="button" class="btn btn-sm" data-usar-credito="${Utils.esc(r.id)}">Usar la seña a favor</button>`;
+        }
+    }
+
     function calculo() {
         const cancha = Config.canchaPorId(estado.cancha);
         if (!cancha || estado.hora === null) return null;
         const p = Booking.calcularPrecio(cancha, estado.horas);
         const tipo = $('cg-pago').value;
+        if (estado.credito) {
+            const pagado = Math.min(estado.credito.monto_senia, p.total);
+            return { cancha, total: p.total, senia: p.senia, pagado, resta: p.total - pagado };
+        }
         const pagado = tipo === 'senia' ? p.senia : tipo === 'otro' ? Math.min(Math.max(0, Number($('cg-monto').value) || 0), p.total) : 0;
         return { cancha, total: p.total, senia: p.senia, pagado, resta: p.total - pagado };
     }
 
     function renderResumen() {
         const tipo = $('cg-pago').value;
-        $('cg-monto-campo').hidden = tipo !== 'otro';
+        $('cg-monto-campo').hidden = tipo !== 'otro' || !!estado.credito;
         document.querySelectorAll('#cg-pago-opciones [data-pago]').forEach((b) => {
             b.classList.toggle('active', b.dataset.pago === tipo);
             b.setAttribute('aria-pressed', String(b.dataset.pago === tipo));
@@ -140,16 +192,22 @@ const AdminCargar = (() => {
         const notas = ['Cargado desde el panel', $('cg-notas').value.trim()].filter(Boolean).join('. ');
         let r;
         try {
-            r = await UI.conBoton($('cg-guardar'), 'Guardando…', () => Db.rpc('crear_reserva', { p: {
-                cancha_id: estado.cancha, fecha: estado.fecha, hora: Utils.hhmm(estado.hora), horas: estado.horas,
-                nombre, telefono, metodo: 'manual', senia: c.pagado, notas
-            } }));
+            r = await UI.conBoton($('cg-guardar'), 'Guardando…', () => (estado.credito
+                ? Db.rpc('usar_credito', {
+                    p_origen: estado.credito.id, p_cancha: estado.cancha, p_fecha: estado.fecha,
+                    p_hora: estado.hora, p_horas: estado.horas, p_notas: $('cg-notas').value.trim()
+                })
+                : Db.rpc('crear_reserva', { p: {
+                    cancha_id: estado.cancha, fecha: estado.fecha, hora: Utils.hhmm(estado.hora), horas: estado.horas,
+                    nombre, telefono, metodo: 'manual', senia: c.pagado, notas
+                } })));
         } catch (e) {
             mostrar(e.message);
             cargarHorarios();
             return;
         }
         Admin.olvidarClientes();
+        if (estado.credito) { creditos = creditos.filter((x) => x.id !== estado.credito.id); quitarCredito(); }
         mostrarListo(r, c);
         Admin.refrescar();
     }
@@ -159,7 +217,7 @@ const AdminCargar = (() => {
         const link = `${location.origin}/${Booking.linkReserva(r, r.token)}`;
         const mensaje = `¡Hola ${r.cliente_nombre.split(' ')[0]}! Te confirmamos tu turno en ${cfg.nombreComplejo} ⚽\n`
             + `📅 ${Utils.fechaLarga(r.fecha)}, de ${Booking.rango(r)}\n🏟️ ${r.cancha_nombre}\n`
-            + (c.pagado ? `💵 Seña recibida: ${Utils.moneda(c.pagado)}\n` : '')
+            + (r.reprogramada_de ? `💵 Usamos tu seña a favor de ${Utils.moneda(c.pagado)} (turno suspendido)\n` : c.pagado ? `💵 Seña recibida: ${Utils.moneda(c.pagado)}\n` : '')
             + `💰 Resto a pagar en la cancha: ${Utils.moneda(c.resta)}\n`
             + `Tu comprobante: ${link}`;
         const wa = r.cliente_telefono ? Utils.linkWhatsApp(r.cliente_telefono, mensaje) : '';
@@ -182,6 +240,7 @@ const AdminCargar = (() => {
         });
         $('cg-listo').querySelector('[data-otro]').addEventListener('click', () => {
             $('form-cargar').reset();
+            quitarCredito();
             $('cg-pago').value = '0';
             estado.hora = null;
             estado.horas = 1;
@@ -239,7 +298,14 @@ const AdminCargar = (() => {
         $('cg-nombre').addEventListener('change', () => {
             const c = conocidos.find((x) => x.cliente_nombre === $('cg-nombre').value);
             if (c && !$('cg-tel').value) $('cg-tel').value = c.cliente_telefono;
+            sugerirCredito();
         });
+        ['cg-nombre', 'cg-tel'].forEach((id) => $(id).addEventListener('input', Utils.debounce(sugerirCredito, 250)));
+        $('cg-sugerencia').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-usar-credito]');
+            if (b) aplicarCredito(creditos.find((x) => x.id === b.dataset.usarCredito));
+        });
+        $('cg-credito').addEventListener('click', (e) => { if (e.target.closest('[data-quitar-credito]')) quitarCredito(); });
         $('form-cargar').addEventListener('submit', (e) => { e.preventDefault(); guardar(); });
     });
 

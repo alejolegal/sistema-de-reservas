@@ -68,6 +68,13 @@ const Admin = (() => {
         if (pendientes.length) {
             aviso.innerHTML = `<strong>${pendientes.length} seña(s) para devolver a mano.</strong> Son pagos que no se pudieron aplicar a un turno. <a href="#" data-ver-devoluciones>Ver cuáles</a>`;
         }
+        const aFavor = await Db.q(Db.sb.from('reservas').select('monto_senia').eq('credito_estado', 'a_favor'));
+        const avisoCredito = $('aviso-creditos');
+        avisoCredito.hidden = !aFavor.length;
+        if (aFavor.length) {
+            const total = aFavor.reduce((s, r) => s + r.monto_senia, 0);
+            avisoCredito.innerHTML = `⛈ <strong>${aFavor.length} seña(s) a favor sin usar</strong> (${Utils.moneda(total)}) de turnos suspendidos. Cuando el cliente elija su nuevo horario, cargalo con su seña a favor. <a href="#" data-ver-creditos>Ver cuáles</a>`;
+        }
     }
 
     // ---------- Pestañas ----------
@@ -119,6 +126,7 @@ const Admin = (() => {
     async function renderGrilla() {
         const fecha = fechaGrilla;
         $('g-titulo').textContent = `${Utils.fechaAmigable(fecha)}${Utils.fechaAmigable(fecha) === Utils.fechaLarga(fecha) ? '' : ` · ${Utils.fechaLarga(fecha)}`}`;
+        const suspendidos = await Db.q(Db.sb.from('reservas').select('id').eq('fecha', fecha).not('suspension', 'is', null));
         const [reservas, cierre] = await Promise.all([
             reservasEntre(fecha, fecha, (q) => q.in('estado', ['confirmada', 'pendiente_pago'])),
             Db.q(Db.sb.from('fechas_cerradas').select('*').eq('fecha', fecha).maybeSingle())
@@ -135,7 +143,7 @@ const Admin = (() => {
         const falta = confirmadas.filter((r) => !r.saldo_cobrado).reduce((s, r) => s + Booking.saldo(r), 0);
         $('g-resumen').innerHTML = cierre
             ? `<div class="alert alert-error"><strong>Complejo cerrado este día.</strong> ${Utils.esc(cierre.motivo || '')}</div>`
-            : `<span><strong>${confirmadas.length}</strong> turnos</span><span><strong>${Utils.moneda(total)}</strong> facturación</span><span><strong>${Utils.moneda(cobradoSenias)}</strong> en señas online</span><span class="${falta ? 'falta' : ''}"><strong>${Utils.moneda(falta)}</strong> por cobrar en la cancha</span>`;
+            : `<span><strong>${confirmadas.length}</strong> turnos</span><span><strong>${Utils.moneda(total)}</strong> facturación</span><span><strong>${Utils.moneda(cobradoSenias)}</strong> en señas online</span><span class="${falta ? 'falta' : ''}"><strong>${Utils.moneda(falta)}</strong> por cobrar en la cancha</span>${suspendidos.length ? `<span class="falta">⛈ <strong>${suspendidos.length}</strong> suspendido(s)</span>` : ''}`;
 
         if (!canchas.length) { $('grilla').innerHTML = '<p class="vacio">No hay canchas activas.</p>'; return; }
 
@@ -201,7 +209,9 @@ const Admin = (() => {
         try {
             reservas = estado === 'devolver'
                 ? await Db.q(Db.sb.from('reservas').select('*').eq('pago_estado', 'reembolso_pendiente').order('fecha'))
-                : await reservasEntre(desde, hasta, (q) => (cancha ? q.eq('cancha_id', cancha) : q));
+                : estado === 'afavor'
+                    ? await Db.q(Db.sb.from('reservas').select('*').eq('credito_estado', 'a_favor').order('fecha'))
+                    : await reservasEntre(desde, hasta, (q) => (cancha ? q.eq('cancha_id', cancha) : q));
         } catch (e) {
             $('lista-agenda').innerHTML = `<p class="vacio">${Utils.esc(e.message)}</p>`;
             return;
@@ -210,6 +220,7 @@ const Admin = (() => {
 
         const filas = reservas.filter((r) => {
             if (Booking.esIntentoSinPagar(r) && !['pendiente_pago', 'vencida'].includes(estado)) return false;
+            if (estado === 'suspendidos' && !r.suspension) return false;
             if (estado === 'vigentes' && !Booking.vigente(r)) return false;
             if (estado === 'saldo' && !(r.estado === 'confirmada' && !r.saldo_cobrado && Booking.saldo(r) > 0)) return false;
             const coincide = estado === 'pendiente_pago' ? ['pendiente_pago', 'pagando'].includes(r.estado) : r.estado === estado;
@@ -258,6 +269,8 @@ const Admin = (() => {
             r.estado === 'confirmada' ? ['Resto a cobrar', `<strong>${Utils.moneda(saldo)}</strong>${r.saldo_cobrado ? ' <span class="mini mini-verde">Cobrado ✓</span>' : ''}`] : null,
             r.mp_payment_id ? ['Pago Mercado Pago', `N.º ${Utils.esc(r.mp_payment_id)}`] : null,
             r.motivo ? ['Nota del sistema', Utils.esc(r.motivo)] : null,
+            r.credito_estado ? ['Seña a favor', `${Utils.moneda(r.monto_senia)} · ${r.credito_estado === 'a_favor' ? '<span class="mini mini-ambar">Sin usar</span>' : '<span class="mini mini-verde">Ya usada en otro turno</span>'}`] : null,
+            r.reprogramada_de ? ['Reprogramado', 'Este turno usa la seña a favor de un turno suspendido.'] : null,
             ['Código', `${Utils.esc(r.codigo)} · <small>creada ${Utils.esc(Utils.fechaCorta(Utils.fechaISO(Utils.deInstante(r.creada))))} ${Utils.horaDe(Utils.deInstante(r.creada))}</small>`]
         ].filter(Boolean);
 
@@ -275,6 +288,8 @@ const Admin = (() => {
         }
         if (['cancelada', 'vencida'].includes(r.estado) && !Booking.terminada(r)) botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="reactivar">Reactivar turno</button>');
         if (r.pago_estado === 'reembolso_pendiente') botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="devuelta">Ya devolví la seña</button>');
+        if (Booking.suspendible(r)) botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="suspender">⛈ Suspender por clima</button>');
+        if (r.credito_estado === 'a_favor') botones.push('<button type="button" class="btn btn-sm" data-acc="usar-credito">Asignar turno nuevo con la seña a favor</button>');
         // El perfil Control solo cancela turnos cargados a mano (WhatsApp / mostrador / transferencia).
         const puedeCancelar = Auth.esDuenio() || ['manual', 'transferencia'].includes(r.metodo_pago);
         if (vigente && puedeCancelar) botones.push('<button type="button" class="btn btn-sm btn-peligro" data-acc="cancelar">Cancelar turno</button>');
@@ -325,6 +340,11 @@ const Admin = (() => {
             } else if (acc === 'devuelta') {
                 await Db.rpc('staff_marcar_devuelta', { p_id: r.id });
                 UI.toast('Listo, quedó registrada la devolución.');
+            } else if (acc === 'suspender') {
+                return await suspenderTurnos([r]);
+            } else if (acc === 'usar-credito') {
+                AdminCargar.abrir({ credito: r });
+                return true;
             } else if (acc === 'cancelar') {
                 return await cancelarTurno(r);
             }
@@ -333,6 +353,95 @@ const Admin = (() => {
             UI.alerta('No se pudo completar', Utils.esc(e.message));
             return false;
         }
+    }
+
+    // Suspende uno o varios turnos (ej. todos los de un día de tormenta). La seña queda a favor.
+    function suspenderTurnos(lista) {
+        const cfg = Config.get();
+        return new Promise((resolve) => {
+            const varios = lista.length > 1;
+            const ctl = UI.modal({
+                titulo: varios ? '⛈ Suspender turnos por clima' : '⛈ Suspender turno por clima',
+                clase: 'modal-ancho',
+                cuerpo: `
+                    <p>La seña <strong>no se devuelve</strong>: queda <strong>a favor</strong> del cliente para usarla en otro turno. El horario queda libre.</p>
+                    ${varios ? `<div class="lista-suspender">${lista.map((r) => `<label class="opcion"><input type="checkbox" value="${Utils.esc(r.id)}" checked><span><strong>${Booking.rango(r)} · ${Utils.esc(r.cancha_nombre)}</strong><small>${Utils.esc(r.cliente_nombre)}${r.monto_senia ? ` · seña ${Utils.moneda(r.monto_senia)}` : ' · sin seña'}</small></span></label>`).join('')}</div>`
+                        : `<p class="ticket-mini"><strong>${Utils.esc(lista[0].cliente_nombre)}</strong><span>${Utils.esc(Utils.fechaLarga(lista[0].fecha))} · ${Booking.rango(lista[0])} · ${Utils.esc(lista[0].cancha_nombre)}</span></p>`}
+                    <div class="chips-elegir" role="group" aria-label="Motivo">
+                        <button type="button" class="chip-elegir active" data-tipo="clima" aria-pressed="true">Lluvia / tormenta</button>
+                        <button type="button" class="chip-elegir" data-tipo="otro" aria-pressed="false">Otro motivo del complejo</button>
+                    </div>
+                    <div class="field"><label for="s-nota">Detalle (opcional, lo ve el cliente)</label><input type="text" id="s-nota" maxlength="120" placeholder="Ej: cancha inundada"></div>
+                    <p id="s-error" class="error-msg" role="alert" hidden></p>`,
+                botones: [
+                    { texto: 'Volver', clase: 'btn-secundario', accion: () => { resolve(false); } },
+                    {
+                        texto: varios ? 'Suspender los marcados' : 'Suspender turno',
+                        accion: async (c, boton) => {
+                            const tipo = c.el.querySelector('[data-tipo].active').dataset.tipo;
+                            const nota = c.el.querySelector('#s-nota').value.trim();
+                            const ids = varios ? [...c.el.querySelectorAll('.lista-suspender input:checked')].map((i) => i.value) : [lista[0].id];
+                            if (!ids.length) { const e = c.el.querySelector('#s-error'); e.textContent = 'Marcá al menos un turno.'; e.hidden = false; return false; }
+                            const hechos = [];
+                            await UI.conBoton(boton, 'Suspendiendo…', async () => {
+                                for (const id of ids) {
+                                    try { hechos.push(await Db.rpc('suspender_reserva', { p_id: id, p_tipo: tipo, p_nota: nota })); } catch (e) { UI.toast(e.message, 'error'); }
+                                }
+                            });
+                            c.cerrar();
+                            if (hechos.length) mostrarSuspendidos(hechos, tipo);
+                            refrescar();
+                            if (pestanaActual === 'agenda') renderAgenda();
+                            resolve(true);
+                            return false;
+                        }
+                    }
+                ],
+                onCerrar: () => resolve(false)
+            });
+            ctl.el.addEventListener('click', (e) => {
+                const b = e.target.closest('[data-tipo]');
+                if (!b) return;
+                ctl.el.querySelectorAll('[data-tipo]').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+            });
+        });
+
+        // Resultado: avisarle a cada cliente por WhatsApp y opción de asignarle el turno nuevo ya
+        function mostrarSuspendidos(hechos, tipo) {
+            const filas = hechos.map((r) => {
+                const conSenia = r.credito_estado === 'a_favor';
+                const texto = `Hola ${r.cliente_nombre.split(' ')[0]}, te escribimos de ${cfg.nombreComplejo}. `
+                    + `${tipo === 'clima' ? 'Por el mal tiempo' : 'Por un problema en el complejo'} suspendimos tu turno del ${Utils.fechaLarga(r.fecha)} de ${Booking.rango(r)}. `
+                    + (conSenia ? `Tu seña de ${Utils.moneda(r.monto_senia)} queda a favor: avisanos qué día y horario querés jugar y te lo reservamos.` : 'Avisanos qué día y horario querés jugar y te lo reservamos.');
+                const wa = Utils.linkWhatsApp(r.cliente_telefono, texto);
+                return `<div class="suspendido-fila">
+                    <div><strong>${Utils.esc(r.cliente_nombre)}</strong><small>${Booking.rango(r)} · ${Utils.esc(r.cancha_nombre)}${conSenia ? ` · ${Utils.moneda(r.monto_senia)} a favor` : ''}</small></div>
+                    <div class="celda-acciones">
+                        ${wa ? `<a class="btn btn-whatsapp btn-sm" href="${Utils.esc(wa)}" target="_blank" rel="noopener">Avisarle</a>` : ''}
+                        ${conSenia ? `<button type="button" class="btn btn-sm" data-usar="${Utils.esc(r.id)}">Asignar turno nuevo</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+            const res = UI.modal({
+                titulo: hechos.length > 1 ? `${hechos.length} turnos suspendidos` : 'Turno suspendido',
+                clase: 'modal-ancho',
+                cuerpo: `<p>Avisale a cada cliente. Cuando elijan el nuevo horario, asignalo con su seña a favor (también desde el aviso de arriba del panel).</p>${filas}`,
+                botones: [{ texto: 'Listo', clase: 'btn-secundario' }]
+            });
+            res.el.addEventListener('click', (e) => {
+                const b = e.target.closest('[data-usar]');
+                if (!b) return;
+                res.cerrar();
+                AdminCargar.abrir({ credito: hechos.find((r) => r.id === b.dataset.usar) });
+            });
+        }
+    }
+
+    async function suspenderDia() {
+        const turnos = await reservasEntre(fechaGrilla, fechaGrilla, (q) => q.eq('estado', 'confirmada'));
+        const lista = turnos.filter(Booking.suspendible);
+        if (!lista.length) { UI.alerta('Sin turnos para suspender', 'Ese día no hay turnos confirmados.'); return; }
+        suspenderTurnos(lista);
     }
 
     function cancelarTurno(r) {
@@ -409,6 +518,7 @@ const Admin = (() => {
             $('g-fecha').value = fechaGrilla;
             renderGrilla();
         });
+        $('btn-suspender-dia').addEventListener('click', suspenderDia);
         $('g-fecha').addEventListener('change', () => {
             if (!Utils.esFechaValida($('g-fecha').value)) return;
             fechaGrilla = $('g-fecha').value;
@@ -434,6 +544,7 @@ const Admin = (() => {
 
         document.addEventListener('click', (e) => {
             if (e.target.closest('[data-ver-devoluciones]')) { e.preventDefault(); $('f-estado').value = 'devolver'; activar('agenda'); }
+            if (e.target.closest('[data-ver-creditos]')) { e.preventDefault(); $('f-estado').value = 'afavor'; activar('agenda'); }
             const ir = e.target.closest('[data-ir]');
             if (ir) { e.preventDefault(); activar(ir.dataset.ir); }
         });
