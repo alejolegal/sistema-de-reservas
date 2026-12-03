@@ -290,6 +290,13 @@ const Admin = (() => {
         if (r.pago_estado === 'reembolso_pendiente') botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="devuelta">Ya devolví la seña</button>');
         if (Booking.suspendible(r)) botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="suspender">⛈ Suspender por clima</button>');
         if (r.credito_estado === 'a_favor') botones.push('<button type="button" class="btn btn-sm" data-acc="usar-credito">Asignar turno nuevo con la seña a favor</button>');
+        // ¿Este cliente tiene una seña a favor y este turno se cargó a mano sin usarla? Se puede vincular.
+        let creditoCliente = null;
+        if (r.estado === 'confirmada' && !r.reprogramada_de && ['manual', 'fijo'].includes(r.metodo_pago) && r.cliente_telefono) {
+            const aFavor = await Db.q(Db.sb.from('reservas').select('*').eq('credito_estado', 'a_favor').neq('id', r.id)).catch(() => []);
+            creditoCliente = aFavor.find((c) => Utils.claveTelefono(c.cliente_telefono) === Utils.claveTelefono(r.cliente_telefono)) || null;
+            if (creditoCliente) botones.push(`<button type="button" class="btn btn-sm" data-acc="vincular-credito">Usar la seña a favor de ${Utils.moneda(creditoCliente.monto_senia)} (turno del ${Utils.esc(Utils.fechaCorta(creditoCliente.fecha))}) en este turno</button>`);
+        }
         // El perfil Control solo cancela turnos cargados a mano (WhatsApp / mostrador / transferencia).
         const puedeCancelar = Auth.esDuenio() || ['manual', 'transferencia'].includes(r.metodo_pago);
         if (vigente && puedeCancelar) botones.push('<button type="button" class="btn btn-sm btn-peligro" data-acc="cancelar">Cancelar turno</button>');
@@ -314,6 +321,14 @@ const Admin = (() => {
             if (!b) return;
             const acc = b.dataset.acc;
             if (acc === 'link') { b.textContent = (await Utils.copiar(link)) ? '¡Copiado!' : link; return; }
+            if (acc === 'vincular-credito') {
+                try {
+                    await UI.conBoton(b, 'Vinculando…', () => Db.rpc('vincular_credito', { p_origen: creditoCliente.id, p_destino: r.id }));
+                    UI.toast('Listo: el turno usa la seña a favor del turno suspendido.');
+                    ctl.cerrar(); refrescar(); if (pestanaActual === 'agenda') renderAgenda();
+                } catch (err) { UI.alerta('No se pudo vincular', Utils.esc(err.message)); }
+                return;
+            }
             const ok = await accionTurno(r, acc, b);
             if (ok) { await guardarNotas(r); ctl.cerrar(); refrescar(); if (pestanaActual === 'agenda') renderAgenda(); }
         });
