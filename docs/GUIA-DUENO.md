@@ -64,3 +64,21 @@ cambiar precios, horarios, ajustes ni roles.
 Facturación, ocupación, horarios más pedidos (mapa de calor: los horarios claros son ideales
 para promociones), canchas que más rinden, cómo reserva la gente y tus mejores clientes.
 Se puede descargar en Excel (CSV) o imprimir.
+
+## Cargar turnos de WhatsApp, teléfono o mostrador
+Pestaña **Cargar turno**: nombre y WhatsApp → cancha y día (calendario) → horario libre → ¿pagó seña? → Guardar.
+Después aparece el botón para **mandarle la confirmación por WhatsApp** con el link de su comprobante.
+También podés tocar un horario libre en la grilla, o "Reservar" en un cliente, y se abre ya completo.
+
+## Lluvia o tormenta
+- **Suspender:** en la grilla, botón **"⛈ Suspender por clima"** (todo el día, eligiendo qué turnos) o desde el
+  detalle de un turno. La seña **no se devuelve: queda a favor** del cliente y te aparece un botón para avisarle
+  por WhatsApp.
+- **Cuando el cliente elige el nuevo horario:** en **Cargar turno** escribí su nombre o WhatsApp y tocá
+  **"Usar la seña a favor"**. Si ya cargaste el turno sin usarla, abrí ese turno y tocá
+  **"Usar la seña a favor … en este turno"**.
+- Arriba del panel te avisa si quedan señas a favor sin usar.
+
+## Comisión de Mercado Pago
+En **Ajustes y cobros → Seña y pago online** se configura cuánto paga el cliente de comisión al reservar online
+(hoy $500). La web le explica que la cobra Mercado Pago, no el complejo. Los turnos cargados a mano no la pagan.
