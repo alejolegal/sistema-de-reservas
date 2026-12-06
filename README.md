@@ -26,8 +26,10 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   cómo llegar, cancelar (según política), y estados especiales ("lo pagó otro antes", "suspendido por clima").
 - "Mis reservas" funciona sin cuenta (guarda las reservas hechas desde ese celular).
 - Torneos: página "En desarrollo" con botón de WhatsApp para anotarse a novedades.
-- **Instalar la app** (`instalar.html`, link en el pie y aviso cerrable en el inicio del celular): pasos para Android
-  (Chrome) e iPhone (Safari); en Android con Chrome hay botón de instalación directa. Es una PWA (manifest + íconos).
+- **Descargar la app** (`instalar.html`): opción **"Descargar app" en el menú principal** (se oculta si ya está
+  instalada), link en el pie y aviso cerrable en el inicio del celular. Pasos para Android (Chrome) e iPhone (Safari),
+  mostrando primero los del celular de la persona; en Android con Chrome hay botón de descarga directa
+  (`beforeinstallprompt`). Es una PWA: `manifest.webmanifest` + íconos de `assets/img/marca/`; no necesita tiendas.
 - Si no puede pagar online: aviso de que no hace falta cuenta de Mercado Pago (se paga con tarjeta) y botón para
   reservar por WhatsApp con el turno ya escrito.
 
@@ -75,11 +77,11 @@ Navegador (HTML + CSS + JS sin compilación; supabase-js 2.119.0 en vendor/)
 
 ### Archivos
 ```
-index.html  reserva.html  perfil.html  login.html  admin.html  torneos.html
+index.html  reserva.html  perfil.html  login.html  admin.html  torneos.html  instalar.html
 css/  main.css (tokens de marca y base) · components.css (web pública) · admin.css (panel)
 js/   env.js (URL + anon key públicas) · utils.js (hora AR, formato) · db.js (Supabase + /api)
       config.js (ajustes) · auth.js (roles) · booking.js (reglas de reserva, precio, comisión)
-      ui.js (modales, avisos, carruseles, paginador) · app.js · reserva.js · perfil.js · login.js
+      ui.js (modales, avisos, carruseles, paginador, descarga de la app) · app.js · reserva.js · perfil.js · login.js · instalar.js
       admin.js (núcleo, grilla, agenda, detalle, suspensión) · admin-cargar.js · admin-fijos.js
       admin-estadisticas.js · admin-ajustes.js (clientes, canchas, ajustes, exportar)
 api/  reservar · pago-demo · verificar-pago · abandonar · mp-webhook · cancelar · admin-clave · estado
@@ -134,7 +136,8 @@ reserva hasta 7 días antes · máx. 2 horas seguidas · transferencia desactiva
 
 ---
 
-## 4. Marca
+## 4. Marca y tono
+- **Sin emojis** en la web, el panel y los mensajes a clientes (tono serio). Solo ✓ / ✕ como íconos de estado.
 Colores definidos una sola vez en `css/main.css` (`:root`), tomados del logo (pelota + banda verde):
 `--marca #15702c` (botones/títulos) · `--marca-oscuro #0c2a14` (encabezado) · `--acento #3cc80a` (lima, **solo
 con texto oscuro**) · `--fondo #f6f8f2` · `--enlace`. Estados (verde/rojo/ámbar) reservados para estados.
