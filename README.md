@@ -89,7 +89,7 @@ api/  reservar · pago-demo · verificar-pago · abandonar · mp-webhook · canc
       mantener-activa (cron diario) · _lib/ (http, supabase, mercadopago, pagos = aplicar pago + devolución automática)
 supabase/migrations/  001 a 009 (ver abajo)
 assets/img/  todas las imágenes · marca/ = logo (original SVG no se publica) + favicons + íconos + compartir.jpg
-docs/  GUIA-DUENO.md (uso del panel) · GUIA-MERCADOPAGO.md (conectar MP) · COMO-LO-CONSTRUIMOS.md (guía para aprender)
+docs/  GUIA-DUENO.md (uso del panel) · GUIA-MERCADOPAGO.md (conectar MP)
 scripts/dev.mjs  servidor local que imita Vercel
 ```
 
