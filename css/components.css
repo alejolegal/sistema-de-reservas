@@ -237,3 +237,18 @@ a.reserva-card:hover { border-color: var(--enlace); }
 .alternativa-pago p { margin: 0 0 .35rem; }
 .alternativa-pago p:last-child { margin-bottom: 0; }
 .alternativa-pago .btn { margin: .5rem 0 .25rem; }
+
+/* ---------- Instalar la app ---------- */
+.instalar-container { max-width: 880px; }
+.instalar-hero { text-align: center; padding: 1rem 0 1.5rem; }
+.instalar-icono { border-radius: 22px; box-shadow: var(--sombra); margin-bottom: 1rem; }
+.instalar-hero h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+.instalar-hero .btn { margin-top: .5rem; }
+.instalar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+.instalar-pasos ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .6rem; }
+.instalar-pasos.destacado { border: 2px solid var(--marca); }
+.alert-ok { background: var(--verde-claro); border: 1px solid #a9dc95; color: #0f5f22; }
+.aviso-instalar { display: flex; align-items: center; gap: .75rem; background: var(--blanco); border: 1px solid var(--borde); border-left: 5px solid var(--acento); border-radius: 12px; padding: .7rem .8rem; margin-bottom: 1rem; font-size: .92rem; box-shadow: var(--sombra); }
+.aviso-instalar[hidden] { display: none; }
+.aviso-instalar span { flex: 1; }
+.aviso-instalar-cerrar { background: none; border: 0; font-size: 1.4rem; line-height: 1; color: var(--texto-suave); cursor: pointer; padding: .25rem .4rem; }

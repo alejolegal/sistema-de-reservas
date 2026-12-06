@@ -308,10 +308,10 @@
         const s = await Config.cargarEstadoServidor();
         const host = $('estado-cobros');
         const real = s.modoPago === 'mercadopago' && !s.credencialesDePrueba;
-        const titulo = real ? '✅ Mercado Pago conectado: se cobra de verdad'
-            : s.modoPago === 'mercadopago' ? '🧪 Mercado Pago con credenciales de PRUEBA'
-            : s.modoPago === 'demo' ? '🟡 Modo demostración (los pagos son simulados)'
-            : '⚠️ Sin conexión con el servidor de pagos';
+        const titulo = real ? 'Mercado Pago conectado: se cobra de verdad'
+            : s.modoPago === 'mercadopago' ? 'Mercado Pago con credenciales de PRUEBA'
+            : s.modoPago === 'demo' ? 'Modo demostración (los pagos son simulados)'
+            : 'Sin conexión con el servidor de pagos';
         host.className = `card-box estado-cobros ${real ? 'ok' : 'pendiente'}`;
         host.innerHTML = `<h2 class="perfil-sec-title">${titulo}</h2>
             ${real ? '<p>Las señas se acreditan en la cuenta de Mercado Pago del complejo. Las devoluciones por cancelación salen de esa misma cuenta, automáticamente.</p>'

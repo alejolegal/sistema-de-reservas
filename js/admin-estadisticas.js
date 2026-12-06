@@ -114,7 +114,7 @@ const AdminEstadisticas = (() => {
         const clima = susp.filter((r) => r.suspension === 'clima').length;
         const retenido = susp.filter((r) => r.credito_estado).reduce((s, r) => s + r.monto_senia, 0);
         const sinUsar = susp.filter((r) => r.credito_estado === 'a_favor');
-        return `<div class="card-box resumen-clima">⛈ <strong>${susp.length} turno(s) suspendido(s)</strong>${clima ? ` (${clima} por clima)` : ''} ·
+        return `<div class="card-box resumen-clima"><strong>${susp.length} turno(s) suspendido(s)</strong>${clima ? ` (${clima} por clima)` : ''} ·
             ${Utils.moneda(retenido)} en señas que quedaron a favor (no se devolvieron)${sinUsar.length ? ` · <strong>${sinUsar.length} todavía sin usar (${Utils.moneda(sinUsar.reduce((s, r) => s + r.monto_senia, 0))})</strong>` : ' · todas ya usadas en turnos nuevos'}.</div>`;
     }
 

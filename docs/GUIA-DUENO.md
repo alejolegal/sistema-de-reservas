@@ -71,7 +71,7 @@ Después aparece el botón para **mandarle la confirmación por WhatsApp** con e
 También podés tocar un horario libre en la grilla, o "Reservar" en un cliente, y se abre ya completo.
 
 ## Lluvia o tormenta
-- **Suspender:** en la grilla, botón **"⛈ Suspender por clima"** (todo el día, eligiendo qué turnos) o desde el
+- **Suspender:** en la grilla, botón **"Suspender por clima"** (todo el día, eligiendo qué turnos) o desde el
   detalle de un turno. La seña **no se devuelve: queda a favor** del cliente y te aparece un botón para avisarle
   por WhatsApp.
 - **Cuando el cliente elige el nuevo horario:** en **Cargar turno** escribí su nombre o WhatsApp y tocá

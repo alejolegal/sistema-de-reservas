@@ -30,5 +30,6 @@ simple y sin tecnicismos innecesarios (el dueño y el personal no son técnicos)
 - Comisión MP (`comisionMP`) solo en pagos online; seña descuenta del total; turnos manuales sin comisión.
 - Rol `control`: grilla, cargar turno, agenda, clientes (solo ver). Solo cancela turnos manuales; nunca devuelve.
 - Suspensión por clima: seña queda "a favor" → `usar_credito` / `vincular_credito`.
+- **Sin emojis** en textos de la web, del panel ni en mensajes a clientes (el dueño quiere un tono serio). Solo ✓ / ✕ como íconos de estado.
 - Diseño: colores solo vía variables de `css/main.css`; grillas parejas (sin campos sueltos); sin barras de
   desplazamiento visibles (carruseles con flechas/deslizar); paginador `UI.paginador` para listas largas.

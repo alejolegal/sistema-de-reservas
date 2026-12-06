@@ -73,7 +73,7 @@ const Admin = (() => {
         avisoCredito.hidden = !aFavor.length;
         if (aFavor.length) {
             const total = aFavor.reduce((s, r) => s + r.monto_senia, 0);
-            avisoCredito.innerHTML = `⛈ <strong>${aFavor.length} seña(s) a favor sin usar</strong> (${Utils.moneda(total)}) de turnos suspendidos. Cuando el cliente elija su nuevo horario, cargalo con su seña a favor. <a href="#" data-ver-creditos>Ver cuáles</a>`;
+            avisoCredito.innerHTML = `<strong>${aFavor.length} seña(s) a favor sin usar</strong> (${Utils.moneda(total)}) de turnos suspendidos. Cuando el cliente elija su nuevo horario, cargalo con su seña a favor. <a href="#" data-ver-creditos>Ver cuáles</a>`;
         }
     }
 
@@ -143,7 +143,7 @@ const Admin = (() => {
         const falta = confirmadas.filter((r) => !r.saldo_cobrado).reduce((s, r) => s + Booking.saldo(r), 0);
         $('g-resumen').innerHTML = cierre
             ? `<div class="alert alert-error"><strong>Complejo cerrado este día.</strong> ${Utils.esc(cierre.motivo || '')}</div>`
-            : `<span><strong>${confirmadas.length}</strong> turnos</span><span><strong>${Utils.moneda(total)}</strong> facturación</span><span><strong>${Utils.moneda(cobradoSenias)}</strong> en señas online</span><span class="${falta ? 'falta' : ''}"><strong>${Utils.moneda(falta)}</strong> por cobrar en la cancha</span>${suspendidos.length ? `<span class="falta">⛈ <strong>${suspendidos.length}</strong> suspendido(s)</span>` : ''}`;
+            : `<span><strong>${confirmadas.length}</strong> turnos</span><span><strong>${Utils.moneda(total)}</strong> facturación</span><span><strong>${Utils.moneda(cobradoSenias)}</strong> en señas online</span><span class="${falta ? 'falta' : ''}"><strong>${Utils.moneda(falta)}</strong> por cobrar en la cancha</span>${suspendidos.length ? `<span class="falta"><strong>${suspendidos.length}</strong> suspendido(s)</span>` : ''}`;
 
         if (!canchas.length) { $('grilla').innerHTML = '<p class="vacio">No hay canchas activas.</p>'; return; }
 
@@ -158,7 +158,7 @@ const Admin = (() => {
                 if (r) {
                     for (let i = 1; i < r.horas; i++) cubiertas.add(`${c.id}|${h + i}`);
                     if (Booking.esIntentoSinPagar(r)) {
-                        return `<td rowspan="${r.horas}" class="celda-libre"><span class="pagando" title="Alguien está pagando este horario en Mercado Pago. Si no paga, se libera solo.">⏳ Alguien está pagando…</span></td>`;
+                        return `<td rowspan="${r.horas}" class="celda-libre"><span class="pagando" title="Alguien está pagando este horario en Mercado Pago. Si no paga, se libera solo.">Alguien está pagando…</span></td>`;
                     }
                     return `<td rowspan="${r.horas}" class="celda-turno">${htmlTurno(r)}</td>`;
                 }
@@ -288,7 +288,7 @@ const Admin = (() => {
         }
         if (['cancelada', 'vencida'].includes(r.estado) && !Booking.terminada(r)) botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="reactivar">Reactivar turno</button>');
         if (r.pago_estado === 'reembolso_pendiente') botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="devuelta">Ya devolví la seña</button>');
-        if (Booking.suspendible(r)) botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="suspender">⛈ Suspender por clima</button>');
+        if (Booking.suspendible(r)) botones.push('<button type="button" class="btn btn-sm btn-secundario" data-acc="suspender">Suspender por clima</button>');
         if (r.credito_estado === 'a_favor') botones.push('<button type="button" class="btn btn-sm" data-acc="usar-credito">Asignar turno nuevo con la seña a favor</button>');
         // ¿Este cliente tiene una seña a favor y este turno se cargó a mano sin usarla? Se puede vincular.
         let creditoCliente = null;
@@ -376,7 +376,7 @@ const Admin = (() => {
         return new Promise((resolve) => {
             const varios = lista.length > 1;
             const ctl = UI.modal({
-                titulo: varios ? '⛈ Suspender turnos por clima' : '⛈ Suspender turno por clima',
+                titulo: varios ? 'Suspender turnos por clima' : 'Suspender turno por clima',
                 clase: 'modal-ancho',
                 cuerpo: `
                     <p>La seña <strong>no se devuelve</strong>: queda <strong>a favor</strong> del cliente para usarla en otro turno. El horario queda libre.</p>
@@ -513,7 +513,7 @@ const Admin = (() => {
                 const r = p.new || {};
                 const recien = r.confirmada_en && Date.now() - Date.parse(r.confirmada_en) < 60000;
                 if (r.estado === 'confirmada' && recien && r.metodo_pago === 'mercadopago') {
-                    UI.toast(`💰 Nueva reserva pagada: ${r.cliente_nombre} · ${r.cancha_nombre} · ${Utils.fechaCorta(r.fecha)} ${Utils.hhmm(r.hora_inicio)}`);
+                    UI.toast(`Nueva reserva pagada: ${r.cliente_nombre} · ${r.cancha_nombre} · ${Utils.fechaCorta(r.fecha)} ${Utils.hhmm(r.hora_inicio)}`);
                     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
                 }
                 actualizar();

@@ -11,6 +11,7 @@
     async function iniciar() {
         Config.cargarEstadoServidor().then(renderReglas);
         renderHero();
+        UI.avisoInstalar();
         renderPanelUsuario();
         renderBannerPromo();
         renderReglas();
@@ -323,7 +324,7 @@
                 ${opciones}
                 <p class="hint">${politica}</p>
                 ${metodos[0] === 'mercadopago' ? `<div class="alternativa-pago">
-                    <p>💳 <strong>No necesitás cuenta de Mercado Pago:</strong> podés pagar con cualquier tarjeta de débito o crédito.</p>
+                    <p><strong>No necesitás cuenta de Mercado Pago:</strong> podés pagar con cualquier tarjeta de débito o crédito.</p>
                     ${cfg.whatsapp ? `<p>¿No podés pagar online? <a href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, quiero reservar ${v.cancha.nombre} el ${Utils.fechaLarga(s.fecha)} de ${rango}, pero no puedo pagar online.`))}" target="_blank" rel="noopener">Reservá por WhatsApp</a> <small>(puede demorar un poco más)</small>.</p>` : ''}
                 </div>` : ''}
                 <p id="r-error" class="error-msg" role="alert" hidden></p>`,
