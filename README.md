@@ -1,113 +1,160 @@
 # Un Show Más · Sistema de reservas de canchas
 
-Reservas online de canchas con **seña por Mercado Pago**, **base de datos en la nube** (Supabase)
-y **panel de gestión** para el dueño. Pensado para que cualquiera, aunque no sepa de tecnología,
-reserve en un minuto desde el celular.
+Web de reservas del complejo **Un Show Más Fútbol 5** con **seña por Mercado Pago**, **base de datos en la
+nube** (Supabase) y **panel de gestión** para el dueño y el personal. En producción desde el 1/12/2026.
 
-## Qué hace
+- **Web:** https://ojedita.com (también `https://sistema-de-reservas-virid.vercel.app`)
+- **Panel:** https://ojedita.com/admin
+- **Repositorio:** `alejolegal/sistema-de-reservas` · rama de trabajo `claude/ecstatic-keller-di259z` → PR a `main`
+  → Vercel publica solo.
 
-**Para los clientes**
-- Elegir cancha, día y horario; ver al instante qué está libre (actualizado cada 30 s).
-- Reservar **sin crear cuenta** (nombre + WhatsApp) o con cuenta (suma puntos e historial).
-- Pagar la seña con **Mercado Pago**; el turno se confirma solo cuando se acredita el pago.
-- Comprobante con código, cuenta regresiva para pagar, "Agendar" en Google Calendar,
-  "Avisarle al grupo" por WhatsApp, "Cómo llegar" y **cancelación con devolución automática** de la seña.
-- "Mis reservas" funciona aun sin cuenta (guarda las reservas hechas desde ese celular).
-- Se puede instalar en la pantalla del celular como una app.
+> Para seguir trabajando en un chat nuevo: leé también **`CLAUDE.md`** (reglas de trabajo y precauciones).
 
-**Para el dueño (panel `/admin`)**
-- **Grilla del día** (canchas × horarios) que se actualiza **en vivo** cuando alguien reserva.
-- Cargar reservas de mostrador/teléfono con un toque sobre el horario libre.
-- Registrar el **cobro del resto**, la asistencia ("no vinieron") y notas internas.
-- **Turnos fijos semanales**: se reservan solos las próximas 8 semanas (renovación nocturna).
-- **Estadísticas**: facturación por día, mapa de calor de ocupación, por cancha, origen de las
-  reservas, mejores clientes y comparación con el período anterior.
-- **Clientes**: todos los que reservaron (con o sin cuenta), con WhatsApp directo, historial y roles.
-- Canchas, precios, horarios, días cerrados, seña, promo 2.ª hora, política de devolución, etc.
-- Exportar todo a CSV/Excel o JSON.
+---
 
-## Marca y colores
+## 1. Qué hace
 
-Los colores salen del logo y están definidos **una sola vez** en `css/main.css` (`:root`):
-`--marca` (verde principal), `--marca-oscuro` (encabezado), `--acento` (verde lima de la banda, siempre
-con texto oscuro), `--celeste` (detalles), `--enlace`. Para cambiar la paleta se tocan solo esas variables.
+### Clientes (web pública)
+- Eligen cancha, día (tira deslizable con flechas en PC) y horario libre; ven precio, seña y resto.
+- Reservan **sin cuenta** (nombre + WhatsApp) o con cuenta (puntos + historial).
+- **Pagan seña + comisión de Mercado Pago** (hoy $5.000 + $500). La web aclara que la comisión la cobra
+  Mercado Pago, no el complejo. El checkout muestra dos renglones.
+- **"Gana el que paga primero":** ir a pagar **no aparta** el horario. Se reserva al instante cuando se acredita
+  el pago. Si dos pagan el mismo horario, entra el primero y al segundo **se le devuelve la plata automáticamente**.
+- Si vuelven de Mercado Pago sin pagar, el intento se descarta al instante. El link de pago vence en 20 min.
+- Comprobante (`reserva.html?id=…&t=…`): código, estado, agendar en Google Calendar, avisar al grupo,
+  cómo llegar, cancelar (según política), y estados especiales ("lo pagó otro antes", "suspendido por clima").
+- "Mis reservas" funciona sin cuenta (guarda las reservas hechas desde ese celular).
+- Torneos: página "En desarrollo" con botón de WhatsApp para anotarse a novedades.
 
-## Arquitectura
-
-```
-Navegador (HTML + CSS + JS, sin compilación)
-   │  lee disponibilidad, inicia sesión ─────────────► Supabase (Postgres + Auth + Realtime)
-   │                                                     · RLS: cada uno ve solo lo suyo
-   │  reservar / pagar / cancelar ──► Vercel Functions   · restricción anti-superposición
-   │                                   (/api, Node)  ──► · pg_cron: vence pendientes y genera turnos fijos
-   │                                        │
-   └──── checkout ──► Mercado Pago ◄────────┘ (preferencias, webhook, devoluciones)
-```
-
-- **La regla anti-reservas-dobles vive en la base** (`EXCLUDE USING gist`): aunque dos personas
-  paguen el mismo horario en el mismo segundo, entra una sola.
-- **Gana el que paga primero:** ir a pagar no aparta el horario. El turno queda reservado al instante cuando se acredita el pago. Si dos personas pagan el mismo horario, entra la primera y a la segunda se le devuelve la plata automáticamente por Mercado Pago (`api/_lib/pagos.js`).
-- Si un pago llega tarde y el horario ya se ocupó, la reserva queda marcada "seña a devolver"
-  y aparece un aviso en el panel.
-- Todas las fechas son **hora de Argentina**, sin importar el reloj del celular.
-
-```
-index.html        Reservar                 reserva.html  Comprobante (vuelta de Mercado Pago)
-perfil.html       Mis reservas / cuenta    login.html    Ingreso y registro
-admin.html        Panel de gestión         torneos.html  Próximamente
-js/   env.js (conexión pública) · utils.js · db.js · config.js · auth.js · booking.js · ui.js
-      app.js · reserva.js · perfil.js · login.js · admin*.js
-api/  reservar · pago-demo · verificar-pago · mp-webhook · cancelar · admin-clave · estado
-      _lib/ (supabase, mercadopago, http)
-supabase/migrations/   esquema SQL completo (tablas, reglas, funciones, tareas automáticas)
-vendor/                supabase-js 2.119.0 (copia local, sin CDN)
-assets/img/            TODAS las imágenes del sitio, ordenadas por carpeta
-  marca/               logo-original.svg (fuente, no se publica) · logo-160/640.webp (encabezado e inicio)
-                       favicon-32/48/96.png (pestaña) · apple-touch-icon.png · icono-192/512.png (app)
-                       compartir.jpg (vista previa al compartir el link por WhatsApp)
-  (canchas/, torneos/, … para imágenes futuras)
-```
-
-## Variables de entorno (Vercel → Settings → Environment Variables)
-
-| Variable | Para qué | Estado |
+### Panel (`/admin`)
+| Pestaña | Dueño | Control |
 |---|---|---|
-| `SUPABASE_URL` | Dirección del proyecto Supabase | ✅ cargada |
-| `SUPABASE_SERVICE_ROLE_KEY` | Clave de servidor de Supabase (secreta) | ✅ cargada |
-| `MP_ACCESS_TOKEN` | Access Token de **producción** de Mercado Pago del complejo | ⏳ falta (ver guía) |
-| `MP_WEBHOOK_SECRET` | Opcional: valida la firma de los avisos de Mercado Pago | opcional |
-| `SITIO_URL` | Opcional: dominio propio (ej. `https://reservas.unshowmas.com.ar`) | opcional |
+| **Grilla del día** (canchas × horas, en vivo, cobro de saldo, asistencia, notas, ⛈ suspender el día) | ✅ | ✅ |
+| **Cargar turno** (reservas por WhatsApp/teléfono/mostrador; calendario 2 semanas; confirmación por WhatsApp) | ✅ | ✅ |
+| **Agenda** (lista con filtros, 25 por página) | ✅ | ✅ |
+| **Clientes** (todos los que reservaron, 25 por página, WhatsApp) | ✅ (+ roles y contraseñas) | ✅ solo ver |
+| **Turnos fijos** semanales (se generan 8 semanas, renovación nocturna) | ✅ | ❌ |
+| **Estadísticas** (facturación, mapa de calor, por cancha, origen, top clientes, clima) | ✅ | ❌ |
+| **Canchas y horarios** / **Ajustes y cobros** | ✅ | ❌ |
 
-Sin `MP_ACCESS_TOKEN` el sistema funciona en **modo demostración**: todo el circuito anda,
-pero el pago se simula (con un cartel bien visible). Al cargar el token, pasa a cobrar de verdad.
+- **Control** = rol del personal (antes "empleado"). Solo cancela turnos **cargados a mano**; nunca devuelve señas
+  ni cancela turnos pagados online (bloqueado también en servidor y base).
+- **Suspensión por clima:** desde el detalle del turno o para todo el día (grilla). El turno se cancela, la
+  **seña no se devuelve y queda "a favor"**. Luego, en Cargar turno, al escribir el nombre/WhatsApp del cliente se
+  sugiere **usar la seña a favor**; el turno nuevo queda vinculado (`reprogramada_de`) y la seña pasa a "usada".
+  Si el turno nuevo ya se cargó a mano, el detalle ofrece **"Usar la seña a favor … en este turno"**.
+  Aviso de "señas a favor sin usar", filtros en Agenda y resumen en Estadísticas (no cuentan como cancelaciones).
+- Avisos en el panel: modo demo/real de pagos, señas a devolver a mano, señas a favor sin usar.
 
-👉 **Guía paso a paso para conectar Mercado Pago:** [`docs/GUIA-MERCADOPAGO.md`](docs/GUIA-MERCADOPAGO.md)
-👉 **Guía de uso para el dueño:** [`docs/GUIA-DUENO.md`](docs/GUIA-DUENO.md)
+---
 
-## Desarrollo local
+## 2. Arquitectura
 
+```
+Navegador (HTML + CSS + JS sin compilación; supabase-js 2.119.0 en vendor/)
+  │ lee disponibilidad (RPC ocupacion), sesión, panel ───────────► Supabase (Postgres + Auth + Realtime + pg_cron)
+  │ reservar / pagar / cancelar ──► Vercel Functions /api (Node 22, ESM)
+  │                                      │  service_role ──────────► Supabase
+  └── checkout ──► Mercado Pago ◄────────┘  preferencias, webhook, devoluciones
+```
+
+- Toda la hora es **Argentina (UTC-3)**, independiente del celular. `Utils` usa fechas "de pared" (campos UTC).
+- **Regla anti-superposición en la base:** `EXCLUDE USING gist (cancha_id, fecha, franja)` para estados
+  `pendiente_pago` y `confirmada`. El estado `pagando` (intento de Mercado Pago) **no** entra en esa regla.
+- Estados de reserva: `pagando` (MP sin pagar, no bloquea) · `pendiente_pago` (solo transferencias) ·
+  `confirmada` · `cancelada` · `vencida`. "Jugada" = confirmada que ya terminó (solo visual).
+- `pago_estado`: pendiente, aprobado, demo, en_cancha, manual, confirmado_admin, reembolsado,
+  reembolso_pendiente, sin_reembolso, **credito** (seña a favor de un turno suspendido).
+- Columnas especiales: `cargo_servicio` (comisión MP cobrada), `suspension` (clima/otro), `credito_estado`
+  (a_favor/usado), `reprogramada_de` (turno original), `token` (link privado del comprobante).
+
+### Archivos
+```
+index.html  reserva.html  perfil.html  login.html  admin.html  torneos.html
+css/  main.css (tokens de marca y base) · components.css (web pública) · admin.css (panel)
+js/   env.js (URL + anon key públicas) · utils.js (hora AR, formato) · db.js (Supabase + /api)
+      config.js (ajustes) · auth.js (roles) · booking.js (reglas de reserva, precio, comisión)
+      ui.js (modales, avisos, carruseles, paginador) · app.js · reserva.js · perfil.js · login.js
+      admin.js (núcleo, grilla, agenda, detalle, suspensión) · admin-cargar.js · admin-fijos.js
+      admin-estadisticas.js · admin-ajustes.js (clientes, canchas, ajustes, exportar)
+api/  reservar · pago-demo · verificar-pago · abandonar · mp-webhook · cancelar · admin-clave · estado
+      mantener-activa (cron diario) · _lib/ (http, supabase, mercadopago, pagos = aplicar pago + devolución automática)
+supabase/migrations/  001 a 009 (ver abajo)
+assets/img/  todas las imágenes · marca/ = logo (original SVG no se publica) + favicons + íconos + compartir.jpg
+docs/  GUIA-DUENO.md (uso del panel) · GUIA-MERCADOPAGO.md (conectar MP)
+scripts/dev.mjs  servidor local que imita Vercel
+```
+
+### Migraciones (todas YA aplicadas en producción, en orden)
+| # | Qué hace |
+|---|---|
+| 001 | Esquema completo: tablas, RLS, funciones (crear_reserva, confirmar_pago, ocupacion, ver_reserva, turnos fijos…), pg_cron, datos iniciales |
+| 002 | `staff_marcar_devuelta` (registrar devolución manual) |
+| 003 | Retención de pago 10 min (luego reemplazada) |
+| 004 | Anti-abuso (1 intento por WhatsApp, 2 por IP) — luego aplica solo a transferencias |
+| 005 | Rol `empleado` → `control`; turnos fijos solo dueño |
+| 006 | **Gana el que paga primero** (estado `pagando`) |
+| 007 | **Comisión MP** (`cargo_servicio`, ajuste `comisionMP`) |
+| 008 | **Suspensión por clima** (`suspender_reserva`, `usar_credito`, pago_estado `credito`) |
+| 009 | `vincular_credito` + al suspender se limpia asistencia/cobro |
+
+Proyecto desde cero: ejecutar 001→009 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
+en la web y `update perfiles set rol = 'duenio' where email = '…';`.
+
+### Tareas automáticas
+- pg_cron `vencer-pendientes` cada minuto (vence intentos `pagando`/`pendiente_pago`).
+- pg_cron `generar-turnos-fijos` diario 04:15 AR.
+- Vercel cron `/api/mantener-activa` diario 08:17 AR (evita que el plan gratis de Supabase pause la base).
+
+---
+
+## 3. Infraestructura y configuración actual
+
+| Servicio | Dato |
+|---|---|
+| Supabase | proyecto `uqmxigfvjnoidcxkubhy` (us-east-2), plan gratis |
+| Vercel | proyecto `sistema-de-reservas` (cuenta alejo-legal, plan Hobby), producción desde `main` |
+| Dominio | `ojedita.com` en Spaceship (a nombre del desarrollador). DNS: `A @ 216.198.79.1` y `CNAME www → 4d02c50dd4a11872.vercel-dns-017.com`. `www` redirige a la raíz |
+| Mercado Pago | credenciales de **producción** del complejo cargadas (cobro real) |
+
+**Variables de entorno en Vercel:** `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (sensible), `MP_ACCESS_TOKEN`
+(sensible, producción), `SITIO_URL=https://ojedita.com`. Opcional: `MP_WEBHOOK_SECRET`.
+Sin `MP_ACCESS_TOKEN` el sistema pasa a **modo demostración** (pago simulado, cartel visible).
+
+**Ajustes actuales del complejo** (se cambian desde el panel): seña $5.000 · comisión MP $500 · link de pago
+20 min · cancelar hasta 3 hs antes · **la seña no se devuelve** si el cliente cancela · horario 9 a 24 ·
+reserva hasta 7 días antes · máx. 2 horas seguidas · transferencia desactivada · WhatsApp 5493794789285.
+
+**Cuentas:** dueño `admin@unshowmas.com` · control `control@unshowmas.com`. Hay clientes reales registrados.
+
+---
+
+## 4. Marca
+Colores definidos una sola vez en `css/main.css` (`:root`), tomados del logo (pelota + banda verde):
+`--marca #15702c` (botones/títulos) · `--marca-oscuro #0c2a14` (encabezado) · `--acento #3cc80a` (lima, **solo
+con texto oscuro**) · `--fondo #f6f8f2` · `--enlace`. Estados (verde/rojo/ámbar) reservados para estados.
+Logo nuevo **sin personajes** (se quitaron Mordecai y Rigby por derechos de autor).
+
+---
+
+## 5. Desarrollo local
 ```bash
-SUPABASE_URL=https://xxxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node scripts/dev.mjs
+SUPABASE_URL=https://uqmxigfvjnoidcxkubhy.supabase.co SUPABASE_SERVICE_ROLE_KEY=… node scripts/dev.mjs
 ```
+Abre `http://localhost:3000`. Sin `MP_ACCESS_TOKEN` corre en modo demo (pago simulado). En el contenedor de
+Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`.
 
-Abre `http://localhost:3000` (sirve las páginas y las funciones de `/api` igual que Vercel).
+---
 
-## Base de datos desde cero
-
-En un proyecto nuevo de Supabase, ejecutar en orden los archivos de `supabase/migrations/`
-(SQL Editor). Después, en *Authentication → Providers → Email*, desactivar "Confirm email"
-(o configurar un SMTP propio). Para nombrar al dueño: registrarse en la web y ejecutar
-
-```sql
-update perfiles set rol = 'duenio' where email = 'correo-del-dueño@ejemplo.com';
-```
-
-## Seguridad
-
-- Las claves secretas (Supabase service role, Mercado Pago) viven **solo** en Vercel.
-  La clave `anon` de `js/env.js` es pública por diseño; la protección la da RLS.
-- Los clientes no pueden leer reservas ajenas, ni cambiarse el rol o los puntos, ni crear
-  reservas sin pasar por el servidor (probado).
-- Cada aviso de Mercado Pago se verifica consultando el pago directamente a Mercado Pago.
-- ⚠️ **El Access Token de Mercado Pago que estuvo publicado en el repositorio anterior debe
-  revocarse** desde el panel de desarrolladores de Mercado Pago (renovar credenciales).
+## 6. Pendientes y advertencias
+- **Renovar el Access Token de Mercado Pago** cuando vuelva el cliente (se pegó en un chat). Se renueva en MP →
+  Credenciales de producción → Renovar, y se reemplaza `MP_ACCESS_TOKEN` en Vercel + Redeploy.
+- **Legal:** la comisión MP a cargo del cliente podría verse como recargo por tarjeta (Ley 25.065). Si hace falta,
+  cambiar el texto a "Cargo por reserva online" (`Booking.TEXTO_COMISION` en `js/booking.js`).
+- **Ahorro de comisión:** en la cuenta de MP del complejo conviene elegir acreditación a 30 días (≈1,5–1,8 % + IVA en
+  vez de ≈6,3–6,6 % inmediato). No requiere cambios en la web.
+- **Planes gratis:** Vercel Hobby es para uso no comercial (pasar a Pro o migrar si se exige). Supabase gratis no tiene
+  backups descargables: exportar la "Copia completa (JSON)" desde el panel una vez por mes.
+- Nombre "Un Show Más" = nombre de la serie en Latinoamérica: riesgo bajo, pero existe.
+- Recuperación de contraseña por mail no disponible (SMTP gratis limitado): el dueño asigna una nueva desde Clientes.
