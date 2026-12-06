@@ -9,8 +9,9 @@ document.addEventListener('DOMContentLoaded', () => UI.arrancar('instalar', () =
 
     // Pasos del celular de la persona primero
     const so = UI.sistemaCelular();
+    // Se marcan solo los pasos del celular detectado (en computadora no se marca ninguno)
     if (so === 'ios') $('pasos-ios').parentElement.prepend($('pasos-ios'));
-    document.getElementById(so === 'ios' ? 'pasos-ios' : 'pasos-android').classList.add('destacado');
+    if (so === 'ios' || so === 'android') $(`pasos-${so}`).classList.add('destacado');
 
     const boton = $('btn-instalar');
     const mostrarBoton = () => { boton.hidden = !UI.puedeInstalar(); };
