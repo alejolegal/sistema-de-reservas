@@ -160,7 +160,7 @@ const UI = (() => {
             cfg.instagram ? `<a href="https://instagram.com/${encodeURIComponent(cfg.instagram)}" target="_blank" rel="noopener">@${Utils.esc(cfg.instagram)}</a>` : '',
             cfg.whatsapp ? `<a href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp))}" target="_blank" rel="noopener">WhatsApp</a>` : ''
         ].filter(Boolean).join(' · ');
-        host.innerHTML = `${extras ? `<p class="pie-links">${extras}</p>` : ''}<p>© ${Utils.ahora().getUTCFullYear()} ${Utils.esc(cfg.nombreComplejo)}</p>`;
+        host.innerHTML = `<p class="pie-links">${extras ? `${extras} · ` : ''}<a href="instalar.html">Instalar la app</a></p><p>© ${Utils.ahora().getUTCFullYear()} ${Utils.esc(cfg.nombreComplejo)}</p>`;
     }
 
     function montarWhatsapp() {
@@ -187,7 +187,7 @@ const UI = (() => {
         const main = document.getElementById('contenido');
         if (!main) return;
         main.hidden = false;
-        main.innerHTML = `<div class="estado-vacio"><div class="estado-icono" aria-hidden="true">⚠</div>
+        main.innerHTML = `<div class="estado-vacio"><div class="estado-icono" aria-hidden="true">!</div>
             <h1>No pudimos cargar la página</h1><p class="muted">${Utils.esc(mensaje)}</p>
             <button type="button" class="btn" onclick="location.reload()">Reintentar</button></div>`;
     }
@@ -278,5 +278,36 @@ const UI = (() => {
         return { pagina: actual, desde, hasta, html };
     }
 
-    return { modal, alerta, confirmar, toast, iniciarPagina, montarEncabezado, arrancar, conBoton, paginador };
+    // ---------- Instalar como app (Android: botón directo · iOS: pasos en Safari) ----------
+    let eventoInstalar = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        eventoInstalar = e;
+        window.dispatchEvent(new Event('app-instalable'));
+    });
+    window.addEventListener('appinstalled', () => { eventoInstalar = null; Utils.local.guardar('appInstalada', true); });
+    const appInstalada = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || Utils.local.leer('appInstalada', false);
+    const sistemaCelular = () => (/iphone|ipad|ipod/i.test(navigator.userAgent) ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'otro');
+    const puedeInstalar = () => !!eventoInstalar;
+    async function instalar() {
+        if (!eventoInstalar) return false;
+        eventoInstalar.prompt();
+        const { outcome } = await eventoInstalar.userChoice;
+        eventoInstalar = null;
+        return outcome === 'accepted';
+    }
+
+    // Aviso discreto en el celular (una vez cerrado no vuelve a aparecer)
+    function avisoInstalar() {
+        const host = document.getElementById('aviso-instalar');
+        if (!host || appInstalada() || sistemaCelular() === 'otro' || Utils.local.leer('avisoInstalarCerrado', false)) return;
+        host.hidden = false;
+        host.innerHTML = `<span><strong>Instalá la app</strong> y reservá de un toque desde tu pantalla de inicio.</span>
+            <a class="btn btn-sm" href="instalar.html">Ver cómo</a>
+            <button type="button" class="aviso-instalar-cerrar" aria-label="Cerrar aviso">×</button>`;
+        host.querySelector('.aviso-instalar-cerrar').addEventListener('click', () => { host.hidden = true; Utils.local.guardar('avisoInstalarCerrado', true); });
+    }
+
+    return { modal, alerta, confirmar, toast, iniciarPagina, montarEncabezado, arrancar, conBoton, paginador,
+        appInstalada, sistemaCelular, puedeInstalar, instalar, avisoInstalar };
 })();

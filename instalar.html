@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instalar la app | Un Show Más</title>
+        <meta name="theme-color" content="#0c2a14">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/marca/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/img/marca/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="assets/img/marca/favicon-96.png">
+    <link rel="apple-touch-icon" href="assets/img/marca/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+
+<body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="contenido" class="container instalar-container">
+        <section class="instalar-hero">
+            <img src="assets/img/marca/icono-192.png" alt="" width="96" height="96" class="instalar-icono">
+            <h1>Instalá la app en tu celular</h1>
+            <p class="muted">Tené <span data-nombre>Un Show Más</span> en la pantalla de inicio, como cualquier aplicación: se abre de un toque, a pantalla completa y sin buscarla en el navegador. Es gratis y no ocupa lugar.</p>
+            <div id="instalada" class="alert alert-ok" hidden><strong>Ya tenés la app instalada.</strong> Buscá el ícono de <span data-nombre>Un Show Más</span> en tu pantalla de inicio.</div>
+            <button type="button" class="btn btn-grande" id="btn-instalar" hidden>Instalar la app</button>
+        </section>
+
+        <div class="instalar-grid">
+            <section class="card-box instalar-pasos" id="pasos-android">
+                <h2 class="perfil-sec-title">Android</h2>
+                <p class="muted">Con Google Chrome:</p>
+                <ol>
+                    <li>Abrí <strong>ojedita.com</strong> en <strong>Chrome</strong>.</li>
+                    <li>Tocá el menú de los <strong>tres puntitos</strong> (arriba a la derecha).</li>
+                    <li>Elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+                    <li>Confirmá con <strong>"Instalar"</strong>. Listo: aparece el ícono en tu pantalla de inicio.</li>
+                </ol>
+            </section>
+            <section class="card-box instalar-pasos" id="pasos-ios">
+                <h2 class="perfil-sec-title">iPhone (iOS)</h2>
+                <p class="muted">Tiene que ser con <strong>Safari</strong>:</p>
+                <ol>
+                    <li>Abrí <strong>ojedita.com</strong> en <strong>Safari</strong>.</li>
+                    <li>Tocá el botón <strong>Compartir</strong> (el cuadrado con una flecha hacia arriba, abajo en el centro).</li>
+                    <li>Bajá y elegí <strong>"Agregar a inicio"</strong>.</li>
+                    <li>Tocá <strong>"Agregar"</strong> (arriba a la derecha). Listo: aparece el ícono en tu pantalla de inicio.</li>
+                </ol>
+            </section>
+        </div>
+        <p class="hint centrado">¿No te aparece la opción? Escribinos por WhatsApp y te ayudamos.</p>
+        <div class="centrado"><a href="index.html" class="btn btn-secundario">Volver a reservar</a></div>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="vendor/supabase-2.119.0.js"></script>
+    <script src="js/env.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/instalar.js"></script>
+</body>
+
+</html>

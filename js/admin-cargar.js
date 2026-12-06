@@ -142,7 +142,7 @@ const AdminCargar = (() => {
         const r = creditos.find((c) => (tel && Utils.claveTelefono(c.cliente_telefono) === tel) || (nombre.length > 3 && c.cliente_nombre.toLowerCase() === nombre));
         caja.hidden = !r;
         if (r) {
-            caja.innerHTML = `⛈ <strong>${Utils.esc(r.cliente_nombre)} tiene ${Utils.moneda(r.monto_senia)} a favor</strong>
+            caja.innerHTML = `<strong>${Utils.esc(r.cliente_nombre)} tiene ${Utils.moneda(r.monto_senia)} a favor</strong>
                 <small>Turno del ${Utils.esc(Utils.fechaCorta(r.fecha))} suspendido${r.suspension === 'clima' ? ' por clima' : ''}.</small>
                 <button type="button" class="btn btn-sm" data-usar-credito="${Utils.esc(r.id)}">Usar la seña a favor</button>`;
         }
@@ -215,10 +215,10 @@ const AdminCargar = (() => {
     function mostrarListo(r, c) {
         const cfg = Config.get();
         const link = `${location.origin}/${Booking.linkReserva(r, r.token)}`;
-        const mensaje = `¡Hola ${r.cliente_nombre.split(' ')[0]}! Te confirmamos tu turno en ${cfg.nombreComplejo} ⚽\n`
-            + `📅 ${Utils.fechaLarga(r.fecha)}, de ${Booking.rango(r)}\n🏟️ ${r.cancha_nombre}\n`
-            + (r.reprogramada_de ? `💵 Usamos tu seña a favor de ${Utils.moneda(c.pagado)} (turno suspendido)\n` : c.pagado ? `💵 Seña recibida: ${Utils.moneda(c.pagado)}\n` : '')
-            + `💰 Resto a pagar en la cancha: ${Utils.moneda(c.resta)}\n`
+        const mensaje = `¡Hola ${r.cliente_nombre.split(' ')[0]}! Te confirmamos tu turno en ${cfg.nombreComplejo}.\n`
+            + `Día: ${Utils.fechaLarga(r.fecha)}, de ${Booking.rango(r)}\nCancha: ${r.cancha_nombre}\n`
+            + (r.reprogramada_de ? `Usamos tu seña a favor de ${Utils.moneda(c.pagado)} (turno suspendido)\n` : c.pagado ? `Seña recibida: ${Utils.moneda(c.pagado)}\n` : '')
+            + `Resto a pagar en la cancha: ${Utils.moneda(c.resta)}\n`
             + `Tu comprobante: ${link}`;
         const wa = r.cliente_telefono ? Utils.linkWhatsApp(r.cliente_telefono, mensaje) : '';
 

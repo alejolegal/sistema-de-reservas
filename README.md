@@ -26,11 +26,15 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   cómo llegar, cancelar (según política), y estados especiales ("lo pagó otro antes", "suspendido por clima").
 - "Mis reservas" funciona sin cuenta (guarda las reservas hechas desde ese celular).
 - Torneos: página "En desarrollo" con botón de WhatsApp para anotarse a novedades.
+- **Instalar la app** (`instalar.html`, link en el pie y aviso cerrable en el inicio del celular): pasos para Android
+  (Chrome) e iPhone (Safari); en Android con Chrome hay botón de instalación directa. Es una PWA (manifest + íconos).
+- Si no puede pagar online: aviso de que no hace falta cuenta de Mercado Pago (se paga con tarjeta) y botón para
+  reservar por WhatsApp con el turno ya escrito.
 
 ### Panel (`/admin`)
 | Pestaña | Dueño | Control |
 |---|---|---|
-| **Grilla del día** (canchas × horas, en vivo, cobro de saldo, asistencia, notas, ⛈ suspender el día) | ✅ | ✅ |
+| **Grilla del día** (canchas × horas, en vivo, cobro de saldo, asistencia, notas, suspender el día) | ✅ | ✅ |
 | **Cargar turno** (reservas por WhatsApp/teléfono/mostrador; calendario 2 semanas; confirmación por WhatsApp) | ✅ | ✅ |
 | **Agenda** (lista con filtros, 25 por página) | ✅ | ✅ |
 | **Clientes** (todos los que reservaron, 25 por página, WhatsApp) | ✅ (+ roles y contraseñas) | ✅ solo ver |

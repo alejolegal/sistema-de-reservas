@@ -85,20 +85,20 @@
 
         const HEROES = {
             confirmada: ['ok', '✓', '¡Turno confirmado!', 'Te esperamos. Llegá 10 minutos antes.'],
-            jugada: ['neutro', '⚽', 'Turno jugado', '¡Gracias por venir!'],
-            pagando: ['espera', '⏳', 'Falta pagar para reservar', 'El turno queda reservado al instante cuando se acredita el pago.'],
+            jugada: ['neutro', '✓', 'Turno jugado', '¡Gracias por venir!'],
+            pagando: ['espera', '!', 'Falta pagar para reservar', 'El turno queda reservado al instante cuando se acredita el pago.'],
             pendiente_pago: r.metodo_pago === 'transferencia'
-                ? ['espera', '⏳', 'Falta la transferencia', '']
-                : ['espera', '⏳', 'Falta pagar para reservar', 'El turno queda reservado al instante cuando se acredita el pago.'],
+                ? ['espera', '!', 'Falta la transferencia', '']
+                : ['espera', '!', 'Falta pagar para reservar', 'El turno queda reservado al instante cuando se acredita el pago.'],
             vencida: r.motivo === 'Pago no completado'
                 ? ['mal', '✕', 'No se completó el pago', 'El turno no quedó reservado. Si querés, intentalo de nuevo.']
                 : ['mal', '✕', 'Se venció el plazo de pago', 'El turno no quedó reservado. Podés intentarlo de nuevo.'],
             cancelada: r.suspension
-                ? ['espera', '⛈', r.suspension === 'clima' ? 'Turno suspendido por el clima' : 'Turno suspendido',
+                ? ['espera', '!', r.suspension === 'clima' ? 'Turno suspendido por el clima' : 'Turno suspendido',
                     r.credito_estado === 'a_favor' ? `Tu seña de ${Utils.moneda(r.monto_senia)} quedó a favor. Escribinos para elegir el nuevo día y horario.`
                         : r.credito_estado === 'usado' ? 'Tu seña ya se usó en tu turno nuevo.' : 'Escribinos para elegir otro día y horario.']
                 : String(r.motivo || '').startsWith('Otra persona pagó')
-                ? ['espera', '↩', 'Ese horario lo pagó otra persona antes', r.motivo]
+                ? ['espera', '!', 'Ese horario lo pagó otra persona antes', r.motivo]
                 : ['mal', '✕', 'Reserva cancelada', r.motivo || '']
         };
         const [tono, icono, titulo, sub] = HEROES[visible] || HEROES.cancelada;
@@ -135,16 +135,16 @@
         const noPudoPagar = r.metodo_pago === 'mercadopago' && !r.mp_payment_id && ['pagando', 'vencida'].includes(r.estado);
         if (noPudoPagar && cfg.whatsapp) {
             pago += `<div class="alternativa-pago">
-                <p>💳 Recordá que <strong>no hace falta cuenta de Mercado Pago</strong>: podés pagar con cualquier tarjeta de débito o crédito.</p>
+                <p>Recordá que <strong>no hace falta cuenta de Mercado Pago</strong>: podés pagar con cualquier tarjeta de débito o crédito.</p>
                 <a class="btn btn-whatsapp btn-block" href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, soy ${r.cliente_nombre}. Quiero reservar ${r.cancha_nombre} el ${Utils.fechaLarga(r.fecha)} de ${Booking.rango(r)}, pero no pude pagar online.`))}" target="_blank" rel="noopener">No puedo pagar online: reservar por WhatsApp</a>
                 <p class="hint centrado">La respuesta puede demorar un poco. El horario se reserva recién cuando el complejo lo confirma.</p>
             </div>`;
         }
         if (r.estado === 'confirmada' && !Booking.terminada(r)) {
-            acciones.push(`<a class="btn btn-secundario" href="${Utils.esc(Booking.linkCalendario(r))}" target="_blank" rel="noopener">📅 Agendar</a>`);
-            acciones.push(`<a class="btn btn-whatsapp" href="${Utils.esc(Utils.linkCompartir(`⚽ ¡Jugamos! ${Utils.fechaLarga(r.fecha)} de ${Booking.rango(r)} en ${r.cancha_nombre} (${cfg.nombreComplejo}).${cfg.direccion ? ` 📍 ${cfg.direccion}` : ''}`))}" target="_blank" rel="noopener">Avisarle al grupo</a>`);
+            acciones.push(`<a class="btn btn-secundario" href="${Utils.esc(Booking.linkCalendario(r))}" target="_blank" rel="noopener">Agendar</a>`);
+            acciones.push(`<a class="btn btn-whatsapp" href="${Utils.esc(Utils.linkCompartir(`¡Jugamos! ${Utils.fechaLarga(r.fecha)} de ${Booking.rango(r)} en ${r.cancha_nombre} (${cfg.nombreComplejo}).${cfg.direccion ? ` Dirección: ${cfg.direccion}` : ''}`))}" target="_blank" rel="noopener">Avisarle al grupo</a>`);
         }
-        if (cfg.direccion) acciones.push(`<a class="btn btn-secundario" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cfg.direccion)}" target="_blank" rel="noopener">📍 Cómo llegar</a>`);
+        if (cfg.direccion) acciones.push(`<a class="btn btn-secundario" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cfg.direccion)}" target="_blank" rel="noopener">Cómo llegar</a>`);
         if (cfg.whatsapp) acciones.push(`<a class="btn btn-secundario" href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, te escribo por mi reserva ${r.codigo} (${Utils.fechaLarga(r.fecha)}, ${Booking.rango(r)}).`))}" target="_blank" rel="noopener">Hablar con el complejo</a>`);
 
         const permiso = Booking.puedeCancelar(r);

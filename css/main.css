@@ -212,3 +212,4 @@ details.plegable > summary::-webkit-details-marker { display: none; }
 .dias-slider, .admin-tabs, .grilla-wrap, .tabla-wrap, .calor-wrap { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain; }
 .dias-slider::-webkit-scrollbar, .admin-tabs::-webkit-scrollbar, .grilla-wrap::-webkit-scrollbar,
 .tabla-wrap::-webkit-scrollbar, .calor-wrap::-webkit-scrollbar { display: none; }
+.btn[hidden] { display: none; }
