@@ -8,7 +8,8 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
 - **Repositorio:** `alejolegal/sistema-de-reservas` · rama de trabajo `claude/ecstatic-keller-di259z` → PR a `main`
   → Vercel publica solo.
 
-> Para seguir trabajando en un chat nuevo: leé también **`CLAUDE.md`** (reglas de trabajo y precauciones).
+> Para seguir trabajando en un chat nuevo: leé también **`CLAUDE.md`** (reglas de trabajo y precauciones)
+> y la sección **7. Cómo retomar en un chat nuevo**.
 
 ---
 
@@ -27,8 +28,8 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
 - "Mis reservas" funciona sin cuenta (guarda las reservas hechas desde ese celular).
 - Torneos: página "En desarrollo" con botón de WhatsApp para anotarse a novedades.
 - **Descargar la app** (`instalar.html`): opción **"Descargar app" en el menú principal** (se oculta si ya está
-  instalada), link en el pie y aviso cerrable en el inicio del celular. Pasos para Android (Chrome) e iPhone (Safari),
-  mostrando primero los del celular de la persona; en Android con Chrome hay botón de descarga directa
+  instalada), link en el pie y aviso cerrable en el inicio del celular. Pasos para Android (Chrome) e iPhone (Safari):
+  se marcan y muestran primero los del celular detectado (en computadora no se marca ninguno); en Android con Chrome hay botón de descarga directa
   (`beforeinstallprompt`). Es una PWA: `manifest.webmanifest` + íconos de `assets/img/marca/`; no necesita tiendas.
 - Si no puede pagar online: aviso de que no hace falta cuenta de Mercado Pago (se paga con tarjeta) y botón para
   reservar por WhatsApp con el turno ya escrito.
@@ -165,3 +166,16 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
   backups descargables: exportar la "Copia completa (JSON)" desde el panel una vez por mes.
 - Nombre "Un Show Más" = nombre de la serie en Latinoamérica: riesgo bajo, pero existe.
 - Recuperación de contraseña por mail no disponible (SMTP gratis limitado): el dueño asigna una nueva desde Clientes.
+
+---
+
+## 7. Cómo retomar en un chat nuevo
+1. En claude.ai/code abrir una sesión nueva sobre el repositorio `alejolegal/sistema-de-reservas`, eligiendo el
+   entorno **"sistema-de-reservas"** (ya tiene permitidos Supabase, Vercel y ojedita.com).
+2. Primer mensaje sugerido:
+   > Leé el README.md y el CLAUDE.md del proyecto y seguimos desde donde quedamos. Trabajá en la rama
+   > `claude/ecstatic-keller-di259z` y publicá con PR a `main` como venimos haciendo.
+3. Si hay que tocar la base o Vercel, Claude va a pedir de nuevo los tokens (Supabase: supabase.com/dashboard/account/tokens ·
+   Vercel: vercel.com/account/settings/tokens) con el formulario seguro. **Nunca pegarlos en el chat.**
+4. Historial de cambios: los PR #1 a #19 en GitHub explican cada mejora con sus pruebas.
+
