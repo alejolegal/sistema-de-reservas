@@ -122,6 +122,7 @@ const UI = (() => {
             `<a href="${href}"${activa === clave ? ' aria-current="page"' : ''}>${texto}</a>`;
 
         const items = [enlace('index.html', 'Reservar', 'inicio'), enlace('perfil.html', 'Mis reservas', 'perfil'), enlace('torneos.html', 'Torneos', 'torneos')];
+        if (!appInstalada()) items.push(enlace('instalar.html', 'Descargar app', 'instalar'));
         if (usuario) {
             if (Auth.esStaff()) items.push(enlace('admin.html', 'Panel', 'admin'));
             items.push('<button type="button" class="nav-salir" data-accion="salir">Salir</button>');
@@ -160,7 +161,7 @@ const UI = (() => {
             cfg.instagram ? `<a href="https://instagram.com/${encodeURIComponent(cfg.instagram)}" target="_blank" rel="noopener">@${Utils.esc(cfg.instagram)}</a>` : '',
             cfg.whatsapp ? `<a href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp))}" target="_blank" rel="noopener">WhatsApp</a>` : ''
         ].filter(Boolean).join(' · ');
-        host.innerHTML = `<p class="pie-links">${extras ? `${extras} · ` : ''}<a href="instalar.html">Instalar la app</a></p><p>© ${Utils.ahora().getUTCFullYear()} ${Utils.esc(cfg.nombreComplejo)}</p>`;
+        host.innerHTML = `<p class="pie-links">${extras ? `${extras} · ` : ''}<a href="instalar.html">Descargar la app</a></p><p>© ${Utils.ahora().getUTCFullYear()} ${Utils.esc(cfg.nombreComplejo)}</p>`;
     }
 
     function montarWhatsapp() {
@@ -302,7 +303,7 @@ const UI = (() => {
         const host = document.getElementById('aviso-instalar');
         if (!host || appInstalada() || sistemaCelular() === 'otro' || Utils.local.leer('avisoInstalarCerrado', false)) return;
         host.hidden = false;
-        host.innerHTML = `<span><strong>Instalá la app</strong> y reservá de un toque desde tu pantalla de inicio.</span>
+        host.innerHTML = `<span><strong>Descargá la app</strong> y reservá de un toque desde tu pantalla de inicio.</span>
             <a class="btn btn-sm" href="instalar.html">Ver cómo</a>
             <button type="button" class="aviso-instalar-cerrar" aria-label="Cerrar aviso">×</button>`;
         host.querySelector('.aviso-instalar-cerrar').addEventListener('click', () => { host.hidden = true; Utils.local.guardar('avisoInstalarCerrado', true); });
