@@ -84,6 +84,7 @@
         document.getElementById('lista-reglas').innerHTML = `
             <li><strong>Seña de ${Utils.moneda(cfg.montoSenia)}.</strong> ${pago} El resto se paga en la cancha.${cfg.pagoMercadoPago && cfg.comisionMP ? ` <span class="nota-comision">Al pagar online se suman ${Utils.moneda(cfg.comisionMP)} de comisión de Mercado Pago: la cobra la app, no el complejo.</span>` : ''}</li>
             <li><strong>Cancelaciones:</strong> ${reembolso} Se hace desde <a href="perfil.html">Mis reservas</a>.</li>
+            ${cfg.pagoMercadoPago ? `<li><strong>¿No tenés Mercado Pago?</strong> No hace falta cuenta: podés pagar con cualquier tarjeta de débito o crédito. Si igual no podés pagar online, ${cfg.whatsapp ? `<a href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, quiero reservar una cancha pero no puedo pagar online.`))}" target="_blank" rel="noopener">escribinos por WhatsApp</a>` : 'escribinos por WhatsApp'} (la respuesta puede demorar un poco).</li>` : ''}
             ${cfg.puntosPorHora > 0 ? `<li><strong>Sumá puntos:</strong> con <a href="login.html?tab=registro">tu cuenta</a> cada hora suma ${cfg.puntosPorHora} puntos.</li>` : ''}`;
         const fijo = document.getElementById('cta-fijo');
         if (cfg.whatsapp) {
@@ -321,6 +322,10 @@
                 </dl>
                 ${opciones}
                 <p class="hint">${politica}</p>
+                ${metodos[0] === 'mercadopago' ? `<div class="alternativa-pago">
+                    <p>💳 <strong>No necesitás cuenta de Mercado Pago:</strong> podés pagar con cualquier tarjeta de débito o crédito.</p>
+                    ${cfg.whatsapp ? `<p>¿No podés pagar online? <a href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, quiero reservar ${v.cancha.nombre} el ${Utils.fechaLarga(s.fecha)} de ${rango}, pero no puedo pagar online.`))}" target="_blank" rel="noopener">Reservá por WhatsApp</a> <small>(puede demorar un poco más)</small>.</p>` : ''}
+                </div>` : ''}
                 <p id="r-error" class="error-msg" role="alert" hidden></p>`,
             botones: [
                 { texto: 'Volver', clase: 'btn-secundario' },
