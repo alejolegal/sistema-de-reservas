@@ -131,6 +131,15 @@
         }
 
         const acciones = [];
+        // Si no pudo pagar online, se le ofrece reservar por WhatsApp con los datos del turno ya escritos
+        const noPudoPagar = r.metodo_pago === 'mercadopago' && !r.mp_payment_id && ['pagando', 'vencida'].includes(r.estado);
+        if (noPudoPagar && cfg.whatsapp) {
+            pago += `<div class="alternativa-pago">
+                <p>💳 Recordá que <strong>no hace falta cuenta de Mercado Pago</strong>: podés pagar con cualquier tarjeta de débito o crédito.</p>
+                <a class="btn btn-whatsapp btn-block" href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, soy ${r.cliente_nombre}. Quiero reservar ${r.cancha_nombre} el ${Utils.fechaLarga(r.fecha)} de ${Booking.rango(r)}, pero no pude pagar online.`))}" target="_blank" rel="noopener">No puedo pagar online: reservar por WhatsApp</a>
+                <p class="hint centrado">La respuesta puede demorar un poco. El horario se reserva recién cuando el complejo lo confirma.</p>
+            </div>`;
+        }
         if (r.estado === 'confirmada' && !Booking.terminada(r)) {
             acciones.push(`<a class="btn btn-secundario" href="${Utils.esc(Booking.linkCalendario(r))}" target="_blank" rel="noopener">📅 Agendar</a>`);
             acciones.push(`<a class="btn btn-whatsapp" href="${Utils.esc(Utils.linkCompartir(`⚽ ¡Jugamos! ${Utils.fechaLarga(r.fecha)} de ${Booking.rango(r)} en ${r.cancha_nombre} (${cfg.nombreComplejo}).${cfg.direccion ? ` 📍 ${cfg.direccion}` : ''}`))}" target="_blank" rel="noopener">Avisarle al grupo</a>`);

@@ -231,3 +231,9 @@ a.reserva-card:hover { border-color: var(--enlace); }
 /* ---------- Comisión de Mercado Pago ---------- */
 .nota-comision { display: block; font-size: .88rem; color: var(--texto-suave); margin-top: .2rem; }
 .resumen .fila-comision dt small { display: block; font-size: .75rem; color: var(--texto-suave); font-weight: 400; max-width: 220px; }
+
+/* ---------- Alternativa si no puede pagar online ---------- */
+.alternativa-pago { background: var(--suave); border: 1px solid var(--borde); border-radius: 12px; padding: .75rem .9rem; margin-top: .75rem; font-size: .92rem; }
+.alternativa-pago p { margin: 0 0 .35rem; }
+.alternativa-pago p:last-child { margin-bottom: 0; }
+.alternativa-pago .btn { margin: .5rem 0 .25rem; }
