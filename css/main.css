@@ -36,6 +36,28 @@
     --fuente: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* ---- Paleta de fiestas: se activa sola del 1/12 al 6/1 (clase "fiestas" en <html>, la pone
+   un script corto en el <head> de cada página pública; el panel de gestión no cambia).
+   Rojo navideño + dorado + verde pino + crema. Solo cambia variables: no cuesta rendimiento. ---- */
+html.fiestas {
+    --marca: #a3221b;
+    --marca-2: #861a14;
+    --marca-oscuro: #4a0f0c;
+    --acento: #e2b54a;
+    --acento-suave: #fbf1dc;
+    --suave: #f8eee6;
+    --borde: #ecdccf;
+    --fondo: #fbf7f0;
+    --texto-suave: #6b5a50;
+    --pino: #1f5a33;
+    --pino-oscuro: #10331d;
+    --encabezado-sub: #f1d58a;
+    --encabezado-enlace: #f6e7d8;
+    --anillo-seleccion: rgba(226, 181, 74, .6);
+    --luz-verde: #2f9a4c;
+    --vino-noche: #2a0b09;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 

@@ -38,8 +38,12 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   para los turnos que se **juegan** entre dos fechas. La web muestra un aviso grande al entrar (una vez por visita),
   un cartel con cuenta regresiva, el precio tachado en la tarjeta y la etiqueta "Promo" en los días que aplica.
   La base cobra lo mismo (`precio_hora_en`, migración 010), también en turnos cargados a mano y turnos fijos.
-- **Fiestas:** del 1/12 al 6/1 se ve sola la decoración navideña (guirnalda de luces, "Felices fiestas", logo con gorro
-  `assets/img/marca/logo-navidad-640.webp`). Se apaga sola el 7/1.
+- **Fiestas:** del 1/12 al 6/1 las páginas públicas cambian solas a una **paleta navideña** (rojo, dorado, verde pino y
+  crema): un script corto en el `<head>` pone la clase `fiestas` en `<html>` antes de pintar y `css/main.css` cambia las
+  variables (sin costo de rendimiento). Además: guirnalda de luces (solo CSS), "Felices fiestas" y logo con gorro
+  `assets/img/marca/logo-navidad-640.webp`. El panel de gestión no cambia. Se apaga sola el 7/1.
+- **Tarjetas de canchas parejas:** en computadora las tres miden lo mismo y no cambian de tamaño al elegir horario
+  (el resumen del turno ocupa su lugar desde el principio; en celular ese lugar vacío se oculta).
 
 ### Panel (`/admin`)
 | Pestaña | Dueño | Control |
