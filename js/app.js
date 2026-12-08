@@ -5,18 +5,21 @@
     const feeds = {};
     let ctx = null;
     let cargando = false;
+    const contadores = new Set(); // cuentas regresivas activas (se actualizan juntas cada segundo)
 
     document.addEventListener('DOMContentLoaded', () => UI.arrancar('inicio', iniciar));
 
     async function iniciar() {
         Config.cargarEstadoServidor().then(renderReglas);
         renderHero();
+        temporadaFiestas();
         UI.avisoInstalar();
         renderPanelUsuario();
         renderBannerPromo();
         renderReglas();
         renderCatalogo();
         await refrescar();
+        mostrarPopupPromo();
 
         document.getElementById('catalogo-canchas').addEventListener('click', alHacerClic);
         setInterval(refrescar, 30000);
@@ -68,9 +71,117 @@
     function renderBannerPromo() {
         const cfg = Config.get();
         const activa = cfg.descuentoActivo && cfg.descuentoSegundaHora > 0 && cfg.maxHorasReserva >= 2;
-        document.getElementById('aviso-promo').innerHTML = activa
-            ? `<div class="banner-promo"><strong>Promo:</strong> reservá 2 horas seguidas y la segunda tiene <span class="chip-promo">${cfg.descuentoSegundaHora}% OFF</span></div>`
-            : '';
+        const pr = Booking.promoVigente();
+        const host = document.getElementById('aviso-promo');
+        host.innerHTML = (pr ? `
+            <div class="promo-temporada">
+                <div class="promo-temporada-texto">
+                    <p class="promo-kicker">Promo de fin de año · ${Utils.esc(pr.cancha.nombre)}</p>
+                    <p class="promo-titulo">${Utils.esc(pr.titulo || 'Despedí el año jugando con amigos')}</p>
+                    <p class="promo-linea"><span class="tachado">${Utils.moneda(pr.cancha.precioHora)}</span> <strong>${Utils.moneda(pr.precio)}</strong> la hora · ${Utils.esc(textoVigencia(pr))}</p>
+                </div>
+                <div class="promo-temporada-cierre">
+                    <span class="promo-termina">Termina en</span>
+                    ${htmlContador()}
+                    <button type="button" class="btn btn-navidad btn-sm" data-ir-promo>Ver horarios</button>
+                </div>
+            </div>` : '')
+            + (activa ? `<div class="banner-promo"><strong>Promo:</strong> reservá 2 horas seguidas y la segunda tiene <span class="chip-promo">${cfg.descuentoSegundaHora}% OFF</span></div>` : '');
+        if (pr) {
+            activarContador(host.querySelector('.contador'), Booking.finPromo(pr));
+            host.querySelector('[data-ir-promo]').addEventListener('click', () => irAPromo(pr));
+        }
+    }
+
+    // ---------- Promo de temporada: aviso grande, cuenta regresiva ----------
+    function textoVigencia(pr) {
+        const hoy = Utils.hoyISO();
+        const hasta = Utils.fechaLarga(pr.hasta).toLowerCase();
+        if (pr.desde > hoy) return `para jugar del ${Utils.fechaLarga(pr.desde).toLowerCase()} al ${hasta}`;
+        return pr.hasta === hoy ? 'solo por hoy' : `para jugar hasta el ${hasta}`;
+    }
+
+    const htmlContador = () => `<div class="contador" role="timer" aria-live="off">
+        <span><b data-u="d">0</b><small>días</small></span><span><b data-u="h">00</b><small>horas</small></span>
+        <span><b data-u="m">00</b><small>min</small></span><span><b data-u="s">00</b><small>seg</small></span></div>`;
+
+    function activarContador(el, fin) {
+        if (!el) return;
+        el._fin = fin.getTime();
+        contadores.add(el);
+        pintarContadores();
+        if (!activarContador.reloj) activarContador.reloj = setInterval(pintarContadores, 1000);
+    }
+
+    function pintarContadores() {
+        const pad = (n) => String(n).padStart(2, '0');
+        contadores.forEach((el) => {
+            if (!document.body.contains(el)) { contadores.delete(el); return; }
+            const resta = Math.max(0, Math.floor((el._fin - Date.now()) / 1000));
+            const v = { d: Math.floor(resta / 86400), h: pad(Math.floor(resta / 3600) % 24), m: pad(Math.floor(resta / 60) % 60), s: pad(resta % 60) };
+            el.querySelectorAll('[data-u]').forEach((b) => { b.textContent = v[b.dataset.u]; });
+            el.setAttribute('aria-label', `Faltan ${v.d} días, ${v.h} horas y ${v.m} minutos`);
+        });
+    }
+
+    // Lleva a la tarjeta de la cancha en promo, con el primer día de la promo elegido.
+    function irAPromo(pr) {
+        const s = estadoDe(pr.canchaId);
+        const hoy = Utils.hoyISO();
+        if (!Booking.promoEn(pr.canchaId, s.fecha)) { s.fecha = pr.desde > hoy ? pr.desde : hoy; s.hora = null; }
+        const ultimo = Utils.sumarDias(hoy, Config.get().diasAnticipacion - 1);
+        if (s.fecha > ultimo) s.fecha = ultimo;
+        actualizarCard(pr.canchaId);
+        const tarjeta = document.querySelector(`[data-cancha="${CSS.escape(pr.canchaId)}"]`);
+        tarjeta?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        tarjeta?.querySelector('.dias-slider .active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+
+    // Aviso grande al entrar (una vez por visita)
+    function mostrarPopupPromo() {
+        const pr = Booking.promoVigente();
+        if (!pr || sessionStorage.getItem('promoVista') === pr.desde + pr.hasta) return;
+        try { sessionStorage.setItem('promoVista', pr.desde + pr.hasta); } catch (_) { /* modo privado */ }
+        const ahorro = pr.cancha.precioHora - pr.precio;
+        const ctl = UI.modal({
+            titulo: pr.titulo || 'Despedí el año jugando con amigos',
+            clase: 'modal-promo',
+            cuerpo: `
+                <div class="promo-precio">
+                    <span class="promo-cancha">${Utils.esc(pr.cancha.nombre)}</span>
+                    <span class="tachado">${Utils.moneda(pr.cancha.precioHora)}</span>
+                    <strong>${Utils.moneda(pr.precio)}</strong><span class="por-hora">por hora</span>
+                </div>
+                <p class="promo-ahorro">Ahorrás ${Utils.moneda(ahorro)} por hora</p>
+                <p class="promo-vigencia">Válida ${Utils.esc(textoVigencia(pr))}. Los horarios de la noche son los primeros en llenarse.</p>
+                <p class="promo-termina">La promo termina en</p>
+                ${htmlContador()}`,
+            botones: [
+                { texto: 'Ahora no', clase: 'btn-secundario' },
+                { texto: `Reservar ${pr.cancha.tipo || pr.cancha.nombre} con promo`, clase: 'btn-navidad', accion: () => { setTimeout(() => irAPromo(pr), 50); } }
+            ]
+        });
+        activarContador(ctl.el.querySelector('.contador'), Booking.finPromo(pr));
+    }
+
+    // Detalles de fiestas (diciembre hasta Reyes): guirnalda de luces bajo el encabezado.
+    function temporadaFiestas() {
+        const d = Utils.ahora();
+        const enFiestas = d.getUTCMonth() === 11 || (d.getUTCMonth() === 0 && d.getUTCDate() <= 6);
+        if (!enFiestas) return;
+        document.body.classList.add('fiestas');
+        const logo = document.querySelector('.hero-logo');
+        if (logo) { logo.src = 'assets/img/marca/logo-navidad-640.webp'; logo.width = 320; logo.height = 350; logo.alt = 'Logo de Un Show Más con gorro de Navidad'; }
+        if (!document.querySelector('.guirnalda')) {
+            const g = document.createElement('div');
+            g.className = 'guirnalda';
+            g.setAttribute('aria-hidden', 'true');
+            document.getElementById('site-header')?.after(g);
+        }
+        const kicker = document.createElement('p');
+        kicker.className = 'hero-fiestas';
+        kicker.textContent = 'Felices fiestas';
+        document.getElementById('hero-titulo')?.before(kicker);
     }
 
     function renderReglas() {
@@ -145,7 +256,8 @@
             const libres = ctx.cerradas.has(iso) ? 0 : Config.horarios().filter((h) => Booking.estadoHora(ctx, cancha.id, iso, h) === 'libre').length;
             const clases = ['btn-dia', iso === s.fecha ? 'active' : '', ctx.cerradas.has(iso) ? 'cerrado' : '', !libres && !ctx.cerradas.has(iso) ? 'lleno' : ''].join(' ');
             const pie = ctx.cerradas.has(iso) ? 'Cerrado' : libres ? `${libres} libres` : 'Completo';
-            return `<button type="button" class="${clases}" data-action="dia" data-fecha="${iso}" aria-pressed="${iso === s.fecha}">${etiqueta}<small>${pie}</small></button>`;
+            const promo = Booking.promoEn(cancha.id, iso) ? '<span class="dia-promo">Promo</span>' : '';
+            return `<button type="button" class="${clases}${promo ? ' con-promo' : ''}" data-action="dia" data-fecha="${iso}" aria-pressed="${iso === s.fecha}">${promo}${etiqueta}<small>${pie}</small></button>`;
         }).join('');
 
         const elegidas = s.hora !== null ? (Booking.horasConsecutivas(s.hora, s.horas) || [s.hora]) : [];
@@ -188,7 +300,7 @@
             <div class="cancha-head tema-${indice % 3}">
                 <span class="chip">${Utils.esc(cancha.tipo)}</span>
                 <h3>${Utils.esc(cancha.nombre)}</h3>
-                <p class="price">${Utils.moneda(cancha.precioHora)}<span> por hora</span></p>
+                ${htmlPrecioCabecera(cancha, s.fecha)}
             </div>
             <div class="cancha-body">
                 ${feed}
@@ -199,14 +311,25 @@
         return { html, itemsFeed };
     }
 
+    function htmlPrecioCabecera(cancha, fecha) {
+        const pr = Booking.promoVigente();
+        if (!pr || pr.canchaId !== cancha.id) return `<p class="price">${Utils.moneda(cancha.precioHora)}<span> por hora</span></p>`;
+        if (Booking.promoEn(cancha.id, fecha)) {
+            return `<p class="price"><span class="tachado">${Utils.moneda(cancha.precioHora)}</span> ${Utils.moneda(pr.precio)}<span> por hora</span></p>
+                <span class="chip-navidad">Promo de fin de año</span>`;
+        }
+        return `<p class="price">${Utils.moneda(cancha.precioHora)}<span> por hora</span></p>
+            <span class="chip-navidad">Promo ${Utils.moneda(pr.precio)} del ${Utils.esc(Utils.fechaCorta(pr.desde))} al ${Utils.esc(Utils.fechaCorta(pr.hasta))}</span>`;
+    }
+
     function htmlResumen(cancha, s) {
         if (s.hora === null) return '';
         const tramo = Booking.horasConsecutivas(s.hora, s.horas) || [s.hora];
-        const p = Booking.calcularPrecio(cancha, tramo.length);
+        const p = Booking.calcularPrecio(cancha, tramo.length, s.fecha);
         return `
             <dl class="resumen">
                 <div><dt>Turno</dt><dd>${Booking.rango({ hora_inicio: tramo[0], horas: tramo.length })}</dd></div>
-                <div><dt>Total${p.descuento ? ' <span class="chip-promo chico">promo</span>' : ''}</dt><dd>${Utils.moneda(p.total)}</dd></div>
+                <div><dt>Total${p.descuento ? ' <span class="chip-promo chico">promo</span>' : ''}</dt><dd>${p.descuento ? `<span class="tachado">${Utils.moneda(p.lista)}</span> ` : ''}${Utils.moneda(p.total)}</dd></div>
                 <div><dt>Seña ahora</dt><dd>${Utils.moneda(p.senia)}</dd></div>
                 ${p.comision ? `<div><dt>Comisión Mercado Pago</dt><dd>${Utils.moneda(p.comision)}</dd></div>` : ''}
                 <div><dt>Resto en la cancha</dt><dd>${Utils.moneda(p.saldo)}</dd></div>
@@ -282,17 +405,20 @@
 
         const usuario = Auth.usuario();
         const guardados = Utils.local.leer('datosCliente', {});
-        const p = Booking.calcularPrecio(v.cancha, v.tramo.length);
+        const p = Booking.calcularPrecio(v.cancha, v.tramo.length, s.fecha);
         const rango = Booking.rango({ hora_inicio: v.tramo[0], horas: v.tramo.length });
         const metodos = [cfg.pagoMercadoPago && 'mercadopago', cfg.pagoTransferencia && 'transferencia'].filter(Boolean);
+        const conMP = metodos[0] === 'mercadopago';
+        const ahora = conMP ? p.aPagarOnline : p.senia;
 
+        // 1) Quién reserva (si no tiene cuenta, lo primero es cargar sus datos)
         const datos = usuario
             ? `<div class="quien"><span class="avatar" aria-hidden="true">${Utils.esc(Utils.iniciales(usuario.nombre))}</span><div><strong>${Utils.esc(usuario.nombre)}</strong><br><small>${Utils.esc(usuario.telefono)}</small></div></div>`
-            : `<div class="form-grid compacto">
+            : `<p class="paso-titulo">Tus datos</p>
+               <div class="form-grid compacto">
                     <div class="field"><label for="r-nombre">Nombre y apellido</label><input type="text" id="r-nombre" autocomplete="name" required maxlength="80" value="${Utils.esc(guardados.nombre || '')}"></div>
-                    <div class="field"><label for="r-tel">WhatsApp</label><input type="tel" id="r-tel" autocomplete="tel" inputmode="numeric" required placeholder="Ej: 3415551234" value="${Utils.esc(guardados.telefono || '')}"></div>
-               </div>
-               <p class="hint">Con característica, sin 0 ni 15. ¿Tenés cuenta? <a href="login.html?next=index.html">Ingresá</a> y sumá puntos.</p>`;
+                    <div class="field"><label for="r-tel">WhatsApp</label><input type="tel" id="r-tel" autocomplete="tel" inputmode="numeric" required placeholder="Ej: 3794123456" value="${Utils.esc(guardados.telefono || '')}"><small class="ayuda-campo">Con característica, sin 0 ni 15.</small></div>
+               </div>`;
 
         const opciones = metodos.length > 1 ? `
             <fieldset class="metodos"><legend>¿Cómo pagás la seña?</legend>
@@ -302,31 +428,48 @@
                     <span><strong>Transferencia</strong><small>Tenés ${cfg.minutosRetencionTransferencia} min para mandar el comprobante.</small></span></label>
             </fieldset>` : '';
 
-        const politica = (cfg.pagoMercadoPago ? 'El turno se reserva al instante cuando se acredita el pago: gana quien paga primero. ' : '') + (cfg.politicaReembolso === 'reembolso'
+        const politica = cfg.politicaReembolso === 'reembolso'
             ? `Si cancelás hasta ${cfg.limiteHorasCancelacion} hs antes, te devolvemos la seña.`
-            : `La seña no se devuelve si cancelás.`);
+            : 'La seña no se devuelve si cancelás.';
 
-        UI.modal({
+        // 3) Información del pago, plegada: se abre al tocar
+        const info = `
+            <details class="info-pago">
+                <summary>Cómo funciona el pago</summary>
+                <ul>
+                    ${conMP ? '<li><strong>Gana quien paga primero:</strong> el turno queda tuyo apenas se acredita el pago.</li>' : ''}
+                    ${conMP && p.comision ? `<li><strong>Comisión de ${Utils.moneda(p.comision)}:</strong> ${Booking.TEXTO_COMISION.charAt(0).toLowerCase() + Booking.TEXTO_COMISION.slice(1)}</li>` : ''}
+                    ${conMP ? '<li><strong>No necesitás cuenta de Mercado Pago:</strong> podés pagar con cualquier tarjeta de débito o crédito.</li>' : ''}
+                    <li><strong>Cancelaciones:</strong> ${politica} Se cancela desde Mis reservas, hasta ${cfg.limiteHorasCancelacion} hs antes.</li>
+                    ${conMP && cfg.whatsapp ? `<li>¿No podés pagar online? <a href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, quiero reservar ${v.cancha.nombre} el ${Utils.fechaLarga(s.fecha)} de ${rango}, pero no puedo pagar online.`))}" target="_blank" rel="noopener">Reservá por WhatsApp</a> (puede demorar un poco más).</li>` : ''}
+                    ${!usuario ? '<li>¿Tenés cuenta? <a href="login.html?next=index.html">Ingresá</a> y sumá puntos.</li>' : ''}
+                </ul>
+            </details>`;
+
+        const ctlReserva = UI.modal({
             titulo: 'Confirmá tu turno',
+            clase: 'modal-reserva',
             cuerpo: `
                 <div class="ticket-mini">
-                    <strong>${Utils.esc(v.cancha.nombre)}</strong>
+                    <strong>${Utils.esc(v.cancha.nombre)}${p.promo ? ' <span class="chip-navidad chico">Promo</span>' : ''}</strong>
                     <span>${Utils.esc(Utils.fechaAmigable(s.fecha))}${Utils.diferenciaDias(Utils.hoyISO(), s.fecha) > 1 ? '' : ` (${Utils.esc(Utils.fechaCorta(s.fecha))})`} · ${rango}</span>
                 </div>
                 ${datos}
-                <dl class="resumen">
-                    <div><dt>Total del turno</dt><dd>${Utils.moneda(p.total)}</dd></div>
-                    <div><dt>Seña</dt><dd>${Utils.moneda(p.senia)}</dd></div>
-                    ${p.comision ? `<div class="fila-comision"><dt>Comisión de Mercado Pago<small>${Booking.TEXTO_COMISION}</small></dt><dd>${Utils.moneda(p.comision)}</dd></div>
-                    <div><dt>Total a pagar ahora</dt><dd class="destacado">${Utils.moneda(p.aPagarOnline)}</dd></div>` : ''}
-                    <div><dt>Resto, en la cancha</dt><dd>${Utils.moneda(p.saldo)}</dd></div>
-                </dl>
+                <div class="pago-box">
+                    <div class="pago-ahora">
+                        <span>Pagás ahora</span>
+                        <strong>${Utils.moneda(ahora)}</strong>
+                        <small>${conMP && p.comision ? `Seña ${Utils.moneda(p.senia)} + ${Utils.moneda(p.comision)} Mercado Pago` : 'Seña'}</small>
+                    </div>
+                    <div class="pago-cancha">
+                        <span>En la cancha</span>
+                        <strong>${Utils.moneda(p.saldo)}</strong>
+                        <small>Total del turno ${Utils.moneda(p.total)}${p.promo ? ' (con promo)' : ''}</small>
+                    </div>
+                </div>
                 ${opciones}
-                <p class="hint">${politica}</p>
-                ${metodos[0] === 'mercadopago' ? `<div class="alternativa-pago">
-                    <p><strong>No necesitás cuenta de Mercado Pago:</strong> podés pagar con cualquier tarjeta de débito o crédito.</p>
-                    ${cfg.whatsapp ? `<p>¿No podés pagar online? <a href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, quiero reservar ${v.cancha.nombre} el ${Utils.fechaLarga(s.fecha)} de ${rango}, pero no puedo pagar online.`))}" target="_blank" rel="noopener">Reservá por WhatsApp</a> <small>(puede demorar un poco más)</small>.</p>` : ''}
-                </div>` : ''}
+                <p class="hint politica-corta">${politica}</p>
+                ${info}
                 <p id="r-error" class="error-msg" role="alert" hidden></p>`,
             botones: [
                 { texto: 'Volver', clase: 'btn-secundario' },
@@ -337,6 +480,7 @@
                 }
             ]
         });
+        ctlReserva.el.scrollTop = 0; // que se vea desde arriba (el foco cae en los botones de abajo)
     }
 
     async function confirmar(ctl, boton, turno) {

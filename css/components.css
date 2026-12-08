@@ -252,3 +252,108 @@ a.reserva-card:hover { border-color: var(--enlace); }
 .aviso-instalar[hidden] { display: none; }
 .aviso-instalar span { flex: 1; }
 .aviso-instalar-cerrar { background: none; border: 0; font-size: 1.4rem; line-height: 1; color: var(--texto-suave); cursor: pointer; padding: .25rem .4rem; }
+
+/* ============================================================
+   Reserva: separación entre duración y botón
+   ============================================================ */
+.duracion { margin-bottom: .25rem; }
+.btn-reservar { margin-top: 1rem; }
+
+/* ============================================================
+   Confirmar turno (compacto): datos -> monto -> info plegada
+   ============================================================ */
+.modal-reserva .ticket-mini { padding: .6rem .9rem; margin-bottom: .9rem; }
+.paso-titulo { font-weight: 700; font-size: .95rem; margin: 0 0 .4rem; color: var(--marca-oscuro); }
+.ayuda-campo { display: block; font-size: .75rem; color: var(--texto-suave); margin-top: .2rem; }
+.pago-box { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .9rem 0 .5rem; }
+.pago-box > div { display: flex; flex-direction: column; padding: .7rem .8rem; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo); }
+.pago-box span { font-size: .8rem; color: var(--texto-suave); font-weight: 600; }
+.pago-box strong { font-size: 1.35rem; line-height: 1.2; }
+.pago-box small { font-size: .74rem; color: var(--texto-suave); line-height: 1.3; }
+.pago-box .pago-ahora { border-color: var(--marca); background: var(--suave); }
+.pago-box .pago-ahora strong { color: var(--marca); }
+.politica-corta { margin: .25rem 0 .5rem; font-size: .8rem; }
+.info-pago { border: 1px solid var(--borde); border-radius: 12px; background: var(--blanco); }
+.info-pago summary { cursor: pointer; list-style: none; padding: .65rem .9rem; font-weight: 600; font-size: .92rem; color: var(--enlace); display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.info-pago summary::-webkit-details-marker { display: none; }
+.info-pago summary::after { content: ""; width: .55rem; height: .55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.info-pago[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.info-pago ul { margin: 0; padding: 0 .9rem .75rem 1.9rem; font-size: .86rem; color: var(--texto); }
+.info-pago li { margin: .35rem 0; }
+@media (max-width: 380px) { .pago-box strong { font-size: 1.15rem; } }
+
+/* ============================================================
+   Temporada de fiestas y promo de temporada
+   ============================================================ */
+.tachado { text-decoration: line-through; opacity: .7; font-weight: 500; }
+.chip-navidad { display: inline-block; background: var(--navidad); color: #fff; font-weight: 700; font-size: .75rem; padding: .15rem .6rem; border-radius: 999px; border: 1px solid var(--dorado); white-space: nowrap; }
+.chip-navidad.chico { font-size: .66rem; padding: 0 .45rem; vertical-align: middle; }
+.cancha-head .chip-navidad { margin-top: .4rem; }
+.cancha-head .price .tachado { font-size: 1.05rem; color: #fff; }
+.btn-dia.con-promo { position: relative; border-color: var(--navidad); }
+.dia-promo { position: absolute; top: -.55rem; left: 50%; transform: translateX(-50%); background: var(--navidad); color: #fff; font-size: .58rem; font-weight: 700; padding: 0 .4rem; border-radius: 999px; line-height: 1.5; letter-spacing: .02em; }
+.dias-slider { padding-top: .6rem; }
+.btn-navidad { background: var(--navidad); border-color: var(--navidad); color: #fff; }
+.btn-navidad:hover { background: var(--navidad-oscuro); border-color: var(--navidad-oscuro); }
+
+.guirnalda { height: 16px; margin-top: -3px; position: relative; z-index: 1;
+    background:
+        radial-gradient(circle at 12px 9px, var(--dorado) 0 4px, transparent 5px) 0 0 / 96px 16px repeat-x,
+        radial-gradient(circle at 36px 9px, var(--navidad) 0 4px, transparent 5px) 0 0 / 96px 16px repeat-x,
+        radial-gradient(circle at 60px 9px, var(--acento) 0 4px, transparent 5px) 0 0 / 96px 16px repeat-x,
+        radial-gradient(circle at 84px 9px, var(--fondo) 0 4px, transparent 5px) 0 0 / 96px 16px repeat-x,
+        linear-gradient(var(--marca-oscuro), var(--marca-oscuro)) 0 3px / 100% 2px no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+    .guirnalda { animation: luces 2.4s steps(2) infinite; }
+    @keyframes luces { 50% { filter: brightness(1.35) saturate(1.2); } }
+}
+.hero-fiestas { margin: 0 auto .35rem; display: inline-block; color: var(--navidad); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; }
+.hero-fiestas::before, .hero-fiestas::after { content: ""; display: inline-block; width: .55rem; height: .55rem; background: var(--dorado); transform: rotate(45deg); margin: 0 .6rem .1rem; }
+
+.promo-temporada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0; padding: 1rem 1.2rem; border-radius: var(--radio); color: #fff;
+    background:
+        radial-gradient(circle at 8% 20%, rgba(255,255,255,.18) 0 2px, transparent 3px) 0 0 / 46px 46px,
+        radial-gradient(circle at 60% 70%, rgba(255,255,255,.12) 0 1.5px, transparent 2.5px) 0 0 / 34px 34px,
+        linear-gradient(120deg, var(--navidad-oscuro), var(--navidad) 55%, var(--marca) 140%);
+    border: 2px solid var(--dorado); box-shadow: var(--sombra); }
+.promo-temporada p { margin: 0; }
+.promo-kicker { font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dorado); }
+.promo-titulo { font-size: clamp(1.15rem, 3.6vw, 1.5rem); font-weight: 800; line-height: 1.2; margin: .15rem 0 .3rem !important; }
+.promo-linea strong { font-size: 1.2rem; }
+.promo-linea .tachado { color: #fff; }
+.promo-temporada-cierre { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.promo-termina { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+.contador { display: flex; gap: .35rem; justify-content: center; }
+.contador span { display: flex; flex-direction: column; align-items: center; min-width: 3.1rem; padding: .3rem .25rem; border-radius: 10px; background: rgba(0,0,0,.28); border: 1px solid rgba(226,181,74,.55); }
+.contador b { font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.contador small { font-size: .6rem; text-transform: uppercase; letter-spacing: .05em; opacity: .85; }
+@media (max-width: 600px) { .promo-temporada { flex-direction: column; align-items: stretch; text-align: center; } }
+
+/* Aviso grande al entrar */
+.modal-card.modal-promo { max-width: 430px; text-align: center; color: #fff; position: relative; overflow: hidden; border: 3px solid var(--dorado);
+    background:
+        radial-gradient(circle at 15% 12%, rgba(255,255,255,.35) 0 2px, transparent 3px) 0 0 / 52px 52px,
+        radial-gradient(circle at 70% 55%, rgba(255,255,255,.22) 0 1.5px, transparent 2.5px) 0 0 / 38px 38px,
+        linear-gradient(165deg, var(--navidad-oscuro), var(--navidad) 45%, var(--marca-oscuro)); }
+.modal-promo::before { content: ""; display: block; height: 16px; margin: -1.5rem -1.5rem 1rem;
+    background:
+        radial-gradient(circle at 12px 9px, var(--dorado) 0 4px, transparent 5px) 0 0 / 72px 16px repeat-x,
+        radial-gradient(circle at 36px 9px, var(--acento) 0 4px, transparent 5px) 0 0 / 72px 16px repeat-x,
+        radial-gradient(circle at 60px 9px, var(--fondo) 0 4px, transparent 5px) 0 0 / 72px 16px repeat-x,
+        var(--marca-oscuro); }
+.modal-promo h3 { color: #fff; font-size: clamp(1.5rem, 6vw, 1.9rem); line-height: 1.15; margin: .2rem 0 .8rem; }
+.modal-promo h3::before { content: "Promo de fin de año"; display: block; font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dorado); margin-bottom: .4rem; }
+.promo-precio { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .1rem .6rem; background: rgba(0,0,0,.25); border: 1px dashed var(--dorado); border-radius: 14px; padding: .7rem .8rem; }
+.promo-precio .promo-cancha { width: 100%; font-weight: 700; font-size: .95rem; }
+.promo-precio .tachado { font-size: 1.15rem; color: #fff; }
+.promo-precio strong { font-size: 2.4rem; line-height: 1.1; color: #fff; }
+.promo-precio .por-hora { font-size: .9rem; opacity: .9; }
+.promo-ahorro { display: inline-block; margin: .7rem 0 .2rem; background: var(--dorado); color: var(--marca-oscuro); font-weight: 800; padding: .2rem .8rem; border-radius: 999px; }
+.promo-vigencia { font-size: .86rem; opacity: .95; margin: .4rem 0 .8rem; }
+.modal-promo .promo-termina { margin: 0 0 .35rem; }
+.modal-promo .modal-actions .btn-secundario { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+.modal-promo .modal-actions .btn-navidad { background: var(--dorado); border-color: var(--dorado); color: var(--marca-oscuro); font-weight: 800; }
+.modal-promo .modal-actions { flex-direction: column-reverse; }
+.promo-temporada .btn-navidad { background: var(--dorado); border-color: var(--dorado); color: var(--marca-oscuro); font-weight: 800; }
+.fiestas .hero-logo { width: min(270px, 62vw); }
+@media (max-width: 720px) { .fiestas .hero-logo { width: min(190px, 50vw); } }

@@ -11,6 +11,12 @@
     --enlace: #1d5fa8;         /* enlaces e información */
     --suave: #eef4ea;          /* fondos de apoyo (resúmenes, chips) */
 
+    /* ---- Temporada de fiestas (promos de diciembre; solo decoración y promos) ---- */
+    --navidad: #b3261e;        /* rojo navideño (botones y chips de promo) */
+    --navidad-oscuro: #7d1a14;
+    --navidad-suave: #fbecea;
+    --dorado: #e2b54a;         /* detalles dorados (estrellas, luces), solo decorativo */
+
     /* ---- Estados (reservados: no se usan como decoración) ---- */
     --verde: #15803d;
     --verde-claro: #e3f5e6;

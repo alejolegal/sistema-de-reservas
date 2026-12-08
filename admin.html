@@ -281,6 +281,20 @@
                     </div>
                 </div>
                 <div class="card-box">
+                    <h2 class="perfil-sec-title">Promo de temporada</h2>
+                    <p class="hint">Precio especial por hora en una cancha, para los turnos que se juegan entre las dos fechas. En la web aparece un aviso grande con la cuenta regresiva.</p>
+                    <div class="form-grid cols-4">
+                        <div class="field"><label for="a-promo-cancha">Cancha</label><select id="a-promo-cancha"></select></div>
+                        <div class="field"><label for="a-promo-precio">Precio promo por hora ($)</label><input type="number" id="a-promo-precio" min="0" step="500"></div>
+                        <div class="field"><label for="a-promo-desde">Desde (día de juego)</label><input type="date" id="a-promo-desde"></div>
+                        <div class="field"><label for="a-promo-hasta">Hasta (día de juego)</label><input type="date" id="a-promo-hasta"></div>
+                    </div>
+                    <div class="form-grid cols-2">
+                        <div class="field"><label for="a-promo-titulo">Título del aviso</label><input type="text" id="a-promo-titulo" maxlength="80" placeholder="Ej: Despedí el año con un fútbol con amigos"></div>
+                        <div class="opciones"><label class="opcion"><input type="checkbox" id="a-promo-activa"><span><strong>Promo activa</strong><small>Se aplica sola en la web y al cargar turnos.</small></span></label></div>
+                    </div>
+                </div>
+                <div class="card-box">
                     <h2 class="perfil-sec-title">Medios de pago</h2>
                     <div class="opciones">
                         <label class="opcion"><input type="checkbox" id="a-mp"><span><strong>Mercado Pago</strong><small>Recomendado: el turno se confirma solo al pagar.</small></span></label>
