@@ -38,12 +38,8 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   para los turnos que se **juegan** entre dos fechas. La web muestra un aviso grande al entrar (una vez por visita),
   un cartel con cuenta regresiva, el precio tachado en la tarjeta y la etiqueta "Promo" en los días que aplica.
   La base cobra lo mismo (`precio_hora_en`, migración 010), también en turnos cargados a mano y turnos fijos.
-- **Fiestas:** del 1/12 al 6/1 las páginas públicas cambian solas a una **paleta navideña** (rojo, dorado, verde pino y
-  crema): un script corto en el `<head>` pone la clase `fiestas` en `<html>` antes de pintar y `css/main.css` cambia las
-  variables (sin costo de rendimiento). Además: guirnalda de luces (solo CSS), "Felices fiestas" y logo con gorro
-  `assets/img/marca/logo-navidad-640.webp`. El panel de gestión no cambia. Se apaga sola el 7/1.
-- **Tarjetas de canchas parejas:** en computadora las tres miden lo mismo y no cambian de tamaño al elegir horario
-  (el resumen del turno ocupa su lugar desde el principio; en celular ese lugar vacío se oculta).
+- **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
+- **Efectos ("que se sienta lindo"):** ver sección **4. Marca y tono → Efectos y movimiento**.
 
 ### Panel (`/admin`)
 | Pestaña | Dueño | Control |
@@ -157,6 +153,43 @@ Colores definidos una sola vez en `css/main.css` (`:root`), tomados del logo (pe
 con texto oscuro**) · `--fondo #f6f8f2` · `--enlace`. Estados (verde/rojo/ámbar) reservados para estados.
 Logo nuevo **sin personajes** (se quitaron Mordecai y Rigby por derechos de autor).
 
+### Temporada de fiestas (diciembre 2026, vuelve sola al diseño tradicional)
+- **Cuándo:** del **1/12 al 6/1** (hora de Argentina). El **7/1 la web vuelve sola al estilo tradicional** (verde de la
+  marca, logo sin gorro, sin guirnalda ni nieve). No hay que tocar nada; si se quiere cortar antes, cambiar la
+  condición del script del `<head>` en las páginas públicas.
+- **Cómo funciona:** un script de una línea en el `<head>` de `index`, `reserva`, `perfil`, `login`, `torneos` e
+  `instalar` pone la clase `fiestas` en `<html>` antes de pintar (no hay parpadeo verde→rojo) y cambia el color de la
+  barra del celular. `css/main.css` (`html.fiestas { … }`) cambia las variables de color: **rojo navideño, dorado,
+  verde pino y crema**. El **panel de gestión no cambia**.
+- **Detalles:** guirnalda de luces que titila bajo el encabezado (`.site-header::after`), nieve que cae detrás del logo
+  (`.hero::before`), "Felices fiestas" arriba del título y logo con gorro (`assets/img/marca/logo-navidad-640.webp`,
+  lo pone `app.js → temporadaFiestas`). Las tarjetas de canchas alternan rojo, verde pino y bordó.
+- **Piezas para redes** (se entregaron como archivos, no están en el repo): logo navideño con fondo transparente,
+  foto de perfil de Instagram en rojo, posteo "Felices fiestas", posteo e historia de la promo de Fútbol 7.
+
+### Promo de temporada
+- Se configura en **Ajustes y cobros → Promo de temporada** (cancha, precio, desde, hasta, título, activa). Se guarda en
+  `ajustes.datos.promo` y aplica a los turnos cuya **fecha de juego** cae entre "desde" y "hasta".
+- La base cobra ese precio (`precio_hora_en`, migración 010) en la web, en turnos cargados a mano, seña a favor y turnos fijos.
+- En la web: aviso grande al entrar (una vez por visita), cartel con cuenta regresiva y brillo, precio tachado en la
+  tarjeta, etiqueta "Promo" en los días que aplica y ventana de pago con "(con promo)". Termina sola.
+
+### Efectos y movimiento
+Objetivo: que reservar sea cómodo y lindo, y que la gente vuelva. Todo está al final de `css/components.css`
+(sección **EFECTOS**) y en `UI.revelar / UI.contar / UI.tic / UI.confeti` (`js/ui.js`).
+- **Tocar:** botones, horarios, días y duración se "hunden" un poco al apretar; en computadora se elevan al pasar el mouse.
+  En Android hay una vibración cortita al elegir (en iPhone no vibra).
+- **Elegir horario:** el horario hace un pequeño "pop", el **resumen se despliega** y los montos **hacen la cuenta**
+  (suben desde $0 hasta el valor; al cambiar de horario van del valor anterior al nuevo). El botón "Reservar" late dos veces.
+- **Cambiar de día:** los horarios entran en cascada.
+- **Deslizar:** las tarjetas y secciones aparecen suaves al entrar en pantalla; el encabezado toma sombra al bajar.
+- **Ventanas:** entran con un pequeño "pop"; la de la promo resalta la tarjeta de la cancha al tocar "Reservar".
+- **Reserva confirmada:** lluvia de papelitos en el comprobante (en fiestas, rojos, dorados y verdes).
+- **Rendimiento:** solo se animan opacidad y transform (los resuelve la placa de video, andan en celulares viejos), sin
+  librerías. Si el celular tiene activado **"reducir movimiento"**, `main.css` apaga todas las animaciones.
+- **Tamaño de las tarjetas:** se probó dejarlas todas del mismo alto, pero se eligió que el resumen se despliegue al
+  elegir horario (las tarjetas pueden quedar de distinto alto en computadora).
+
 ---
 
 ## 5. Desarrollo local
@@ -169,6 +202,9 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 ---
 
 ## 6. Pendientes y advertencias
+- **Después de las fiestas (7/1/2027):** la web vuelve sola al diseño tradicional (verde). Conviene entrar a
+  ojedita.com ese día y confirmar que se ve en verde. Si para fin de 2027 se quiere repetir, solo hay que cambiar el año
+  del logo/piezas si hiciera falta: el script del `<head>` se activa todos los diciembres.
 - **Renovar el Access Token de Mercado Pago** cuando vuelva el cliente (se pegó en un chat). Se renueva en MP →
   Credenciales de producción → Renovar, y se reemplaza `MP_ACCESS_TOKEN` en Vercel + Redeploy.
 - **Legal:** la comisión MP a cargo del cliente podría verse como recargo por tarjeta (Ley 25.065). Si hace falta,

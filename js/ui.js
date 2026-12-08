@@ -182,6 +182,79 @@ const UI = (() => {
         montarEncabezado(activa);
         montarPie();
         montarWhatsapp();
+        encabezadoAlBajar();
+    }
+
+    // =====================================================================
+    // EFECTOS (livianos: solo opacidad y transform; nada si el celular pide "reducir movimiento")
+    // =====================================================================
+    const sinMovimiento = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Sombra en el encabezado cuando se baja por la página
+    function encabezadoAlBajar() {
+        const h = document.getElementById('site-header');
+        if (!h || h.dataset.efecto) return;
+        h.dataset.efecto = '1';
+        let pendiente = false;
+        const pintar = () => { pendiente = false; h.classList.toggle('con-scroll', window.scrollY > 8); };
+        window.addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }, { passive: true });
+        pintar();
+    }
+
+    // Aparece suave al entrar en pantalla (al deslizar)
+    let observador = null;
+    function revelar(elementos) {
+        const lista = typeof elementos === 'string' ? document.querySelectorAll(elementos) : elementos;
+        if (sinMovimiento() || !('IntersectionObserver' in window)) return;
+        observador ||= new IntersectionObserver((entradas) => entradas.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('visible');
+            observador.unobserve(e.target);
+        }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+        lista.forEach((el, i) => {
+            if (el.classList.contains('revelar')) return;
+            el.classList.add('revelar');
+            el.style.setProperty('--orden', i % 4);
+            observador.observe(el);
+        });
+    }
+
+    // Cuenta animada de un monto: "$ 0" -> "$ 35.000"
+    function contar(el, hasta, desde = 0, ms = 550) {
+        if (!el) return;
+        if (sinMovimiento() || desde === hasta) { el.textContent = Utils.moneda(hasta); return; }
+        const t0 = performance.now();
+        const paso = (t) => {
+            const k = Math.min(1, (t - t0) / ms);
+            const suave = 1 - Math.pow(1 - k, 3);
+            el.textContent = Utils.moneda(Math.round((desde + (hasta - desde) * suave) / 100) * 100);
+            if (k < 1) requestAnimationFrame(paso); else el.textContent = Utils.moneda(hasta);
+        };
+        requestAnimationFrame(paso);
+    }
+
+    // Vibración cortita al tocar (solo Android la usa; en iPhone no hace nada)
+    const tic = (ms = 8) => { try { if (navigator.vibrate && !sinMovimiento()) navigator.vibrate(ms); } catch (_) { /* nada */ } };
+
+    // Lluvia de papelitos para festejar una reserva confirmada
+    function confeti() {
+        if (sinMovimiento()) return;
+        const fiestas = document.documentElement.classList.contains('fiestas');
+        const colores = fiestas ? ['var(--navidad)', 'var(--dorado)', 'var(--pino)', 'var(--blanco)'] : ['var(--marca)', 'var(--acento)', 'var(--dorado)', 'var(--enlace)'];
+        const capa = document.createElement('div');
+        capa.className = 'confeti';
+        capa.setAttribute('aria-hidden', 'true');
+        const n = window.innerWidth < 600 ? 40 : 70;
+        for (let i = 0; i < n; i++) {
+            const p = document.createElement('i');
+            p.style.cssText = `left:${Math.random() * 100}%;background:${colores[i % colores.length]};`
+                + `--deriva:${(Math.random() * 2 - 1) * 90}px;--giro:${360 + Math.random() * 540}deg;`
+                + `animation-delay:${Math.random() * .6}s;animation-duration:${2.2 + Math.random() * 1.4}s;`
+                + `width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px;`;
+            capa.appendChild(p);
+        }
+        document.body.appendChild(capa);
+        setTimeout(() => capa.remove(), 4600);
     }
 
     function errorConexion(mensaje) {
@@ -310,5 +383,6 @@ const UI = (() => {
     }
 
     return { modal, alerta, confirmar, toast, iniciarPagina, montarEncabezado, arrancar, conBoton, paginador,
+        revelar, contar, tic, confeti, sinMovimiento,
         appInstalada, sistemaCelular, puedeInstalar, instalar, avisoInstalar };
 })();
