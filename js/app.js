@@ -6,6 +6,7 @@
     let ctx = null;
     let cargando = false;
     const contadores = new Set(); // cuentas regresivas activas (se actualizan juntas cada segundo)
+    const montosPrevios = {};     // último total/resto mostrado por cancha (para animar la cuenta)
 
     document.addEventListener('DOMContentLoaded', () => UI.arrancar('inicio', iniciar));
 
@@ -18,6 +19,7 @@
         renderBannerPromo();
         renderReglas();
         renderCatalogo();
+        UI.revelar('.cancha-card, .reglas-card, .cta-fijo, .promo-temporada');
         await refrescar();
         mostrarPopupPromo();
 
@@ -119,7 +121,12 @@
             if (!document.body.contains(el)) { contadores.delete(el); return; }
             const resta = Math.max(0, Math.floor((el._fin - Date.now()) / 1000));
             const v = { d: Math.floor(resta / 86400), h: pad(Math.floor(resta / 3600) % 24), m: pad(Math.floor(resta / 60) % 60), s: pad(resta % 60) };
-            el.querySelectorAll('[data-u]').forEach((b) => { b.textContent = v[b.dataset.u]; });
+            el.querySelectorAll('[data-u]').forEach((b) => {
+                const nuevo = String(v[b.dataset.u]);
+                if (b.textContent === nuevo) return;
+                b.textContent = nuevo;
+                if (b.animate && !UI.sinMovimiento()) b.animate([{ transform: 'translateY(-35%)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+            });
             el.setAttribute('aria-label', `Faltan ${v.d} días, ${v.h} horas y ${v.m} minutos`);
         });
     }
@@ -134,6 +141,7 @@
         actualizarCard(pr.canchaId);
         const tarjeta = document.querySelector(`[data-cancha="${CSS.escape(pr.canchaId)}"]`);
         tarjeta?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (tarjeta) { tarjeta.classList.remove('resaltar'); void tarjeta.offsetWidth; tarjeta.classList.add('resaltar'); }
         tarjeta?.querySelector('.dias-slider .active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
 
@@ -219,18 +227,35 @@
             </article>`).join('');
     }
 
-    function actualizarCard(canchaId, enfocar = null) {
+    // anim: { dia: true } al cambiar de día (los horarios entran suave)
+    function actualizarCard(canchaId, enfocar = null, anim = {}) {
         const tarjeta = document.querySelector(`[data-cancha="${CSS.escape(canchaId)}"]`);
         const cancha = Config.canchaPorId(canchaId);
         if (!tarjeta || !cancha || !ctx) return;
         const indice = Config.canchasActivas().findIndex((c) => c.id === canchaId);
         const scroll = tarjeta.querySelector('.dias-slider')?.scrollLeft || 0;
+        const antes = montosPrevios[canchaId] || null;
         const { html, itemsFeed } = htmlCard(cancha, indice);
         tarjeta.innerHTML = html;
         const slider = tarjeta.querySelector('.dias-slider');
         if (slider) slider.scrollLeft = scroll;
         iniciarFeed(canchaId, itemsFeed);
-        if (enfocar) tarjeta.querySelector(enfocar)?.focus();
+        if (enfocar) tarjeta.querySelector(enfocar, { preventScroll: true })?.focus({ preventScroll: true });
+        if (anim.dia) tarjeta.querySelector('.horarios-grid')?.classList.add('entra');
+
+        // El resumen se despliega y los montos "hacen la cuenta"
+        const resumen = tarjeta.querySelector('.resumen');
+        if (resumen) {
+            const s = estadoDe(canchaId);
+            const tramo = Booking.horasConsecutivas(s.hora, s.horas) || [s.hora];
+            const p = Booking.calcularPrecio(cancha, tramo.length, s.fecha);
+            if (!antes) { resumen.classList.add('entra'); tarjeta.querySelector('.btn-reservar')?.classList.add('listo'); }
+            UI.contar(resumen.querySelector('[data-monto="total"]'), p.total, antes ? antes.total : 0);
+            UI.contar(resumen.querySelector('[data-monto="saldo"]'), p.saldo, antes ? antes.saldo : 0);
+            montosPrevios[canchaId] = { total: p.total, saldo: p.saldo };
+        } else {
+            delete montosPrevios[canchaId];
+        }
     }
 
     function htmlCard(cancha, indice) {
@@ -305,38 +330,25 @@
     function htmlPrecioCabecera(cancha, fecha) {
         const pr = Booking.promoVigente();
         const normal = `<p class="price">${Utils.moneda(cancha.precioHora)}<span> por hora</span></p>`;
-        if (!pr) return normal;
-        // Si hay promo, todas las tarjetas reservan el mismo renglón extra (quedan parejas)
-        if (pr.canchaId !== cancha.id) return `${normal}<div class="head-extra"></div>`;
+        if (!pr || pr.canchaId !== cancha.id) return normal;
         if (Booking.promoEn(cancha.id, fecha)) {
             return `<p class="price"><span class="tachado">${Utils.moneda(cancha.precioHora)}</span> ${Utils.moneda(pr.precio)}<span> por hora</span></p>
-                <div class="head-extra"><span class="chip-navidad">Promo de fin de año</span></div>`;
+                <span class="chip-navidad">Promo de fin de año</span>`;
         }
-        return `${normal}<div class="head-extra"><span class="chip-navidad">Promo ${Utils.moneda(pr.precio)} del ${Utils.esc(Utils.fechaCorta(pr.desde))} al ${Utils.esc(Utils.fechaCorta(pr.hasta))}</span></div>`;
+        return `${normal}<span class="chip-navidad">Promo ${Utils.moneda(pr.precio)} del ${Utils.esc(Utils.fechaCorta(pr.desde))} al ${Utils.esc(Utils.fechaCorta(pr.hasta))}</span>`;
     }
 
     function htmlResumen(cancha, s) {
-        if (s.hora === null) {
-            // Lugar reservado (en computadora) para que la tarjeta no cambie de tamaño al elegir
-            const cfg = Config.get();
-            return `
-            <dl class="resumen resumen-pendiente" aria-hidden="true">
-                <div><dt>Turno</dt><dd>Elegí un horario</dd></div>
-                <div><dt>Total</dt><dd>-</dd></div>
-                <div><dt>Seña ahora</dt><dd>${Utils.moneda(cfg.montoSenia)}</dd></div>
-                ${cfg.pagoMercadoPago && cfg.comisionMP ? `<div><dt>Comisión Mercado Pago</dt><dd>${Utils.moneda(cfg.comisionMP)}</dd></div>` : ''}
-                <div><dt>Resto en la cancha</dt><dd>-</dd></div>
-            </dl>`;
-        }
+        if (s.hora === null) return '';
         const tramo = Booking.horasConsecutivas(s.hora, s.horas) || [s.hora];
         const p = Booking.calcularPrecio(cancha, tramo.length, s.fecha);
         return `
             <dl class="resumen">
                 <div><dt>Turno</dt><dd>${Booking.rango({ hora_inicio: tramo[0], horas: tramo.length })}</dd></div>
-                <div><dt>Total${p.descuento ? ' <span class="chip-promo chico">promo</span>' : ''}</dt><dd>${p.descuento ? `<span class="tachado">${Utils.moneda(p.lista)}</span> ` : ''}${Utils.moneda(p.total)}</dd></div>
+                <div><dt>Total${p.descuento ? ' <span class="chip-promo chico">promo</span>' : ''}</dt><dd>${p.descuento ? `<span class="tachado">${Utils.moneda(p.lista)}</span> ` : ''}<span data-monto="total">${Utils.moneda(p.total)}</span></dd></div>
                 <div><dt>Seña ahora</dt><dd>${Utils.moneda(p.senia)}</dd></div>
                 ${p.comision ? `<div><dt>Comisión Mercado Pago</dt><dd>${Utils.moneda(p.comision)}</dd></div>` : ''}
-                <div><dt>Resto en la cancha</dt><dd>${Utils.moneda(p.saldo)}</dd></div>
+                <div><dt>Resto en la cancha</dt><dd data-monto="saldo">${Utils.moneda(p.saldo)}</dd></div>
             </dl>`;
     }
 
@@ -364,7 +376,8 @@
         if (accion === 'dia') {
             s.fecha = boton.dataset.fecha;
             s.hora = null;
-            actualizarCard(canchaId, `[data-action="dia"][data-fecha="${s.fecha}"]`);
+            UI.tic();
+            actualizarCard(canchaId, `[data-action="dia"][data-fecha="${s.fecha}"]`, { dia: true });
         } else if (accion === 'hora') {
             const hora = Number(boton.dataset.hora);
             if (s.hora === hora) {
@@ -377,6 +390,7 @@
                 }
                 s.hora = hora;
             }
+            UI.tic();
             actualizarCard(canchaId, `[data-action="hora"][data-hora="${hora}"]`);
             if (s.hora !== null) document.querySelector(`[data-cancha="${CSS.escape(canchaId)}"] .btn-reservar`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         } else if (accion === 'horas') {
@@ -386,8 +400,10 @@
                 UI.toast(`Desde las ${Utils.hhmm(s.hora)} no hay ${horas} horas seguidas libres. Elegí otro horario.`, 'aviso');
                 s.hora = null;
             }
+            UI.tic();
             actualizarCard(canchaId, `[data-action="horas"][data-horas="${horas}"]`);
         } else if (accion === 'reservar') {
+            UI.tic(12);
             abrirReserva(canchaId);
         }
     }

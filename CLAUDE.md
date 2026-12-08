@@ -31,5 +31,7 @@ simple y sin tecnicismos innecesarios (el dueño y el personal no son técnicos)
 - Rol `control`: grilla, cargar turno, agenda, clientes (solo ver). Solo cancela turnos manuales; nunca devuelve.
 - Suspensión por clima: seña queda "a favor" → `usar_credito` / `vincular_credito`.
 - **Sin emojis** en textos de la web, del panel ni en mensajes a clientes (el dueño quiere un tono serio). Solo ✓ / ✕ como íconos de estado.
+- Temporada de fiestas (1/12 al 6/1): paleta navideña automática (`html.fiestas` en `css/main.css`); después se vuelve
+  solo al diseño tradicional verde. Efectos/animaciones: sección EFECTOS de `css/components.css` (solo opacidad/transform).
 - Diseño: colores solo vía variables de `css/main.css`; grillas parejas (sin campos sueltos); sin barras de
   desplazamiento visibles (carruseles con flechas/deslizar); paginador `UI.paginador` para listas largas.

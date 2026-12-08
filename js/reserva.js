@@ -74,6 +74,7 @@
         const el = document.querySelector('.estado-hero');
         if (el) el.classList.add('festejo');
         if (navigator.vibrate) navigator.vibrate(60);
+        UI.confeti();
     }
 
     function render() {
