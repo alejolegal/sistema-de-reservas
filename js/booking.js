@@ -75,15 +75,37 @@ const Booking = (() => {
         return tramo.length === cantidad ? tramo : null;
     }
 
-    function calcularPrecio(cancha, horas) {
+    // ---------- Promo de temporada (la base aplica la misma regla: precio_hora_en) ----------
+    // Devuelve la promo si esa cancha la tiene ese día (fecha del turno).
+    function promoEn(canchaId, fecha) {
+        const pr = Config.get().promo;
+        const cancha = Config.canchaPorId(canchaId);
+        if (!pr || !pr.activa || pr.canchaId !== canchaId || !cancha || !fecha) return null;
+        if (fecha < pr.desde || fecha > pr.hasta || !(pr.precio > 0) || pr.precio >= cancha.precioHora) return null;
+        return pr;
+    }
+    // Promo que se puede aprovechar todavía (termina hoy o más adelante), o null.
+    function promoVigente() {
+        const pr = Config.get().promo;
+        const cancha = pr && Config.canchaPorId(pr.canchaId);
+        if (!pr || !pr.activa || !cancha || !cancha.activa || !(pr.precio > 0) || pr.precio >= cancha.precioHora) return null;
+        if (pr.hasta < Utils.hoyISO()) return null;
+        return { ...pr, cancha };
+    }
+    // Momento (real) en que termina la promo: el día "hasta" a las 24 hs de Argentina.
+    const finPromo = (pr) => Utils.aInstante(Utils.crearFecha(Utils.sumarDias(pr.hasta, 1), 0));
+    const precioHora = (cancha, fecha) => (promoEn(cancha.id, fecha) ? Config.get().promo.precio : cancha.precioHora);
+
+    function calcularPrecio(cancha, horas, fecha) {
         const cfg = Config.get();
-        let total = cancha.precioHora * horas;
-        let descuento = 0;
-        if (cfg.descuentoActivo && horas >= 2) descuento = Math.round(cancha.precioHora * cfg.descuentoSegundaHora / 100);
-        total -= descuento;
+        const hora = precioHora(cancha, fecha);
+        const lista = cancha.precioHora * horas;
+        let total = hora * horas;
+        if (cfg.descuentoActivo && horas >= 2) total -= Math.round(hora * cfg.descuentoSegundaHora / 100);
+        const descuento = lista - total;
         const senia = Math.min(cfg.montoSenia, total);
         const comision = cfg.pagoMercadoPago ? cfg.comisionMP : 0;
-        return { total, descuento, senia, saldo: total - senia, comision, aPagarOnline: senia + comision };
+        return { total, lista, descuento, promo: hora < cancha.precioHora, senia, saldo: total - senia, comision, aPagarOnline: senia + comision };
     }
 
     function validarSeleccion(ctx, { canchaId, fecha, hora, horas = 1 }) {
@@ -149,7 +171,7 @@ const Booking = (() => {
 
     return {
         ESTADOS, METODOS, PAGOS, inicio, fin, rango, terminada, estadoVisible, etiqueta, senaPagada, saldo, vigente, esIntentoSinPagar, suspendible,
-        cargarContexto, ocupante, estadoHora, horasConsecutivas, calcularPrecio, validarSeleccion, puedeCancelar,
+        cargarContexto, ocupante, estadoHora, horasConsecutivas, calcularPrecio, promoEn, promoVigente, finPromo, precioHora, validarSeleccion, puedeCancelar,
         recordar, recordadas, cargarRecordadas, linkReserva, linkCalendario, TEXTO_COMISION
     };
 })();

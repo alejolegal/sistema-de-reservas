@@ -31,8 +31,15 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   instalada), link en el pie y aviso cerrable en el inicio del celular. Pasos para Android (Chrome) e iPhone (Safari):
   se marcan y muestran primero los del celular detectado (en computadora no se marca ninguno); en Android con Chrome hay botón de descarga directa
   (`beforeinstallprompt`). Es una PWA: `manifest.webmanifest` + íconos de `assets/img/marca/`; no necesita tiendas.
-- Si no puede pagar online: aviso de que no hace falta cuenta de Mercado Pago (se paga con tarjeta) y botón para
-  reservar por WhatsApp con el turno ya escrito.
+- **Confirmar turno (compacto):** primero los datos (nombre y WhatsApp si no tiene cuenta), después un cuadro
+  "Pagás ahora / En la cancha" y la política en una línea. El resto (gana quien paga primero, comisión, no hace falta
+  cuenta de Mercado Pago, reservar por WhatsApp) está plegado en **"Cómo funciona el pago"**.
+- **Promo de temporada** (`ajustes.datos.promo`, se edita en Ajustes y cobros): precio especial por hora en una cancha
+  para los turnos que se **juegan** entre dos fechas. La web muestra un aviso grande al entrar (una vez por visita),
+  un cartel con cuenta regresiva, el precio tachado en la tarjeta y la etiqueta "Promo" en los días que aplica.
+  La base cobra lo mismo (`precio_hora_en`, migración 010), también en turnos cargados a mano y turnos fijos.
+- **Fiestas:** del 1/12 al 6/1 se ve sola la decoración navideña (guirnalda de luces, "Felices fiestas", logo con gorro
+  `assets/img/marca/logo-navidad-640.webp`). Se apaga sola el 7/1.
 
 ### Panel (`/admin`)
 | Pestaña | Dueño | Control |
@@ -87,7 +94,7 @@ js/   env.js (URL + anon key públicas) · utils.js (hora AR, formato) · db.js 
       admin-estadisticas.js · admin-ajustes.js (clientes, canchas, ajustes, exportar)
 api/  reservar · pago-demo · verificar-pago · abandonar · mp-webhook · cancelar · admin-clave · estado
       mantener-activa (cron diario) · _lib/ (http, supabase, mercadopago, pagos = aplicar pago + devolución automática)
-supabase/migrations/  001 a 009 (ver abajo)
+supabase/migrations/  001 a 010 (ver abajo)
 assets/img/  todas las imágenes · marca/ = logo (original SVG no se publica) + favicons + íconos + compartir.jpg
 docs/  GUIA-DUENO.md (uso del panel) · GUIA-MERCADOPAGO.md (conectar MP)
 scripts/dev.mjs  servidor local que imita Vercel
@@ -105,8 +112,9 @@ scripts/dev.mjs  servidor local que imita Vercel
 | 007 | **Comisión MP** (`cargo_servicio`, ajuste `comisionMP`) |
 | 008 | **Suspensión por clima** (`suspender_reserva`, `usar_credito`, pago_estado `credito`) |
 | 009 | `vincular_credito` + al suspender se limpia asistencia/cobro |
+| 010 | **Promo de temporada** (`precio_hora_en`; `crear_reserva` y `generar_turnos_fijos` la usan) |
 
-Proyecto desde cero: ejecutar 001→009 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
+Proyecto desde cero: ejecutar 001→010 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
 en la web y `update perfiles set rol = 'duenio' where email = '…';`.
 
 ### Tareas automáticas
@@ -132,6 +140,7 @@ Sin `MP_ACCESS_TOKEN` el sistema pasa a **modo demostración** (pago simulado, c
 **Ajustes actuales del complejo** (se cambian desde el panel): seña $5.000 · comisión MP $500 · link de pago
 20 min · cancelar hasta 3 hs antes · **la seña no se devuelve** si el cliente cancela · horario 9 a 24 ·
 reserva hasta 7 días antes · máx. 2 horas seguidas · transferencia desactivada · WhatsApp 5493794789285.
+Promo de fin de año: **Fútbol 7 a $40.000** (lista $50.000) para turnos del **9 al 16/12/2026**.
 
 **Cuentas:** dueño `admin@unshowmas.com` · control `control@unshowmas.com`. Hay clientes reales registrados.
 
@@ -177,5 +186,5 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
    > `claude/ecstatic-keller-di259z` y publicá con PR a `main` como venimos haciendo.
 3. Si hay que tocar la base o Vercel, Claude va a pedir de nuevo los tokens (Supabase: supabase.com/dashboard/account/tokens ·
    Vercel: vercel.com/account/settings/tokens) con el formulario seguro. **Nunca pegarlos en el chat.**
-4. Historial de cambios: los PR #1 a #19 en GitHub explican cada mejora con sus pruebas.
+4. Historial de cambios: los PR en GitHub explican cada mejora con sus pruebas.
 

@@ -301,6 +301,14 @@
         $('a-direccion').value = c.direccion;
         $('a-instagram').value = c.instagram;
         $('a-aviso').value = c.avisoPublico;
+        $('a-promo-cancha').innerHTML = Config.todas().filter((x) => !x.archivada)
+            .map((x) => `<option value="${Utils.esc(x.id)}">${Utils.esc(x.nombre)} (${Utils.moneda(x.precioHora)})</option>`).join('');
+        if (c.promo.canchaId) $('a-promo-cancha').value = c.promo.canchaId;
+        $('a-promo-precio').value = c.promo.precio || '';
+        $('a-promo-desde').value = c.promo.desde;
+        $('a-promo-hasta').value = c.promo.hasta;
+        $('a-promo-titulo').value = c.promo.titulo;
+        $('a-promo-activa').checked = c.promo.activa;
         renderEstadoCobros();
     }
 
@@ -348,6 +356,8 @@
         const mensaje = nombre.length < 2 ? 'Ingresá el nombre del complejo.'
             : !mp && !transf ? 'Dejá al menos un medio de pago (o las reservas online quedan pausadas).'
             : transf && !$('a-alias').value.trim() ? 'Ingresá el alias para recibir transferencias.'
+            : $('a-promo-activa').checked && !(Number($('a-promo-precio').value) > 0) ? 'Ingresá el precio de la promo.'
+            : $('a-promo-activa').checked && (!$('a-promo-desde').value || !$('a-promo-hasta').value || $('a-promo-desde').value > $('a-promo-hasta').value) ? 'Revisá las fechas de la promo.'
             : null;
         error.textContent = mensaje || '';
         error.hidden = !mensaje;
@@ -362,7 +372,12 @@
                 pagoMercadoPago: mp, pagoTransferencia: transf, alias: $('a-alias').value.trim(),
                 minutosRetencionTransferencia: Number($('a-retencion').value), nombreComplejo: nombre,
                 whatsapp: $('a-whatsapp').value, direccion: $('a-direccion').value, instagram: $('a-instagram').value,
-                avisoPublico: $('a-aviso').value
+                avisoPublico: $('a-aviso').value,
+                promo: {
+                    activa: $('a-promo-activa').checked, canchaId: $('a-promo-cancha').value,
+                    precio: Number($('a-promo-precio').value) || 0, desde: $('a-promo-desde').value,
+                    hasta: $('a-promo-hasta').value, titulo: $('a-promo-titulo').value
+                }
             }));
             UI.toast('Ajustes guardados. Ya se ven en la web.');
             UI.iniciarPagina('admin');

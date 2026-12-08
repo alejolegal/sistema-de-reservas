@@ -151,7 +151,7 @@ const AdminCargar = (() => {
     function calculo() {
         const cancha = Config.canchaPorId(estado.cancha);
         if (!cancha || estado.hora === null) return null;
-        const p = Booking.calcularPrecio(cancha, estado.horas);
+        const p = Booking.calcularPrecio(cancha, estado.horas, estado.fecha);
         const tipo = $('cg-pago').value;
         if (estado.credito) {
             const pagado = Math.min(estado.credito.monto_senia, p.total);

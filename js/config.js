@@ -24,7 +24,9 @@ const CONFIG_DEFAULT = Object.freeze({
     avisoPublico: '',
     mostrarNombres: true,
     pagoMercadoPago: true,
-    pagoTransferencia: false
+    pagoTransferencia: false,
+    // Promo de temporada: precio especial por hora en una cancha, para turnos entre "desde" y "hasta".
+    promo: { activa: false, canchaId: '', precio: 0, desde: '', hasta: '', titulo: '' }
 });
 
 const Config = (() => {
@@ -38,6 +40,20 @@ const Config = (() => {
         return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : d;
     };
     const aEntero = (v, d, min = 0, max = Infinity) => Math.floor(aNum(v, d, min, max));
+
+    function normalizarPromo(p) {
+        const x = p && typeof p === 'object' ? p : {};
+        const fecha = (v) => (Utils.esFechaValida(String(v || '')) ? String(v) : '');
+        const desde = fecha(x.desde);
+        const hasta = fecha(x.hasta);
+        return {
+            activa: aBool(x.activa, false) && !!desde && !!hasta && desde <= hasta,
+            canchaId: String(x.canchaId || '').slice(0, 40),
+            precio: aEntero(x.precio, 0, 0),
+            desde, hasta,
+            titulo: String(x.titulo || '').trim().slice(0, 80)
+        };
+    }
 
     function normalizar(c = {}) {
         const d = CONFIG_DEFAULT;
@@ -65,7 +81,8 @@ const Config = (() => {
             avisoPublico: String(c.avisoPublico ?? '').trim().slice(0, 280),
             mostrarNombres: aBool(c.mostrarNombres, d.mostrarNombres),
             pagoMercadoPago: aBool(c.pagoMercadoPago, d.pagoMercadoPago),
-            pagoTransferencia: aBool(c.pagoTransferencia, d.pagoTransferencia)
+            pagoTransferencia: aBool(c.pagoTransferencia, d.pagoTransferencia),
+            promo: normalizarPromo(c.promo)
         };
     }
 
