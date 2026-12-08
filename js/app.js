@@ -164,20 +164,11 @@
         activarContador(ctl.el.querySelector('.contador'), Booking.finPromo(pr));
     }
 
-    // Detalles de fiestas (diciembre hasta Reyes): guirnalda de luces bajo el encabezado.
+    // Detalles de fiestas (1/12 al 6/1). La paleta la activa el <head> con la clase "fiestas".
     function temporadaFiestas() {
-        const d = Utils.ahora();
-        const enFiestas = d.getUTCMonth() === 11 || (d.getUTCMonth() === 0 && d.getUTCDate() <= 6);
-        if (!enFiestas) return;
-        document.body.classList.add('fiestas');
+        if (!document.documentElement.classList.contains('fiestas')) return;
         const logo = document.querySelector('.hero-logo');
         if (logo) { logo.src = 'assets/img/marca/logo-navidad-640.webp'; logo.width = 320; logo.height = 350; logo.alt = 'Logo de Un Show Más con gorro de Navidad'; }
-        if (!document.querySelector('.guirnalda')) {
-            const g = document.createElement('div');
-            g.className = 'guirnalda';
-            g.setAttribute('aria-hidden', 'true');
-            document.getElementById('site-header')?.after(g);
-        }
         const kicker = document.createElement('p');
         kicker.className = 'hero-fiestas';
         kicker.textContent = 'Felices fiestas';
@@ -313,17 +304,30 @@
 
     function htmlPrecioCabecera(cancha, fecha) {
         const pr = Booking.promoVigente();
-        if (!pr || pr.canchaId !== cancha.id) return `<p class="price">${Utils.moneda(cancha.precioHora)}<span> por hora</span></p>`;
+        const normal = `<p class="price">${Utils.moneda(cancha.precioHora)}<span> por hora</span></p>`;
+        if (!pr) return normal;
+        // Si hay promo, todas las tarjetas reservan el mismo renglón extra (quedan parejas)
+        if (pr.canchaId !== cancha.id) return `${normal}<div class="head-extra"></div>`;
         if (Booking.promoEn(cancha.id, fecha)) {
             return `<p class="price"><span class="tachado">${Utils.moneda(cancha.precioHora)}</span> ${Utils.moneda(pr.precio)}<span> por hora</span></p>
-                <span class="chip-navidad">Promo de fin de año</span>`;
+                <div class="head-extra"><span class="chip-navidad">Promo de fin de año</span></div>`;
         }
-        return `<p class="price">${Utils.moneda(cancha.precioHora)}<span> por hora</span></p>
-            <span class="chip-navidad">Promo ${Utils.moneda(pr.precio)} del ${Utils.esc(Utils.fechaCorta(pr.desde))} al ${Utils.esc(Utils.fechaCorta(pr.hasta))}</span>`;
+        return `${normal}<div class="head-extra"><span class="chip-navidad">Promo ${Utils.moneda(pr.precio)} del ${Utils.esc(Utils.fechaCorta(pr.desde))} al ${Utils.esc(Utils.fechaCorta(pr.hasta))}</span></div>`;
     }
 
     function htmlResumen(cancha, s) {
-        if (s.hora === null) return '';
+        if (s.hora === null) {
+            // Lugar reservado (en computadora) para que la tarjeta no cambie de tamaño al elegir
+            const cfg = Config.get();
+            return `
+            <dl class="resumen resumen-pendiente" aria-hidden="true">
+                <div><dt>Turno</dt><dd>Elegí un horario</dd></div>
+                <div><dt>Total</dt><dd>-</dd></div>
+                <div><dt>Seña ahora</dt><dd>${Utils.moneda(cfg.montoSenia)}</dd></div>
+                ${cfg.pagoMercadoPago && cfg.comisionMP ? `<div><dt>Comisión Mercado Pago</dt><dd>${Utils.moneda(cfg.comisionMP)}</dd></div>` : ''}
+                <div><dt>Resto en la cancha</dt><dd>-</dd></div>
+            </dl>`;
+        }
         const tramo = Booking.horasConsecutivas(s.hora, s.horas) || [s.hora];
         const p = Booking.calcularPrecio(cancha, tramo.length, s.fecha);
         return `
