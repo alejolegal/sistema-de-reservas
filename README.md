@@ -38,9 +38,9 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   para los turnos que se **juegan** entre dos fechas. La web muestra un aviso grande al entrar (una vez por visita),
   un cartel con cuenta regresiva, el precio tachado en la tarjeta y la etiqueta "Promo" en los días que aplica.
   La base cobra lo mismo (`precio_hora_en`, migración 010), también en turnos cargados a mano y turnos fijos.
-- **Escuelita de fútbol y Pretemporada** (portada, `#escuelita` en `index.html`): sección fija con el cartel
-  "Inscripciones abiertas desde el 16 de diciembre", sin límite de edad, y un botón "Quiero anotarme" por actividad que
-  abre WhatsApp con el mensaje armado. Por ahora es texto fijo (sin días, horarios ni precios hasta tener el proyecto).
+- **Colonia de verano y Pretemporada** (portada, `#escuelita` en `index.html`): cartel "Próximamente", "Se viene la
+  Colonia de verano y la Pretemporada", sin límite de edad. Los botones dicen "Inscripción próximamente" y están
+  deshabilitados (no llevan a WhatsApp ni a ningún lado) hasta abrir las inscripciones.
 - **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
 - **Efectos ("que se sienta lindo"):** ver sección **4. Marca y tono → Efectos y movimiento**.
 
@@ -205,8 +205,8 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 ---
 
 ## 6. Pendientes y advertencias
-- **Escuelita y Pretemporada:** completar días, horarios y valores con el proyecto del cliente, y armar la planilla de
-  inscriptos (tipo la de la muni).
+- **Colonia de verano y Pretemporada:** al abrir inscripciones, completar días, horarios y valores con el proyecto del
+  cliente, habilitar los botones y armar la planilla de inscriptos (tipo la de la muni).
 - **Después de las fiestas (7/1/2027):** la web vuelve sola al diseño tradicional (verde). Conviene entrar a
   ojedita.com ese día y confirmar que se ve en verde. Si para fin de 2027 se quiere repetir, solo hay que cambiar el año
   del logo/piezas si hiciera falta: el script del `<head>` se activa todos los diciembres.
