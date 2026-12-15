@@ -469,3 +469,16 @@ a.reserva-card:hover { border-color: var(--enlace); }
 @keyframes caer { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(var(--deriva), 105vh) rotate(var(--giro)); opacity: 0; } }
 .fiestas .hero { isolation: isolate; }
 @media (hover: hover) { .cancha-card.revelar.visible:hover { transform: translateY(-4px); } }
+
+/* ===== ESCUELITA Y PRETEMPORADA (portada) ===== */
+.escuelita { margin: 1rem 0 1.5rem; padding: 1.1rem 1.2rem 1rem; background: var(--blanco); border: 1px solid var(--borde); border-left: 5px solid var(--marca); border-radius: var(--radio); box-shadow: var(--sombra); }
+.escuelita-cab h2 { margin: .45rem 0 .15rem; font-size: 1.3rem; color: var(--marca-oscuro); }
+.escuelita-cab p { margin: 0; color: var(--texto-suave); }
+.escuelita-chip { display: inline-block; background: var(--marca); color: var(--blanco); font-weight: 700; font-size: .8rem; padding: .2rem .7rem; border-radius: 999px; }
+.escuelita-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .8rem; margin-top: .9rem; }
+.escuelita-item { display: flex; flex-direction: column; gap: .35rem; background: var(--suave); border-radius: 12px; padding: .9rem 1rem; }
+.escuelita-item h3 { margin: 0; font-size: 1.05rem; color: var(--marca); }
+.escuelita-item p { margin: 0 0 .4rem; flex: 1; }
+.escuelita-item .btn { align-self: flex-start; }
+.escuelita-nota { margin: .7rem 0 0; font-size: .85rem; color: var(--texto-suave); }
+@media (max-width: 600px) { .escuelita-item .btn { align-self: stretch; text-align: center; } }
