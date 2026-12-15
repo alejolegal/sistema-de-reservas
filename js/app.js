@@ -19,7 +19,7 @@
         renderBannerPromo();
         renderReglas();
         renderCatalogo();
-        UI.revelar('.cancha-card, .reglas-card, .cta-fijo, .promo-temporada');
+        UI.revelar('.cancha-card, .reglas-card, .cta-fijo, .promo-temporada, .escuelita');
         await refrescar();
         mostrarPopupPromo();
 
@@ -197,6 +197,10 @@
             <li><strong>Cancelaciones:</strong> ${reembolso} Se hace desde <a href="perfil.html">Mis reservas</a>.</li>
             ${cfg.pagoMercadoPago ? `<li><strong>¿No tenés Mercado Pago?</strong> No hace falta cuenta: podés pagar con cualquier tarjeta de débito o crédito. Si igual no podés pagar online, ${cfg.whatsapp ? `<a href="${Utils.esc(Utils.linkWhatsApp(cfg.whatsapp, `Hola, quiero reservar una cancha pero no puedo pagar online.`))}" target="_blank" rel="noopener">escribinos por WhatsApp</a>` : 'escribinos por WhatsApp'} (la respuesta puede demorar un poco).</li>` : ''}
             ${cfg.puntosPorHora > 0 ? `<li><strong>Sumá puntos:</strong> con <a href="login.html?tab=registro">tu cuenta</a> cada hora suma ${cfg.puntosPorHora} puntos.</li>` : ''}`;
+        document.querySelectorAll('#escuelita [data-insc]').forEach((a) => {
+            if (cfg.whatsapp) a.href = Utils.linkWhatsApp(cfg.whatsapp, `Hola, quiero inscribirme en ${a.dataset.insc} de ${cfg.nombreComplejo}.`);
+            else a.hidden = true;
+        });
         const fijo = document.getElementById('cta-fijo');
         if (cfg.whatsapp) {
             fijo.hidden = false;
