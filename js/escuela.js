@@ -21,7 +21,7 @@ const Escuela = (() => {
     };
 
     const abierta = () => Date.now() >= ABRE;
-    const textoApertura = 'hoy miércoles 16 a las 12 del mediodía';
+    const textoApertura = 'miércoles 16 de diciembre a las 12 del mediodía';
 
     // Edad cumplida hoy (hora AR) para una fecha AAAA-MM-DD
     function edad(iso) {
