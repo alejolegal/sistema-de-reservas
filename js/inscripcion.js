@@ -335,7 +335,7 @@
         reloj.innerHTML = `<p>Las inscripciones abren el ${esc(Escuela.textoApertura)}</p><div>${partes.map(([n, t]) => `<span><b>${String(n).padStart(2, '0')}</b>${t}</span>`).join('')}</div>`;
         cta.textContent = 'Inscripciones muy pronto';
         cta.classList.add('esperando');
-        nota.textContent = 'Volvé a esta página el jueves a las 12 h.';
+        nota.textContent = 'Volvé a esta página hoy a las 12 h.';
         return false;
     }
 

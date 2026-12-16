@@ -38,7 +38,7 @@
             const abierta = Escuela.abierta();
             btn.textContent = abierta ? 'Inscribirme' : 'Conocé la Academia';
             btn.href = abierta ? 'academia.html#inscribirme' : 'academia.html';
-            document.getElementById('escuelita-chip').textContent = abierta ? 'Inscripciones abiertas: te lleva 2 minutos' : 'Inscripciones: jueves 17 a las 12 h';
+            document.getElementById('escuelita-chip').textContent = abierta ? 'Inscripciones abiertas: te lleva 2 minutos' : 'Inscripciones: hoy miércoles 16 a las 12 h';
             return abierta;
         };
         if (!pintar()) {
