@@ -277,3 +277,24 @@ p.paginador-info { padding: .6rem 1rem; }
 .chips-elegir[hidden] { display: none; }
 input[readonly] { background: var(--suave); }
 .resumen-clima { border-left: 5px solid var(--ambar); }
+
+/* Academia: acceso desde el resumen general y tablero de inscripción */
+.kpi-academia { grid-column: 1 / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .75rem; text-decoration: none; color: inherit; border-color: var(--aca-noche-2); background: var(--aca-noche); padding: .75rem 1.1rem; }
+.kpi-academia strong { display: inline; font-size: 1.4rem; color: var(--aca-volt); }
+.kpi-academia span { color: var(--aca-suave); }
+.kpi-academia b { color: var(--aca-volt); }
+.kpi-academia .kpi-aca-tit { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .78rem; color: var(--aca-tinta); }
+.kpi-academia .kpi-aca-ver { margin-left: auto; font-style: normal; font-weight: 700; font-size: .85rem; color: var(--aca-volt); }
+#insc-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.kpi-academia:hover, .kpi-academia:focus-visible { border-color: var(--aca-volt); }
+.insc-resumen-panel { margin-bottom: 1.25rem; }
+.insc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 1.5rem; margin: .5rem 0; }
+.insc-stat h3 { font-size: .95rem; margin: 0 0 .5rem; color: var(--marca); }
+.insc-barra { display: grid; grid-template-columns: 9.5rem 1fr 2rem; align-items: center; gap: .5rem; font-size: .85rem; margin-bottom: .35rem; }
+.insc-barra-k { color: var(--texto-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insc-barra-v { height: 10px; background: var(--suave); border-radius: 999px; overflow: hidden; }
+.insc-barra-v i { display: block; height: 100%; background: var(--aca-noche-2); border-radius: 999px; }
+.insc-barra b { text-align: right; }
+@media (max-width: 900px) { .insc-stats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .insc-stats { grid-template-columns: 1fr; } .insc-barra { grid-template-columns: 8rem 1fr 2rem; } }
+@media (max-width: 600px) { #insc-kpis { grid-template-columns: repeat(2, 1fr); } #insc-kpis .kpi:first-child { grid-column: 1 / -1; } }

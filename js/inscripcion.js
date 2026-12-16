@@ -15,6 +15,7 @@
     ];
     const VINCULOS = ['Madre', 'Padre', 'Tutor/a', 'Abuela/o', 'Tía/o', 'Hermana/o mayor', 'Otro familiar'];
     const TURNOS = { manana: 'Mañana', tarde: 'Tarde', indistinto: 'Me da igual' };
+    const GENEROS = { femenino: 'Femenino', masculino: 'Masculino' };
 
     let paso = 0;
     let d = {};
@@ -63,7 +64,9 @@
         persona() {
             const quien = d.actividad === 'escuelita' ? 'del chico o la chica que va a participar' : 'de quien va a participar';
             const e = edad();
+            const g = (v, t) => `<button type="button" class="insc-sino${d.genero === v ? ' elegida' : ''}" data-genero="${v}" aria-pressed="${d.genero === v}">${t}</button>`;
             return `<p class="insc-intro">Completá los datos ${quien}.</p>
+                <div class="insc-genero"><span class="insc-genero-titulo">Categoría</span><div class="insc-sinos">${g('femenino', 'Femenino')}${g('masculino', 'Masculino')}</div></div>
                 <div class="form-grid cols-2">
                     ${campo('i-nombre', 'Nombre', d.nombre, 'type="text" autocomplete="given-name" maxlength="60" required')}
                     ${campo('i-apellido', 'Apellido', d.apellido, 'type="text" autocomplete="family-name" maxlength="60" required')}
@@ -137,6 +140,7 @@
         const e = edad();
         return `<dl>
             ${fila('Actividad', act()?.nombre)}
+            ${fila('Grupo', GENEROS[d.genero])}
             ${fila('Participante', `${d.nombre || ''} ${d.apellido || ''}`.trim())}
             ${fila('DNI', d.dni)}
             ${fila('Nacimiento', d.nacimiento ? `${d.nacimiento.split('-').reverse().join('/')} (${e} años)` : '')}
@@ -159,6 +163,7 @@
         },
         persona() {
             Object.assign(d, { nombre: val('i-nombre'), apellido: val('i-apellido'), dni: Utils.digitos(val('i-dni')), nacimiento: val('i-nac'), domicilio: val('i-dom'), localidad: val('i-loc') });
+            if (!d.genero) return ['Elegí Femenino o Masculino.', null];
             if (d.nombre.length < 2) return ['Completá el nombre.', 'i-nombre'];
             if (d.apellido.length < 2) return ['Completá el apellido.', 'i-apellido'];
             if (d.dni.length < 7 || d.dni.length > 9) return ['Revisá el DNI: solo números, sin puntos.', 'i-dni'];
@@ -271,7 +276,7 @@
                 domicilio: d.domicilio, localidad: d.localidad, telefono: tel(d.telefono), email: d.email || '',
                 tutor_nombre: menor() ? d.tutor_nombre : '', tutor_dni: menor() ? d.tutor_dni : '', tutor_vinculo: menor() ? d.tutor_vinculo : '',
                 obra_social: d.obra_social || '', emergencia_nombre: d.emergencia_nombre, emergencia_telefono: tel(d.emergencia_telefono),
-                lesion: !!d.lesion, lesion_detalle: d.lesion ? d.lesion_detalle : '', turno_preferido: d.turno,
+                lesion: !!d.lesion, lesion_detalle: d.lesion ? d.lesion_detalle : '', turno_preferido: d.turno, genero: d.genero,
                 acepta_salud: true, acepta_imagen: true
             } });
             listo(res);
@@ -376,6 +381,14 @@
             box.hidden = !d.lesion;
             if (d.lesion) document.getElementById('i-lesion').focus();
             guardarBorrador();
+            return;
+        }
+        const ge = t.closest('[data-genero]');
+        if (ge) {
+            d.genero = ge.dataset.genero; UI.tic();
+            document.querySelectorAll('[data-genero]').forEach((b) => { const si = b === ge; b.classList.toggle('elegida', si); b.setAttribute('aria-pressed', String(si)); });
+            guardarBorrador();
+            document.getElementById('insc-error').hidden = true;
             return;
         }
         const tu = t.closest('[data-turno]');

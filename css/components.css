@@ -478,6 +478,7 @@ a.reserva-card:hover { border-color: var(--enlace); }
 .aca-cancha::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--aca-linea); }
 .aca-circulo { position: absolute; left: 50%; top: 50%; width: min(70vw, 420px); aspect-ratio: 1; border: 2px solid var(--aca-linea); border-radius: 50%; transform: translate(-50%, -50%); }
 .aca-kicker { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--aca-volt); }
+.aca-ambos { display: inline-block; margin: .7rem 0 0; padding: .3rem .8rem; border: 1.5px solid var(--aca-volt); border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--aca-tinta); }
 .aca-hero h1, .aca-banner h2 { margin: 0; color: var(--aca-tinta); font-weight: 900; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
 .aca-hero h1 { font-size: clamp(2.3rem, 9vw, 3.8rem); }
 .aca-hero h1 span, .aca-banner h2 span { color: var(--aca-volt); }
@@ -590,6 +591,9 @@ button.insc-opcion:active { transform: scale(.99); }
 .insc-sino { font: inherit; font-weight: 700; min-height: 52px; border: 2px solid var(--borde); background: var(--blanco); color: var(--texto); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
 .insc-sino:hover { border-color: var(--marca); }
 .insc-sino.elegida { border-color: var(--marca); background: var(--marca); color: var(--blanco); }
+.insc-genero { margin-bottom: .4rem; }
+.insc-genero-titulo { display: block; font-weight: 600; font-size: .9rem; color: var(--marca); margin-bottom: .35rem; }
+.insc-genero .insc-sinos { margin-bottom: .6rem; }
 .btn-chico { min-height: 38px; padding: .4rem .9rem; font-size: .9rem; margin-bottom: .8rem; }
 .insc-check { display: flex; gap: .75rem; align-items: flex-start; border: 2px solid var(--borde); border-radius: 12px; padding: .85rem; margin-top: .7rem; cursor: pointer; font-size: .9rem; line-height: 1.45; transition: border-color .15s, background .15s; }
 .insc-check input { width: 1.4rem; height: 1.4rem; flex: none; margin-top: .1rem; accent-color: var(--marca); }

@@ -6,9 +6,11 @@ const AdminInscripciones = (() => {
     const esc = Utils.esc;
     const ACT = { escuelita: 'Escuelita', pretemporada: 'Pretemporada' };
     const TURNO = { manana: 'Mañana', tarde: 'Tarde', indistinto: 'Me da igual' };
+    const GENERO = { femenino: 'Femenino', masculino: 'Masculino' };
     const ESTADO = { inscripto: ['Inscripto', 'badge-pendiente'], contactado: ['Contactado', 'badge-activa'], baja: ['Baja', 'badge-cancelada'] };
     let filas = [];
     let filtro = '';
+    let filtroGenero = '';
     let pagina = 1;
 
     const edad = (r) => Escuela.edad(r.fecha_nacimiento);
@@ -25,15 +27,10 @@ const AdminInscripciones = (() => {
     }
 
     function pintar() {
-        const activas = filas.filter((r) => r.estado !== 'baja');
-        const kpi = (v, t) => `<div class="kpi"><strong>${v}</strong><span>${t}</span></div>`;
-        $('insc-kpis').innerHTML = kpi(activas.length, 'inscriptos')
-            + kpi(activas.filter((r) => r.actividad === 'escuelita').length, 'Escuelita')
-            + kpi(activas.filter((r) => r.actividad === 'pretemporada').length, 'Pretemporada')
-            + kpi(activas.filter((r) => r.lesion).length, 'con lesión o problema de salud');
+        pintarResumen();
 
         const texto = ($('insc-buscar').value || '').trim().toLowerCase();
-        const lista = filas.filter((r) => (!filtro || r.actividad === filtro)
+        const lista = filas.filter((r) => (!filtro || r.actividad === filtro) && (!filtroGenero || r.genero === filtroGenero)
             && (!texto || [r.nombre, r.apellido, `${r.nombre} ${r.apellido}`, r.dni, r.telefono, r.tutor_nombre].some((v) => String(v || '').toLowerCase().includes(texto))));
         if (!lista.length) { $('lista-inscripciones').innerHTML = `<p class="vacio">${filas.length ? 'No hay inscriptos con estos filtros.' : 'Todavía no hay inscriptos.'}</p>`; return; }
         const pag = UI.paginador({ total: lista.length, pagina, porPagina: 25, etiqueta: 'inscriptos' });
@@ -45,7 +42,7 @@ const AdminInscripciones = (() => {
                     const e = ESTADO[r.estado] || ESTADO.inscripto;
                     return `<tr data-insc="${esc(r.id)}" tabindex="0">
                         <td data-label="Nº">${esc(r.numero)}</td>
-                        <td data-label="Participante"><strong>${esc(r.apellido)}, ${esc(r.nombre)}</strong><br><small>${edad(r)} años · DNI ${esc(r.dni)}</small></td>
+                        <td data-label="Participante"><strong>${esc(r.apellido)}, ${esc(r.nombre)}</strong><br><small>${r.genero ? `${GENERO[r.genero]} · ` : ''}${edad(r)} años · DNI ${esc(r.dni)}</small></td>
                         <td data-label="Actividad">${esc(ACT[r.actividad])}<br><small>Prefiere: ${esc(TURNO[r.turno_preferido])}</small></td>
                         <td data-label="Contacto">${esc(r.telefono)}${r.tutor_nombre ? `<br><small>${esc(r.tutor_nombre)} (${esc(r.tutor_vinculo || '')})</small>` : ''}</td>
                         <td data-label="Salud">${r.lesion ? `<strong>Sí</strong><br><small>${esc(r.lesion_detalle || '')}</small>` : 'Sin lesiones'}</td>
@@ -53,6 +50,50 @@ const AdminInscripciones = (() => {
                     </tr>`;
                 }).join('')}</tbody>
             </table>${pag.html}`;
+    }
+
+    // Tablero: cuántos hay, de qué actividad y categoría, cuántos faltan contactar y cómo vienen día a día.
+    function pintarResumen() {
+        const activas = filas.filter((r) => r.estado !== 'baja');
+        const hoy = Utils.hoyISO();
+        const diaDe = (r) => Utils.fechaISO(Utils.deInstante(r.creada));
+        const deHoy = activas.filter((r) => diaDe(r) === hoy).length;
+        const cuenta = (fn) => activas.filter(fn).length;
+        const sinContactar = cuenta((r) => r.estado === 'inscripto');
+        const kpi = (v, t, extra = '', delta = '') => `<div class="kpi ${extra}"><strong>${v}</strong><span>${t}</span>${delta}</div>`;
+        $('insc-kpis').innerHTML = kpi(activas.length, 'Inscriptos en total', '', deHoy ? `<em class="delta sube">${deHoy} hoy</em>` : '')
+            + kpi(cuenta((r) => r.genero === 'femenino'), 'Femenino')
+            + kpi(cuenta((r) => r.genero === 'masculino'), 'Masculino')
+            + kpi(sinContactar, 'Falta escribirles', sinContactar ? 'kpi-alerta' : '')
+            + kpi(cuenta((r) => r.lesion), 'Con lesión o problema de salud');
+
+        const caja = $('insc-resumen');
+        if (!caja) return;
+        if (!activas.length) { caja.innerHTML = ''; caja.hidden = true; return; }
+        caja.hidden = false;
+        const barras = (titulo, items) => {
+            const max = Math.max(1, ...items.map((i) => i[1]));
+            return `<div class="insc-stat"><h3>${titulo}</h3>${items.map(([k, v]) => `<div class="insc-barra"><span class="insc-barra-k">${esc(k)}</span><span class="insc-barra-v"><i style="width:${Math.round((v / max) * 100)}%"></i></span><b>${v}</b></div>`).join('')}</div>`;
+        };
+        const porActGen = (a) => {
+            const de = activas.filter((r) => r.actividad === a);
+            return [['Total', de.length], ['Femenino', de.filter((r) => r.genero === 'femenino').length], ['Masculino', de.filter((r) => r.genero === 'masculino').length]];
+        };
+        const sinDato = cuenta((r) => !r.genero);
+        const dias = {};
+        activas.forEach((r) => { const k = diaDe(r); dias[k] = (dias[k] || 0) + 1; });
+        const porDia = Object.keys(dias).sort().slice(-7).map((k) => [k === hoy ? 'Hoy' : Utils.fechaCorta(k), dias[k]]);
+        const menores = cuenta((r) => edad(r) < 18);
+        caja.innerHTML = `<h2 class="perfil-sec-title">Cómo va la inscripción</h2>
+            <div class="insc-stats">
+                ${barras('Escuelita', porActGen('escuelita'))}
+                ${barras('Pretemporada', porActGen('pretemporada'))}
+                ${barras('Inscriptos por día', porDia)}
+                ${barras('Horario que prefieren', Object.keys(TURNO).map((k) => [TURNO[k], cuenta((r) => r.turno_preferido === k)]))}
+                ${barras('Edades', [['Menores de 18', menores], ['Mayores de 18', activas.length - menores]])}
+                ${barras('Seguimiento', [['Falta escribirles', sinContactar], ['Ya contactados', cuenta((r) => r.estado === 'contactado')], ['Dados de baja', filas.length - activas.length]])}
+            </div>
+            ${sinDato ? `<p class="muted">${sinDato} ${sinDato === 1 ? 'inscripto se anotó' : 'inscriptos se anotaron'} antes de que el formulario preguntara la categoría (femenino o masculino): conviene preguntárselo cuando les escriban y anotarlo en las notas.</p>` : ''}`;
     }
 
     function detalle(id) {
@@ -67,6 +108,7 @@ const AdminInscripciones = (() => {
             cuerpo: `<dl class="ticket-datos compacto">
                 ${fila('Nº de inscripción', esc(r.numero))}
                 ${fila('Actividad', esc(ACT[r.actividad]))}
+                ${fila('Categoría', esc(GENERO[r.genero] || 'Sin dato (se inscribió antes de que se pidiera)'))}
                 ${fila('DNI', esc(r.dni))}
                 ${fila('Nacimiento', `${fecha(r.fecha_nacimiento)} (${edad(r)} años)`)}
                 ${fila('Domicilio', esc(`${r.domicilio}, ${r.localidad}`))}
@@ -105,11 +147,11 @@ const AdminInscripciones = (() => {
     }
 
     function excel() {
-        const enc = ['Nº', 'Fecha de inscripción', 'Actividad', 'Apellido', 'Nombre', 'DNI', 'Fecha de nacimiento', 'Edad', 'Domicilio', 'Barrio o localidad',
+        const enc = ['Nº', 'Fecha de inscripción', 'Actividad', 'Categoría', 'Apellido', 'Nombre', 'DNI', 'Fecha de nacimiento', 'Edad', 'Domicilio', 'Barrio o localidad',
             'WhatsApp', 'Email', 'Adulto responsable', 'DNI adulto', 'Vínculo', 'Obra social', 'Lesión o problema de salud', 'Detalle',
             'Contacto de emergencia', 'Teléfono de emergencia', 'Turno preferido', 'Acepta salud y responsabilidad', 'Acepta uso de imagen', 'Estado', 'Notas'];
-        const datos = filas.filter((r) => !filtro || r.actividad === filtro).slice().sort((a, b) => a.numero - b.numero).map((r) => [
-            r.numero, creada(r), ACT[r.actividad], r.apellido, r.nombre, r.dni, fecha(r.fecha_nacimiento), edad(r), r.domicilio, r.localidad,
+        const datos = filas.filter((r) => (!filtro || r.actividad === filtro) && (!filtroGenero || r.genero === filtroGenero)).slice().sort((a, b) => a.numero - b.numero).map((r) => [
+            r.numero, creada(r), ACT[r.actividad], GENERO[r.genero] || '', r.apellido, r.nombre, r.dni, fecha(r.fecha_nacimiento), edad(r), r.domicilio, r.localidad,
             r.telefono, r.email || '', r.tutor_nombre || '', r.tutor_dni || '', r.tutor_vinculo || '', r.obra_social || '', r.lesion ? 'Sí' : 'No', r.lesion_detalle || '',
             r.emergencia_nombre, r.emergencia_telefono, TURNO[r.turno_preferido], r.acepta_salud ? 'Sí' : 'No', r.acepta_imagen ? 'Sí' : 'No', ESTADO[r.estado]?.[0] || r.estado, r.notas || '']);
         Utils.descargar(`inscripciones_${filtro || 'todas'}_${Utils.hoyISO()}.csv`, Utils.csv([enc, ...datos]), 'text/csv');
@@ -121,6 +163,13 @@ const AdminInscripciones = (() => {
             if (!b) return;
             filtro = b.dataset.act; pagina = 1;
             $('insc-filtro').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+            pintar();
+        });
+        $('insc-filtro-genero')?.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-gen]');
+            if (!b) return;
+            filtroGenero = b.dataset.gen; pagina = 1;
+            $('insc-filtro-genero').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
             pintar();
         });
         $('insc-buscar')?.addEventListener('input', Utils.debounce(() => { pagina = 1; pintar(); }, 250));

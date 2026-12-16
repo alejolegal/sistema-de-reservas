@@ -39,7 +39,7 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   un cartel con cuenta regresiva, el precio tachado en la tarjeta y la etiqueta "Promo" en los días que aplica.
   La base cobra lo mismo (`precio_hora_en`, migración 010), también en turnos cargados a mano y turnos fijos.
 - **Academia Un Show Más** (`academia.html`, `js/inscripcion.js`, `js/escuela.js`; menú "Academia"): Escuelita de
-  fútbol (desde 7 años) y Pretemporada (desde 12). Tiene **identidad propia** (azul noche y verde lima, variables `--aca-*`
+  fútbol (desde 7 años) y Pretemporada (desde 12), **femenino y masculino** (el paso 2 pide la categoría; migración 013). Tiene **identidad propia** (azul noche y verde lima, variables `--aca-*`
   en `css/main.css`, sección ACADEMIA de `css/components.css`; no cambia en fiestas). Portada propia con cuenta regresiva,
   programas y "Cómo funciona"; el botón "Inscribirme" abre el recorrido de 5 pasos (`academia.html#inscribirme`) con una
   cancha como barra de avance y un gol al confirmar. Abre el **16/12/2026 a las 12:00** (migración 012) (antes la base rechaza).
@@ -47,7 +47,9 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   Primera clase gratis y $ 25.000 por mes (no se publican días ni fecha de inicio). **Simulación** sin guardar nada:
   `academia.html?demo=1` (link en el panel). `inscripcion.html` redirige a la Academia. En la portada hay un bloque
   de la Academia con un solo botón. El dueño ve los inscriptos en el panel (pestaña **Academia**: buscador, ficha,
-  "Marcar contactado", "Dar de baja", notas y **Descargar Excel**).
+  "Marcar contactado", "Dar de baja", notas, filtro por categoría y **Descargar Excel**) con un tablero "Cómo va la
+  inscripción" (por actividad y categoría, por día, horario preferido, edades y seguimiento). En el resumen general del
+  panel el dueño tiene una franja "Academia" con el total y los de hoy, que lleva a esa pestaña.
 - **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
 - **Efectos ("que se sienta lindo"):** ver sección **4. Marca y tono → Efectos y movimiento**.
 
@@ -125,8 +127,9 @@ scripts/dev.mjs  servidor local que imita Vercel
 | 010 | **Promo de temporada** (`precio_hora_en`; `crear_reserva` y `generar_turnos_fijos` la usan) |
 | 011 | **Inscripciones** Escuelita y Pretemporada (tabla `inscripciones`, solo la ve el dueño; `crear_inscripcion` con la fecha de apertura) |
 | 012 | Apertura de la Academia pasa al miércoles 16/12 a las 12 h |
+| 013 | Academia: columna `genero` (femenino/masculino; vacía en las primeras inscripciones) |
 
-Proyecto desde cero: ejecutar 001→012 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
+Proyecto desde cero: ejecutar 001→013 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
 en la web y `update perfiles set rol = 'duenio' where email = '…';`.
 
 ### Tareas automáticas
