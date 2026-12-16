@@ -14,9 +14,9 @@ const Escuela = (() => {
         },
         pretemporada: {
             nombre: 'Pretemporada',
-            para: 'Para mujeres y hombres desde 12 años: adolescentes, jóvenes y adultos',
+            para: 'Para mujeres y hombres desde 11 años: adolescentes, jóvenes y adultos',
             texto: 'Entrenamiento físico para ponerse a punto: resistencia, fuerza y velocidad.',
-            edadMin: 12
+            edadMin: 11
         }
     };
 
