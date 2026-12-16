@@ -1,10 +1,9 @@
-// js/escuela.js - Datos fijos de la Escuelita de fútbol y la Pretemporada (inscripciones).
+// js/escuela.js - Datos fijos de la Academia (Escuelita de fútbol y Pretemporada).
 // La fecha de apertura también está en la base (crear_inscripcion, migración 011): si se cambia, cambiar las dos.
 
 const Escuela = (() => {
     const ABRE = Date.parse('2026-12-17T12:00:00-03:00');
     const MENSUALIDAD = 25000;
-    const DIAS = 'lunes, miércoles y viernes';
 
     const ACTIVIDADES = {
         escuelita: {
@@ -32,5 +31,5 @@ const Escuela = (() => {
         return hy - y - (hm < m || (hm === m && hd < d) ? 1 : 0);
     }
 
-    return { ABRE, MENSUALIDAD, DIAS, ACTIVIDADES, abierta, textoApertura, edad };
+    return { ABRE, MENSUALIDAD, ACTIVIDADES, abierta, textoApertura, edad };
 })();

@@ -18,7 +18,6 @@
 
     let paso = 0;
     let d = {};
-    let reloj = null;
 
     function cargarBorrador() {
         try { d = JSON.parse(sessionStorage.getItem(CLAVE)) || {}; } catch (_) { d = {}; }
@@ -36,10 +35,9 @@
     // ---------- Bloques reutilizables ----------
     function htmlCondiciones() {
         return `<ul class="insc-condiciones">
-            <li><strong>Primera clase gratis</strong><span>Todos los inscriptos arrancan con un encuentro gratuito para conocer la propuesta.</span></li>
-            <li><strong>${esc(Utils.capitalizar(Escuela.DIAS))}</strong><span>Turno mañana o tarde: se asigna al cerrar la inscripción.</span></li>
-            <li><strong>${esc(Utils.moneda(Escuela.MENSUALIDAD))} por mes</strong><span>Solo si después del primer encuentro decidís seguir.</span></li>
-            <li><strong>Te avisamos por WhatsApp</strong><span>Con tu horario y la fecha del primer encuentro.</span></li>
+            <li><strong>Primera clase gratis</strong><span>Para conocer la propuesta.</span></li>
+            <li><strong>Mañana o tarde</strong><span>El horario se asigna al cerrar la inscripción.</span></li>
+            <li><strong>${esc(Utils.moneda(Escuela.MENSUALIDAD))} por mes</strong><span>Solo si después decidís seguir.</span></li>
         </ul>`;
     }
 
@@ -204,6 +202,20 @@
         }
     };
 
+    // ---------- La cancha: la pelota avanza un paso por cada etapa hasta el arco ----------
+    let pasoPrevio = 0;
+    function htmlCancha(n) {
+        const total = PASOS.length;
+        const pos = (k) => (k / total) * 100;           // el último paso deja la pelota en el área; el gol es al confirmar
+        const desde = pos(pasoPrevio);
+        pasoPrevio = n;
+        return `<div class="insc-cancha" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${n + 1}" aria-label="Paso ${n + 1} de ${total}">
+            <span class="insc-cancha-linea" aria-hidden="true"></span><span class="insc-cancha-arco" aria-hidden="true"></span>
+            ${PASOS.map((_, k) => `<span class="insc-cancha-hito${k < n ? ' hecho' : ''}${k === n ? ' actual' : ''}" style="left:${pos(k) + 100 / total / 2}%" aria-hidden="true"></span>`).join('')}
+            <span class="insc-cancha-pelota" style="--desde:${desde + 100 / total / 2}%; --hasta:${pos(n) + 100 / total / 2}%" aria-hidden="true"></span>
+        </div>`;
+    }
+
     // ---------- Pintar ----------
     function render(enfocar = true) {
         const p = PASOS[paso];
@@ -211,15 +223,15 @@
         $app().innerHTML = `
             <div class="insc-cab">
                 <p class="insc-paso">Paso ${paso + 1} de ${PASOS.length}${act() && paso > 0 ? ` · ${esc(act().nombre)}` : ''}</p>
-                <div class="insc-barra" role="progressbar" aria-valuemin="1" aria-valuemax="${PASOS.length}" aria-valuenow="${paso + 1}"><span style="transform:scaleX(${(paso + 1) / PASOS.length})"></span></div>
+                ${htmlCancha(paso)}
                 <h1 id="insc-titulo" tabindex="-1">${esc(p.id === 'contacto' && menor() ? 'Adulto responsable' : p.titulo)}</h1>
             </div>
             <form id="insc-form" novalidate>
                 <div class="insc-cuerpo">${vistas[p.id]()}</div>
                 <p class="error-msg" id="insc-error" role="alert" hidden></p>
                 <div class="insc-nav">
-                    ${paso > 0 ? '<button type="button" class="btn btn-secundario" data-atras>Atrás</button>' : '<a class="btn btn-secundario" href="index.html">Salir</a>'}
-                    <button type="submit" class="btn${ultimo ? ' btn-confirmar' : ''}" id="insc-siguiente">${ultimo ? 'Confirmar inscripción' : 'Siguiente'}</button>
+                    ${paso > 0 ? '<button type="button" class="btn btn-secundario" data-atras>Atrás</button>' : '<a class="btn btn-secundario" href="#" data-salir>Volver</a>'}
+                    <button type="submit" class="btn${ultimo ? ' btn-confirmar' : ''}" id="insc-siguiente">${ultimo ? 'Confirmar' : 'Siguiente'}</button>
                 </div>
             </form>`;
         if (enfocar) {
@@ -253,6 +265,7 @@
         boton.disabled = true;
         boton.textContent = 'Enviando…';
         try {
+            if (DEMO) { await Utils.esperar(700); listo({ numero: 'DEMO' }); return; }
             const res = await Db.rpc('crear_inscripcion', { p: {
                 actividad: d.actividad, nombre: d.nombre, apellido: d.apellido, dni: d.dni, fecha_nacimiento: d.nacimiento,
                 domicilio: d.domicilio, localidad: d.localidad, telefono: tel(d.telefono), email: d.email || '',
@@ -264,31 +277,32 @@
             listo(res);
         } catch (err) {
             boton.disabled = false;
-            boton.textContent = 'Confirmar inscripción';
+            boton.textContent = 'Confirmar';
             mostrarError(err.message || 'No se pudo enviar. Probá de nuevo.');
         }
     }
 
     function listo(res) {
         const a = act();
-        const quien = menor() ? `${esc(d.nombre)} quedó inscripto/a` : 'Quedaste inscripto/a';
+        const titulo = menor() ? `¡${esc(d.nombre)} ya es parte de la Academia!` : '¡Ya sos parte de la Academia!';
         $app().innerHTML = `
             <div class="insc-listo">
-                <span class="insc-listo-marca" aria-hidden="true">✓</span>
-                <h1 tabindex="-1" id="insc-titulo">¡Inscripción lista!</h1>
-                <p class="insc-listo-sub">${quien} en la <strong>${esc(a.nombre)}</strong>.</p>
+                <div class="insc-gol" aria-hidden="true"><span class="insc-gol-red"></span><span class="insc-gol-pelota"></span></div>
+                <h1 tabindex="-1" id="insc-titulo">${titulo}</h1>
+                <p class="insc-listo-sub">Inscripción confirmada en <strong>${esc(a.nombre)}</strong>.${DEMO ? ' <em>(Simulación: no se guardó nada.)</em>' : ''}</p>
                 <p class="insc-numero">Número de inscripción <strong>${esc(res.numero)}</strong></p>
                 <h3>Qué sigue</h3>
                 <ol class="insc-sigue">
                     <li>Cuando cierre la inscripción te escribimos por WhatsApp al <strong>${esc(d.telefono)}</strong> con el horario (mañana o tarde).</li>
                     <li>Arrancamos con un <strong>primer encuentro gratis</strong> para que conozcas cómo vamos a trabajar y el proyecto.</li>
-                    <li>Después decidís si seguís: <strong>${esc(Utils.moneda(Escuela.MENSUALIDAD))} por mes</strong>, ${esc(Escuela.DIAS)}.</li>
+                    <li>Después decidís si seguís: <strong>${esc(Utils.moneda(Escuela.MENSUALIDAD))} por mes</strong>.</li>
                 </ol>
                 <div class="insc-nav columna">
                     <button type="button" class="btn" data-otra>Inscribir a otra persona</button>
-                    <a class="btn btn-secundario" href="index.html">Volver al inicio</a>
+                    <a class="btn btn-secundario" href="index.html">Ir a reservar una cancha</a>
                 </div>
             </div>`;
+        pasoPrevio = 0;
         document.getElementById('insc-titulo').focus({ preventScroll: true });
         window.scrollTo({ top: 0, behavior: 'auto' });
         UI.confeti?.();
@@ -299,40 +313,44 @@
         guardarBorrador();
     }
 
-    // ---------- Antes de que abra ----------
-    function cerrada() {
-        const a = Escuela.ACTIVIDADES;
-        $app().innerHTML = `
-            <div class="insc-cerrada">
-                <span class="escuelita-chip">Muy pronto</span>
-                <h1>Escuelita de fútbol y Pretemporada</h1>
-                <p class="insc-intro">Las inscripciones abren el <strong>${esc(Escuela.textoApertura)}</strong>.</p>
-                <div class="insc-reloj" id="insc-reloj" aria-label="Falta para abrir"></div>
-                <div class="insc-opciones solo-info">
-                    <div class="insc-opcion"><strong>${esc(a.escuelita.nombre)}</strong><span class="insc-opcion-para">${esc(a.escuelita.para)}</span></div>
-                    <div class="insc-opcion"><strong>${esc(a.pretemporada.nombre)}</strong><span class="insc-opcion-para">${esc(a.pretemporada.para)}</span></div>
-                </div>
-                ${htmlCondiciones()}
-                <a class="btn btn-secundario" href="index.html">Volver al inicio</a>
-            </div>`;
-        const pintar = () => {
-            const falta = Escuela.ABRE - Date.now();
-            if (falta <= 0) { clearInterval(reloj); arrancarFormulario(); return; }
-            const s = Math.floor(falta / 1000);
-            const p = [[Math.floor(s / 86400), 'días'], [Math.floor(s / 3600) % 24, 'horas'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'seg']];
-            const el = document.getElementById('insc-reloj');
-            if (el) el.innerHTML = p.map(([n, t]) => `<span><b>${String(n).padStart(2, '0')}</b>${t}</span>`).join('');
-        };
-        pintar();
-        reloj = setInterval(pintar, 1000);
+    // ---------- Portada de la Academia y navegación ----------
+    const DEMO = new URLSearchParams(location.search).get('demo') === '1';
+    const puede = () => DEMO || Escuela.abierta();
+
+    function pintarPortada() {
+        const cta = document.getElementById('aca-cta');
+        const nota = document.getElementById('aca-cta-nota');
+        const reloj = document.getElementById('aca-reloj');
+        if (puede()) {
+            cta.textContent = 'Inscribirme';
+            cta.classList.remove('esperando');
+            nota.textContent = 'Te lleva 2 minutos.';
+            reloj.hidden = true;
+            return true;
+        }
+        const falta = Math.max(0, Escuela.ABRE - Date.now());
+        const sg = Math.floor(falta / 1000);
+        const partes = [[Math.floor(sg / 86400), 'días'], [Math.floor(sg / 3600) % 24, 'horas'], [Math.floor(sg / 60) % 60, 'min'], [sg % 60, 'seg']];
+        reloj.hidden = false;
+        reloj.innerHTML = `<p>Las inscripciones abren el ${esc(Escuela.textoApertura)}</p><div>${partes.map(([n, t]) => `<span><b>${String(n).padStart(2, '0')}</b>${t}</span>`).join('')}</div>`;
+        cta.textContent = 'Inscripciones muy pronto';
+        cta.classList.add('esperando');
+        nota.textContent = 'Volvé a esta página el jueves a las 12 h.';
+        return false;
     }
 
-    function arrancarFormulario() {
-        cargarBorrador();
-        const pedida = new URLSearchParams(location.search).get('actividad');
-        if (pedida && Escuela.ACTIVIDADES[pedida] && !d.actividad) d.actividad = pedida;
-        paso = 0;
-        render(false);
+    function mostrar() {
+        const enForm = location.hash === '#inscribirme' && puede();
+        document.getElementById('aca-landing').hidden = enForm;
+        document.getElementById('aca-form').hidden = !enForm;
+        if (enForm) {
+            if (!$app().firstElementChild) { cargarBorrador(); paso = 0; pasoPrevio = 0; }
+            render(false);
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        } else if (location.hash === '#inscribirme') {
+            history.replaceState(null, '', location.pathname + location.search);
+            document.getElementById('aca-reloj').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
     }
 
     // ---------- Eventos ----------
@@ -377,7 +395,10 @@
             if (p.id !== 'actividad') { try { validar[p.id](); } catch (_) { /* solo guarda lo escrito */ } guardarBorrador(); }
             paso -= 1; render(); return;
         }
-        if (t.closest('[data-otra]')) { paso = 0; render(); }
+        if (t.closest('[data-otra]')) { paso = 0; pasoPrevio = 0; render(); return; }
+        if (t.closest('[data-salir]')) { e.preventDefault(); history.replaceState(null, '', location.pathname + location.search); mostrar(); return; }
+        const cta = t.closest('#aca-cta');
+        if (cta && !puede()) { e.preventDefault(); document.getElementById('aca-reloj').scrollIntoView({ block: 'center', behavior: 'smooth' }); UI.tic(); }
     });
     document.addEventListener('change', (e) => {
         if (e.target.id === 'i-nac') {
@@ -388,8 +409,15 @@
         if (e.target.matches('.insc-check input')) e.target.closest('.insc-check').classList.toggle('marcado', e.target.checked);
     });
 
-    document.addEventListener('DOMContentLoaded', () => UI.arrancar('inscripcion', () => {
-        if (Escuela.abierta()) arrancarFormulario();
-        else cerrada();
+    window.addEventListener('hashchange', mostrar);
+    document.addEventListener('DOMContentLoaded', () => UI.arrancar('academia', () => {
+        document.getElementById('aca-demo').hidden = !DEMO;
+        if (DEMO) document.querySelectorAll('a[href="#inscribirme"]').forEach((a) => { a.href = '?demo=1#inscribirme'; });
+        document.getElementById('aca-precio').textContent = Utils.moneda(Escuela.MENSUALIDAD);
+        if (!pintarPortada()) {
+            const t = setInterval(() => { if (pintarPortada()) clearInterval(t); }, 1000);
+        }
+        UI.revelar('.aca-programa, .aca-como');
+        mostrar();
     }));
 })();
