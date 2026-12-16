@@ -172,7 +172,7 @@
             if (e < act().edadMin) {
                 return [d.actividad === 'escuelita'
                     ? 'La Escuelita de fútbol es desde los 7 años.'
-                    : 'La Pretemporada es desde los 12 años. Para chicos más chicos está la Escuelita de fútbol (volvé al paso 1).', 'i-nac'];
+                    : 'La Pretemporada es desde los 11 años. Para chicos más chicos está la Escuelita de fútbol (volvé al paso 1).', 'i-nac'];
             }
             if (d.domicilio.length < 3) return ['Completá el domicilio.', 'i-dom'];
             if (d.localidad.length < 2) return ['Completá el barrio o la localidad.', 'i-loc'];
