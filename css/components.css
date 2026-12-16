@@ -477,9 +477,6 @@ a.reserva-card:hover { border-color: var(--enlace); }
 .aca-cancha { position: absolute; inset: 0; pointer-events: none; }
 .aca-cancha::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--aca-linea); }
 .aca-circulo { position: absolute; left: 50%; top: 50%; width: min(70vw, 420px); aspect-ratio: 1; border: 2px solid var(--aca-linea); border-radius: 50%; transform: translate(-50%, -50%); }
-.aca-pelota { position: absolute; right: 10%; top: 16%; width: 22px; height: 22px; border-radius: 50%; background: var(--aca-tinta);
-  box-shadow: inset -5px -5px 0 rgba(11, 26, 46, .22), 0 0 0 4px rgba(200, 240, 49, .18); animation: aca-bote 2.6s ease-in-out infinite; }
-@keyframes aca-bote { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(28px); } }
 .aca-kicker { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--aca-volt); }
 .aca-hero h1, .aca-banner h2 { margin: 0; color: var(--aca-tinta); font-weight: 900; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
 .aca-hero h1 { font-size: clamp(2.3rem, 9vw, 3.8rem); }
