@@ -42,7 +42,7 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   fútbol (desde 7 años) y Pretemporada (desde 12). Tiene **identidad propia** (azul noche y verde lima, variables `--aca-*`
   en `css/main.css`, sección ACADEMIA de `css/components.css`; no cambia en fiestas). Portada propia con cuenta regresiva,
   programas y "Cómo funciona"; el botón "Inscribirme" abre el recorrido de 5 pasos (`academia.html#inscribirme`) con una
-  cancha como barra de avance y un gol al confirmar. Abre el **17/12/2026 a las 12:00** (antes la base rechaza).
+  cancha como barra de avance y un gol al confirmar. Abre el **16/12/2026 a las 12:00** (migración 012) (antes la base rechaza).
   Menores de 18: datos del adulto responsable. Declaración de salud y responsabilidad + uso de imagen obligatorias.
   Primera clase gratis y $ 25.000 por mes (no se publican días ni fecha de inicio). **Simulación** sin guardar nada:
   `academia.html?demo=1` (link en el panel). `inscripcion.html` redirige a la Academia. En la portada hay un bloque
@@ -124,8 +124,9 @@ scripts/dev.mjs  servidor local que imita Vercel
 | 009 | `vincular_credito` + al suspender se limpia asistencia/cobro |
 | 010 | **Promo de temporada** (`precio_hora_en`; `crear_reserva` y `generar_turnos_fijos` la usan) |
 | 011 | **Inscripciones** Escuelita y Pretemporada (tabla `inscripciones`, solo la ve el dueño; `crear_inscripcion` con la fecha de apertura) |
+| 012 | Apertura de la Academia pasa al miércoles 16/12 a las 12 h |
 
-Proyecto desde cero: ejecutar 001→011 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
+Proyecto desde cero: ejecutar 001→012 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
 en la web y `update perfiles set rol = 'duenio' where email = '…';`.
 
 ### Tareas automáticas

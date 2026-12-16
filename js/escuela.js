@@ -2,7 +2,7 @@
 // La fecha de apertura también está en la base (crear_inscripcion, migración 011): si se cambia, cambiar las dos.
 
 const Escuela = (() => {
-    const ABRE = Date.parse('2026-12-17T12:00:00-03:00');
+    const ABRE = Date.parse('2026-12-16T12:00:00-03:00');
     const MENSUALIDAD = 25000;
 
     const ACTIVIDADES = {
@@ -21,7 +21,7 @@ const Escuela = (() => {
     };
 
     const abierta = () => Date.now() >= ABRE;
-    const textoApertura = 'jueves 17 de diciembre a las 12 del mediodía';
+    const textoApertura = 'hoy miércoles 16 a las 12 del mediodía';
 
     // Edad cumplida hoy (hora AR) para una fecha AAAA-MM-DD
     function edad(iso) {
