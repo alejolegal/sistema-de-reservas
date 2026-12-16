@@ -20,6 +20,7 @@
         renderReglas();
         renderCatalogo();
         UI.revelar('.cancha-card, .reglas-card, .cta-fijo, .promo-temporada, .escuelita');
+        seccionEscuela();
         await refrescar();
         mostrarPopupPromo();
 
@@ -29,6 +30,22 @@
     }
 
     // Trae la ocupación real de la base y redibuja las tarjetas.
+    // Escuelita y Pretemporada: el botón cambia solo cuando abre la inscripción.
+    function seccionEscuela() {
+        const btn = document.getElementById('escuelita-btn');
+        if (!btn || typeof Escuela === 'undefined') return;
+        const pintar = () => {
+            const abierta = Escuela.abierta();
+            btn.textContent = abierta ? 'Inscribirme' : 'Ver cuándo abre la inscripción';
+            btn.classList.toggle('btn-secundario', !abierta);
+            document.getElementById('escuelita-chip').textContent = abierta ? 'Inscripciones abiertas' : 'Inscripciones: jueves 17 a las 12 h';
+            return abierta;
+        };
+        if (!pintar()) {
+            const t = setInterval(() => { if (pintar()) clearInterval(t); }, 15000);
+        }
+    }
+
     async function refrescar() {
         if (cargando) return;
         cargando = true;

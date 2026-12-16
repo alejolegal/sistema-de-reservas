@@ -38,9 +38,14 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   para los turnos que se **juegan** entre dos fechas. La web muestra un aviso grande al entrar (una vez por visita),
   un cartel con cuenta regresiva, el precio tachado en la tarjeta y la etiqueta "Promo" en los días que aplica.
   La base cobra lo mismo (`precio_hora_en`, migración 010), también en turnos cargados a mano y turnos fijos.
-- **Colonia de verano y Pretemporada** (portada, `#escuelita` en `index.html`): cartel "Próximamente", "Se viene la
-  Colonia de verano y la Pretemporada", sin límite de edad. Los botones dicen "Inscripción próximamente" y están
-  deshabilitados (no llevan a WhatsApp ni a ningún lado) hasta abrir las inscripciones.
+- **Escuelita de fútbol y Pretemporada** (`inscripcion.html`, `js/inscripcion.js`, `js/escuela.js`): inscripción
+  online paso a paso (actividad → datos → adulto responsable o contacto → salud y emergencia → horario preferido y
+  autorizaciones). Abre el **17/12/2026 a las 12:00**; antes muestra una cuenta regresiva. Escuelita desde 7 años,
+  Pretemporada desde 12; menores de 18 cargan datos del padre, madre o tutor. Hay que aceptar la declaración de salud y
+  responsabilidad y la autorización de uso de imagen. Primera clase gratis, $ 25.000 por mes, lunes, miércoles y viernes;
+  el horario (mañana o tarde) se asigna al cerrar la inscripción. En la portada hay una sección con un solo botón.
+  El dueño ve los inscriptos en el panel (pestaña **Inscripciones**: buscador, ficha, "Marcar contactado", "Dar de baja",
+  notas y **Descargar Excel**).
 - **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
 - **Efectos ("que se sienta lindo"):** ver sección **4. Marca y tono → Efectos y movimiento**.
 
@@ -116,8 +121,9 @@ scripts/dev.mjs  servidor local que imita Vercel
 | 008 | **Suspensión por clima** (`suspender_reserva`, `usar_credito`, pago_estado `credito`) |
 | 009 | `vincular_credito` + al suspender se limpia asistencia/cobro |
 | 010 | **Promo de temporada** (`precio_hora_en`; `crear_reserva` y `generar_turnos_fijos` la usan) |
+| 011 | **Inscripciones** Escuelita y Pretemporada (tabla `inscripciones`, solo la ve el dueño; `crear_inscripcion` con la fecha de apertura) |
 
-Proyecto desde cero: ejecutar 001→010 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
+Proyecto desde cero: ejecutar 001→011 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
 en la web y `update perfiles set rol = 'duenio' where email = '…';`.
 
 ### Tareas automáticas
@@ -205,8 +211,8 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 ---
 
 ## 6. Pendientes y advertencias
-- **Colonia de verano y Pretemporada:** al abrir inscripciones, completar días, horarios y valores con el proyecto del
-  cliente, habilitar los botones y armar la planilla de inscriptos (tipo la de la muni).
+- **Inscripciones:** la fecha de apertura está en dos lugares (`js/escuela.js` y `crear_inscripcion` en la base); si se
+  cambia, cambiar los dos. Para cerrar la inscripción hay que agregar una fecha de cierre (hoy no tiene).
 - **Después de las fiestas (7/1/2027):** la web vuelve sola al diseño tradicional (verde). Conviene entrar a
   ojedita.com ese día y confirmar que se ve en verde. Si para fin de 2027 se quiere repetir, solo hay que cambiar el año
   del logo/piezas si hiciera falta: el script del `<head>` se activa todos los diciembres.

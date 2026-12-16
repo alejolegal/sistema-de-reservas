@@ -45,6 +45,7 @@
             <button type="button" role="tab" class="admin-tab" data-tab="fijos" data-duenio>Turnos fijos</button>
             <button type="button" role="tab" class="admin-tab" data-tab="estadisticas" data-duenio>Estadísticas</button>
             <button type="button" role="tab" class="admin-tab" data-tab="clientes">Clientes</button>
+            <button type="button" role="tab" class="admin-tab" data-tab="inscripciones" data-duenio>Inscripciones</button>
             <button type="button" role="tab" class="admin-tab" data-tab="canchas" data-duenio>Canchas y horarios</button>
             <button type="button" role="tab" class="admin-tab" data-tab="ajustes" data-duenio>Ajustes y cobros</button>
         </div>
@@ -211,6 +212,32 @@
             </div>
         </section>
 
+        <!-- INSCRIPCIONES (Escuelita y Pretemporada) -->
+        <section class="admin-panel" id="panel-inscripciones" role="tabpanel" hidden>
+            <div id="insc-kpis" class="kpis kpis-chicos"></div>
+            <div class="card-box">
+                <div class="panel-cabecera">
+                    <div>
+                        <h2 class="perfil-sec-title">Inscripciones</h2>
+                        <p class="muted">Escuelita de fútbol y Pretemporada. Tocá una fila para ver todos los datos.</p>
+                    </div>
+                    <div class="filtros">
+                        <div class="segmentado" id="insc-filtro">
+                            <button type="button" data-act="" class="active">Todas</button>
+                            <button type="button" data-act="escuelita">Escuelita</button>
+                            <button type="button" data-act="pretemporada">Pretemporada</button>
+                        </div>
+                        <div class="field field-busqueda">
+                            <label for="insc-buscar" class="sr-only">Buscar inscripto</label>
+                            <input type="search" id="insc-buscar" placeholder="Buscar por nombre, DNI o teléfono">
+                        </div>
+                        <button type="button" class="btn btn-secundario" id="btn-insc-excel">Descargar Excel</button>
+                    </div>
+                </div>
+                <div id="lista-inscripciones" class="tabla-wrap"></div>
+            </div>
+        </section>
+
         <!-- CANCHAS Y HORARIOS -->
         <section class="admin-panel" id="panel-canchas" role="tabpanel" hidden>
             <div class="card-box">
@@ -344,6 +371,8 @@
     <script src="js/admin-fijos.js"></script>
     <script src="js/admin-estadisticas.js"></script>
     <script src="js/admin-ajustes.js"></script>
+    <script src="js/escuela.js"></script>
+    <script src="js/admin-inscripciones.js"></script>
 </body>
 
 </html>
