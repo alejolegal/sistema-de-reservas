@@ -8,13 +8,13 @@ const Escuela = (() => {
     const ACTIVIDADES = {
         escuelita: {
             nombre: 'Escuelita de fútbol',
-            para: 'Para chicos desde 7 años',
+            para: 'Para chicas y chicos desde 7 años',
             texto: 'Aprender y mejorar jugando: técnica, juego en equipo y mucha pelota.',
             edadMin: 7
         },
         pretemporada: {
             nombre: 'Pretemporada',
-            para: 'Para adolescentes, jóvenes y adultos (desde 12 años)',
+            para: 'Para mujeres y hombres desde 12 años: adolescentes, jóvenes y adultos',
             texto: 'Entrenamiento físico para ponerse a punto: resistencia, fuerza y velocidad.',
             edadMin: 12
         }

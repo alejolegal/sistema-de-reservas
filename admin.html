@@ -215,6 +215,7 @@
         <!-- INSCRIPCIONES (Escuelita y Pretemporada) -->
         <section class="admin-panel" id="panel-inscripciones" role="tabpanel" hidden>
             <div id="insc-kpis" class="kpis kpis-chicos"></div>
+            <div id="insc-resumen" class="card-box insc-resumen-panel" hidden></div>
             <div class="card-box">
                 <div class="panel-cabecera">
                     <div>
@@ -226,6 +227,11 @@
                             <button type="button" data-act="" class="active">Todas</button>
                             <button type="button" data-act="escuelita">Escuelita</button>
                             <button type="button" data-act="pretemporada">Pretemporada</button>
+                        </div>
+                        <div class="segmentado" id="insc-filtro-genero">
+                            <button type="button" data-gen="" class="active">Todos</button>
+                            <button type="button" data-gen="femenino">Femenino</button>
+                            <button type="button" data-gen="masculino">Masculino</button>
                         </div>
                         <div class="field field-busqueda">
                             <label for="insc-buscar" class="sr-only">Buscar inscripto</label>

@@ -120,6 +120,18 @@ const Admin = (() => {
             kpi(Utils.moneda(aCobrar), 'Falta cobrar hoy', aCobrar ? 'kpi-info' : '') +
             kpi(pendientes, 'Esperando pago', pendientes ? 'kpi-alerta' : '') +
             kpi(semana, 'Turnos próximos 7 días');
+        if (Auth.esDuenio()) kpiAcademia();
+    }
+
+    // Solo el dueño: cuántos inscriptos tiene la Academia (toca y va a la pestaña con todo el detalle).
+    async function kpiAcademia() {
+        try {
+            const filas = await Db.todas(() => Db.sb.from('inscripciones').select('creada, estado').neq('estado', 'baja'));
+            const hoy = Utils.hoyISO();
+            const deHoy = filas.filter((r) => Utils.fechaISO(Utils.deInstante(r.creada)) === hoy).length;
+            $('kpis').querySelector('.kpi-academia')?.remove();
+            $('kpis').insertAdjacentHTML('beforeend', `<a href="#" class="kpi kpi-academia" data-ir="inscripciones"><span class="kpi-aca-tit">Academia</span><strong>${filas.length}</strong><span>${filas.length === 1 ? 'inscripto' : 'inscriptos'}${deHoy ? ` · <b>${deHoy} hoy</b>` : ''}</span><em class="kpi-aca-ver">Ver cómo va</em></a>`);
+        } catch (_) { /* si falla, el resto del resumen sigue igual */ }
     }
 
     // ---------- Grilla del día ----------
