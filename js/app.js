@@ -19,7 +19,7 @@
         renderBannerPromo();
         renderReglas();
         renderCatalogo();
-        UI.revelar('.cancha-card, .reglas-card, .cta-fijo, .promo-temporada, .escuelita');
+        UI.revelar('.cancha-card, .reglas-card, .cta-fijo, .promo-temporada, .aca-banner');
         seccionEscuela();
         await refrescar();
         mostrarPopupPromo();
@@ -30,15 +30,15 @@
     }
 
     // Trae la ocupación real de la base y redibuja las tarjetas.
-    // Escuelita y Pretemporada: el botón cambia solo cuando abre la inscripción.
+    // Academia (Escuelita y Pretemporada): el botón y el aviso cambian solos cuando abre la inscripción.
     function seccionEscuela() {
         const btn = document.getElementById('escuelita-btn');
         if (!btn || typeof Escuela === 'undefined') return;
         const pintar = () => {
             const abierta = Escuela.abierta();
-            btn.textContent = abierta ? 'Inscribirme' : 'Ver cuándo abre la inscripción';
-            btn.classList.toggle('btn-secundario', !abierta);
-            document.getElementById('escuelita-chip').textContent = abierta ? 'Inscripciones abiertas' : 'Inscripciones: jueves 17 a las 12 h';
+            btn.textContent = abierta ? 'Inscribirme' : 'Conocé la Academia';
+            btn.href = abierta ? 'academia.html#inscribirme' : 'academia.html';
+            document.getElementById('escuelita-chip').textContent = abierta ? 'Inscripciones abiertas: te lleva 2 minutos' : 'Inscripciones: jueves 17 a las 12 h';
             return abierta;
         };
         if (!pintar()) {

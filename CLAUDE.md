@@ -33,5 +33,7 @@ simple y sin tecnicismos innecesarios (el dueño y el personal no son técnicos)
 - **Sin emojis** en textos de la web, del panel ni en mensajes a clientes (el dueño quiere un tono serio). Solo ✓ / ✕ como íconos de estado.
 - Temporada de fiestas (1/12 al 6/1): paleta navideña automática (`html.fiestas` en `css/main.css`); después se vuelve
   solo al diseño tradicional verde. Efectos/animaciones: sección EFECTOS de `css/components.css` (solo opacidad/transform).
+- Academia (Escuelita y Pretemporada): mundo aparte con identidad propia (azul noche + verde lima, variables `--aca-*`);
+  no mostrar días ni fecha de inicio de clases. Pendiente a futuro: rol "Coach" con panel de alumnos y mensualidades.
 - Diseño: colores solo vía variables de `css/main.css`; grillas parejas (sin campos sueltos); sin barras de
   desplazamiento visibles (carruseles con flechas/deslizar); paginador `UI.paginador` para listas largas.

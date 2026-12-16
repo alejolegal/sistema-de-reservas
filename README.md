@@ -38,14 +38,16 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   para los turnos que se **juegan** entre dos fechas. La web muestra un aviso grande al entrar (una vez por visita),
   un cartel con cuenta regresiva, el precio tachado en la tarjeta y la etiqueta "Promo" en los días que aplica.
   La base cobra lo mismo (`precio_hora_en`, migración 010), también en turnos cargados a mano y turnos fijos.
-- **Escuelita de fútbol y Pretemporada** (`inscripcion.html`, `js/inscripcion.js`, `js/escuela.js`): inscripción
-  online paso a paso (actividad → datos → adulto responsable o contacto → salud y emergencia → horario preferido y
-  autorizaciones). Abre el **17/12/2026 a las 12:00**; antes muestra una cuenta regresiva. Escuelita desde 7 años,
-  Pretemporada desde 12; menores de 18 cargan datos del padre, madre o tutor. Hay que aceptar la declaración de salud y
-  responsabilidad y la autorización de uso de imagen. Primera clase gratis, $ 25.000 por mes, lunes, miércoles y viernes;
-  el horario (mañana o tarde) se asigna al cerrar la inscripción. En la portada hay una sección con un solo botón.
-  El dueño ve los inscriptos en el panel (pestaña **Inscripciones**: buscador, ficha, "Marcar contactado", "Dar de baja",
-  notas y **Descargar Excel**).
+- **Academia Un Show Más** (`academia.html`, `js/inscripcion.js`, `js/escuela.js`; menú "Academia"): Escuelita de
+  fútbol (desde 7 años) y Pretemporada (desde 12). Tiene **identidad propia** (azul noche y verde lima, variables `--aca-*`
+  en `css/main.css`, sección ACADEMIA de `css/components.css`; no cambia en fiestas). Portada propia con cuenta regresiva,
+  programas y "Cómo funciona"; el botón "Inscribirme" abre el recorrido de 5 pasos (`academia.html#inscribirme`) con una
+  cancha como barra de avance y un gol al confirmar. Abre el **17/12/2026 a las 12:00** (antes la base rechaza).
+  Menores de 18: datos del adulto responsable. Declaración de salud y responsabilidad + uso de imagen obligatorias.
+  Primera clase gratis y $ 25.000 por mes (no se publican días ni fecha de inicio). **Simulación** sin guardar nada:
+  `academia.html?demo=1` (link en el panel). `inscripcion.html` redirige a la Academia. En la portada hay un bloque
+  de la Academia con un solo botón. El dueño ve los inscriptos en el panel (pestaña **Academia**: buscador, ficha,
+  "Marcar contactado", "Dar de baja", notas y **Descargar Excel**).
 - **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
 - **Efectos ("que se sienta lindo"):** ver sección **4. Marca y tono → Efectos y movimiento**.
 
@@ -211,8 +213,10 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 ---
 
 ## 6. Pendientes y advertencias
-- **Inscripciones:** la fecha de apertura está en dos lugares (`js/escuela.js` y `crear_inscripcion` en la base); si se
-  cambia, cambiar los dos. Para cerrar la inscripción hay que agregar una fecha de cierre (hoy no tiene).
+- **Academia:** la fecha de apertura está en dos lugares (`js/escuela.js` y `crear_inscripcion` en la base); si se
+  cambia, cambiar los dos. No tiene fecha de cierre todavía.
+- **A futuro (pedido del cliente): perfil "Coach".** Un rol nuevo con su propio panel para registrar a sus alumnos,
+  controlar las mensualidades (quién pagó cada mes), asistencia y demás, a partir de la tabla `inscripciones`.
 - **Después de las fiestas (7/1/2027):** la web vuelve sola al diseño tradicional (verde). Conviene entrar a
   ojedita.com ese día y confirmar que se ve en verde. Si para fin de 2027 se quiere repetir, solo hay que cambiar el año
   del logo/piezas si hiciera falta: el script del `<head>` se activa todos los diciembres.

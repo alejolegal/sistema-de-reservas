@@ -34,6 +34,16 @@
     --radio: 14px;
     --sombra: 0 1px 2px rgba(12, 42, 20, .06), 0 8px 24px rgba(12, 42, 20, .08);
     --fuente: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    /* Academia (Escuelita y Pretemporada): identidad propia, igual todo el año (no cambia en fiestas) */
+    --aca-noche: #0b1a2e;
+    --aca-noche-2: #15305a;
+    --aca-volt: #c8f031;
+    --aca-cielo: #4cc3ff;
+    --aca-tinta: #ffffff;
+    --aca-suave: #b8c6dc;
+    --aca-linea: rgba(255, 255, 255, .14);
+    --aca-cesped: #1d6b3b;
+    --aca-cesped-2: #23804a;
 }
 
 /* ---- Paleta de fiestas: se activa sola del 1/12 al 6/1 (clase "fiestas" en <html>, la pone
@@ -241,3 +251,6 @@ details.plegable > summary::-webkit-details-marker { display: none; }
 .dias-slider::-webkit-scrollbar, .admin-tabs::-webkit-scrollbar, .grilla-wrap::-webkit-scrollbar,
 .tabla-wrap::-webkit-scrollbar, .calor-wrap::-webkit-scrollbar { display: none; }
 .btn[hidden] { display: none; }
+
+/* Dentro de la Academia los colores de marca pasan a los de su identidad (también en fiestas) */
+.academia, .aca-banner { --marca: #15305a; --marca-2: #0b1a2e; --marca-oscuro: #0b1a2e; --acento-suave: #f1fbd2; --suave: #eef2f8; --borde: #d5deeb; --texto-suave: #55627a; --anillo-seleccion: rgba(200, 240, 49, .6); }

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Academia | Un Show Más</title>
+    <meta name="description" content="Academia Un Show Más: Escuelita de fútbol y Pretemporada. Primera clase gratis. Inscribite en 2 minutos.">
+    <meta name="theme-color" content="#0b1a2e">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/marca/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/img/marca/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="assets/img/marca/favicon-96.png">
+    <link rel="apple-touch-icon" href="assets/img/marca/apple-touch-icon.png">
+    <meta property="og:title" content="Academia Un Show Más">
+    <meta property="og:description" content="Escuelita de fútbol y Pretemporada. Primera clase gratis. Inscribite en 2 minutos.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ojedita.com/academia.html">
+    <meta property="og:image" content="https://ojedita.com/assets/img/marca/compartir.jpg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script>/* Fiestas (1/12 al 6/1, hora AR): paleta navideña antes de pintar */(function () { var d = new Date(Date.now() - 108e5), m = d.getUTCMonth(); if (m === 11 || (m === 0 && d.getUTCDate() <= 6)) { document.documentElement.classList.add('fiestas'); } })();</script>
+</head>
+
+<body class="pagina-academia">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="contenido" class="academia">
+        <p id="aca-demo" class="aca-demo" hidden>Simulación: podés recorrer toda la inscripción. No se guarda nada.</p>
+
+        <!-- PORTADA DE LA ACADEMIA -->
+        <div id="aca-landing">
+            <section class="aca-hero" aria-labelledby="aca-titulo">
+                <div class="aca-cancha" aria-hidden="true"><span class="aca-circulo"></span><span class="aca-pelota"></span></div>
+                <div class="aca-hero-in">
+                    <p class="aca-kicker">Academia Un Show Más</p>
+                    <h1 id="aca-titulo">Entrená con <span>nosotros</span></h1>
+                    <p class="aca-bajada">Escuelita de fútbol para chicos y Pretemporada para ponerte a punto. Grupos guiados, a tu ritmo.</p>
+                    <div class="aca-gratis"><strong>Primera clase gratis</strong><span>para todos los inscriptos</span></div>
+                    <div class="aca-reloj" id="aca-reloj" hidden></div>
+                    <a class="aca-cta" id="aca-cta" href="#inscribirme">Inscribirme</a>
+                    <p class="aca-cta-nota" id="aca-cta-nota">Te lleva 2 minutos.</p>
+                </div>
+            </section>
+
+            <section class="aca-programas" aria-label="Programas">
+                <article class="aca-programa">
+                    <span class="aca-programa-edad">Desde 7 años</span>
+                    <h2>Escuelita de fútbol</h2>
+                    <p>Aprender y mejorar jugando: técnica, juego en equipo y mucha pelota.</p>
+                    <ul><li>Técnica con pelota</li><li>Juego en equipo</li><li>Valores y compañerismo</li></ul>
+                </article>
+                <article class="aca-programa alt">
+                    <span class="aca-programa-edad">Desde 12 años</span>
+                    <h2>Pretemporada</h2>
+                    <p>Entrenamiento físico para adolescentes, jóvenes y adultos que quieren llegar a punto.</p>
+                    <ul><li>Resistencia</li><li>Fuerza</li><li>Velocidad</li></ul>
+                </article>
+            </section>
+
+            <section class="aca-como" aria-labelledby="aca-como-titulo">
+                <h2 id="aca-como-titulo">Cómo funciona</h2>
+                <ol>
+                    <li><b>1</b><div><strong>Te inscribís</strong><span>Completás tus datos acá, en 2 minutos.</span></div></li>
+                    <li><b>2</b><div><strong>Te escribimos</strong><span>Por WhatsApp, con tu horario: mañana o tarde.</span></div></li>
+                    <li><b>3</b><div><strong>Primer encuentro gratis</strong><span>Conocés cómo trabajamos y el proyecto.</span></div></li>
+                    <li><b>4</b><div><strong>Decidís si seguís</strong><span><span id="aca-precio"></span> por mes.</span></div></li>
+                </ol>
+            </section>
+        </div>
+
+        <!-- RECORRIDO DE INSCRIPCIÓN -->
+        <div class="container aca-form-wrap" id="aca-form" hidden>
+            <div id="insc-app" class="insc-card" aria-live="polite"></div>
+        </div>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="vendor/supabase-2.119.0.js"></script>
+    <script src="js/env.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/escuela.js"></script>
+    <script src="js/inscripcion.js"></script>
+</body>
+
+</html>
