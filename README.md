@@ -56,8 +56,7 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   recordar por WhatsApp, Excel; tabla `academia_pagos`, una por alumno y mes) y Resumen. Pagan cuota los "Alumno activo";
   cobrar la cuota pasa al alumno a activo solo. El profesor NO es personal (`es_staff()`): no ve turnos ni clientes.
   RLS con `es_academia()` (profesor o dueño). El dueño entra al mismo panel y, en la pestaña Academia del suyo, ve las
-  cuotas cobradas y asigna profesores por email (`asignar_profesor`; la cuenta tiene que existir: se registra en la web).
-  También se elige en **Clientes → columna Cuenta** (Cliente / Control / Profesor; `cambiar_rol`), con el filtro
+  cuotas cobradas y quién es el profesor. El profesor se elige en **Clientes → columna Cuenta** (Cliente / Control / Profesor; `cambiar_rol`), con el filtro
   **Equipo** para ver de un vistazo quiénes son Control y Profesor.
 - **Rachas** (`rachas.html`, `js/rachas.js`, `js/rachas-pagina.js`; migraciones 016 y 017; menú "Rachas"):
   semanas seguidas (lunes a domingo) jugando al menos un turno confirmado. Va por **número de WhatsApp** (`clave_tel`),
