@@ -122,7 +122,7 @@ const AdminInscripciones = (() => {
                     <h2 class="perfil-sec-title">Profesor de la Academia</h2>
                     <p class="muted">${profes.length
                         ? `Tienen acceso al panel del profesor: ${profes.map((p) => `<strong>${esc(p.nombre)}</strong> (${esc(p.email)})`).join(', ')}.`
-                        : 'Todavía no hay ningún profesor asignado. El profesor se registra en la web con su email y después lo asignás acá.'}
+                        : 'Todavía no hay ningún profesor asignado. El profesor se registra en la web y después lo asignás acá o en Clientes (columna Cuenta, opción Profesor).'}
                     Ve a sus alumnos, cobra cuotas y toma asistencia; no ve turnos ni la plata de las canchas.</p>
                 </div>
                 <div class="filtros">

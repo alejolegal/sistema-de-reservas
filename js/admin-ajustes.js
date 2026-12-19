@@ -10,6 +10,9 @@
     let paginaClientes = 1;
     const POR_PAGINA = 25;
 
+    const ROLES = { cliente: 'Cliente', control: 'Control', profesor: 'Profesor' };
+    let filtroRol = '';
+
     async function cargarClientes() {
         const [perfiles, reservas] = await Promise.all([
             Db.todas(() => Db.sb.from('perfiles').select('*').order('creado')),
@@ -45,8 +48,9 @@
             try { await cargarClientes(); } catch (e) { contenedor.innerHTML = `<p class="vacio">${Utils.esc(e.message)}</p>`; return; }
         }
         const texto = $('c-buscar').value.trim().toLowerCase();
-        const lista = clientes.filter((c) => !texto || [c.nombre, c.email, c.telefono].some((v) => String(v || '').toLowerCase().includes(texto)));
-        if (!lista.length) { contenedor.innerHTML = '<p class="vacio">No se encontraron clientes.</p>'; return; }
+        const lista = clientes.filter((c) => (!filtroRol || (filtroRol === 'cuenta' ? c.perfil : ['control', 'profesor', 'duenio'].includes(c.perfil?.rol)))
+            && (!texto || [c.nombre, c.email, c.telefono].some((v) => String(v || '').toLowerCase().includes(texto))));
+        if (!lista.length) { contenedor.innerHTML = `<p class="vacio">${filtroRol === 'equipo' ? 'Todavía no hay nadie del equipo. Elegí Control o Profesor en la columna Cuenta de un cliente con cuenta.' : 'No se encontraron clientes.'}</p>`; return; }
 
         const duenio = Auth.esDuenio();
         const pag = UI.paginador({ total: lista.length, pagina: paginaClientes, porPagina: POR_PAGINA, etiqueta: 'clientes' });
@@ -59,8 +63,8 @@
                 let cuenta = '<small class="muted">Sin cuenta</small>';
                 if (p) {
                     if (p.rol === 'duenio') cuenta = '<span class="badge badge-activa">Dueño</span>';
-                    else if (duenio) cuenta = `<select data-rol="${Utils.esc(p.id)}" aria-label="Rol de ${Utils.esc(c.nombre)}"><option value="cliente"${p.rol === 'cliente' ? ' selected' : ''}>Cliente</option><option value="control"${p.rol === 'control' ? ' selected' : ''}>Control</option></select>`;
-                    else cuenta = p.rol === 'control' ? 'Control' : 'Cliente';
+                    else if (duenio) cuenta = `<select data-rol="${Utils.esc(p.id)}" aria-label="Rol de ${Utils.esc(c.nombre)}">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}"${p.rol === k ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+                    else cuenta = ROLES[p.rol] || 'Cliente';
                     cuenta += `<br><small>${Utils.numero(p.puntos)} pts</small>`;
                 }
                 const wa = Utils.linkWhatsApp(c.telefono, `Hola ${c.nombre.split(' ')[0]}, te escribimos de ${Config.get().nombreComplejo}.`);
@@ -412,6 +416,13 @@
 
     // =====================================================================
     document.addEventListener('DOMContentLoaded', () => {
+        $('c-filtro-rol')?.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-rol-filtro]');
+            if (!b) return;
+            filtroRol = b.dataset.rolFiltro; paginaClientes = 1;
+            $('c-filtro-rol').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+            renderClientes(false);
+        });
         $('c-buscar').addEventListener('input', Utils.debounce(() => { paginaClientes = 1; renderClientes(false); }, 200));
         $('btn-clientes-csv').addEventListener('click', exportarClientes);
         $('lista-clientes').addEventListener('change', async (e) => {
@@ -419,7 +430,10 @@
             if (!s) return;
             try {
                 await Db.rpc('cambiar_rol', { p_usuario: s.dataset.rol, p_rol: s.value });
-                UI.toast(s.value === 'control' ? 'Listo: ahora tiene perfil de Control (ve turnos y clientes, y carga reservas).' : 'Rol actualizado.');
+                UI.toast({
+                    control: 'Listo: ahora tiene perfil de Control (ve turnos y clientes, y carga reservas).',
+                    profesor: 'Listo: ahora es Profesor de la Academia (ve sus alumnos, cobra cuotas y toma asistencia; no ve turnos).'
+                }[s.value] || 'Rol actualizado: ahora es Cliente.');
             } catch (err) { UI.toast(err.message, 'error'); }
             renderClientes();
         });
