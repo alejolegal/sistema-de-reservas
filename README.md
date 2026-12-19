@@ -57,10 +57,25 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   cobrar la cuota pasa al alumno a activo solo. El profesor NO es personal (`es_staff()`): no ve turnos ni clientes.
   RLS con `es_academia()` (profesor o dueño). El dueño entra al mismo panel y, en la pestaña Academia del suyo, ve las
   cuotas cobradas y asigna profesores por email (`asignar_profesor`; la cuenta tiene que existir: se registra en la web).
-- **Rachas** (`js/rachas.js`, migración 016): semanas seguidas (lunes a domingo) con al menos un turno confirmado
-  jugado. Va por número de WhatsApp (`clave_tel`), porque casi todos reservan sin cuenta. Se ve en el inicio (cómo
-  funciona + ranking público con nombre e inicial del apellido, rachas vivas de 2 o más), en Mis reservas y en la página
-  de cada turno (`racha_reserva`). Premios: todavía sin definir (los hitos 4/8/12… de `js/rachas.js` son solo metas).
+- **Rachas** (`rachas.html`, `js/rachas.js`, `js/rachas-pagina.js`; migraciones 016 y 017; menú "Rachas"):
+  semanas seguidas (lunes a domingo) jugando al menos un turno confirmado. Va por **número de WhatsApp** (`clave_tel`),
+  porque casi todos reservan sin cuenta.
+  - **Personal:** `mi_racha` (con cuenta) o `racha_reserva` (con el enlace del turno guardado en el celular).
+  - **En grupo (lo principal):** `racha_grupos` + `racha_miembros`. Alguien crea el grupo (`crear_grupo_racha`) y manda
+    el link `rachas.html?unirse=CODIGO` por WhatsApp; los amigos se suman con nombre y WhatsApp (`unirse_grupo_racha`),
+    sin cuenta. La semana cuenta si **cualquiera** del grupo jugó; se cuenta desde que se creó el grupo
+    (`racha_grupo`). Justicia: semana con turno suspendido por lluvia = protegida (no corta); cada amigo invitado que
+    se suma y juega da un **comodín** (máx. 2 guardados) que salva una semana. Límites: 20 por grupo, 5 grupos por
+    persona, 10 grupos por hora por conexión. El celular guarda los códigos (`localStorage.gruposRacha`).
+  - **Sin ranking público** (era injusto para los que juegan poco): se compite por **metas** de 4, 8, 12, 24 y 52
+    semanas "por premios y beneficios" (a definir; no prometer premios concretos). `ranking_rachas` quedó sin permisos.
+    En el inicio solo se muestra cuántos grupos tienen el fuego encendido (`rachas_resumen`).
+  - **Fueguito** (CSS puro, sin emojis ni imágenes; colores `--fuego-*` en `css/main.css`): crece con la racha
+    (chico / medio / grande), se apaga en gris con 0 y tiembla en "peligro". Al tocarlo se aviva y suelta chispas.
+    **Festejo en pantalla** (`Rachas.celebrar`) la primera vez que se activa una racha y cada vez que sube (se recuerda
+    lo visto en `localStorage.rachaVista`), al crear un grupo y al sumarse. Simulación: `rachas.html?demo=1`.
+  - Dónde se ve: inicio (sección Rachas), página Rachas, Mis reservas (tu racha, tus grupos, "Invitar a la app") y la
+    página de cada turno.
 - **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
 - **Efectos ("que se sienta lindo"):** ver sección **4. Marca y tono → Efectos y movimiento**.
 
@@ -142,8 +157,9 @@ scripts/dev.mjs  servidor local que imita Vercel
 | 014 | Pretemporada desde los 11 años |
 | 015 | Panel del profesor: rol `profesor`, `academia_pagos`, `academia_asistencias`, horario y estado "activo" |
 | 016 | Rachas: `clave_tel`, `racha_de_clave`, `mi_racha`, `racha_reserva`, `ranking_rachas` |
+| 017 | Rachas en grupo: `racha_grupos`, `racha_miembros`, comodines, lluvia protegida, `rachas_resumen`; sin ranking |
 
-Proyecto desde cero: ejecutar 001→016 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
+Proyecto desde cero: ejecutar 001→017 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
 en la web y `update perfiles set rol = 'duenio' where email = '…';`.
 
 ### Tareas automáticas
@@ -236,7 +252,10 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 - **A futuro (pedido del cliente), Academia interactiva:** que los alumnos entren a la sección Academia y vean sus planes
   de entrenamiento, para qué sirve cada uno y su progreso (estadísticas que cambian), todo configurable por el profesor
   desde su panel. Ya existe la base (alumnos, asistencias, cuotas).
-- **Rachas:** falta definir premios (cuántas semanas y qué premio) y, si se quiere, rachas por grupo de amigos.
+- **Rachas:** falta definir premios y beneficios por meta. Ideas pendientes: avisos de "racha en peligro" por
+  WhatsApp, medallas por meta, ver/gestionar grupos desde el panel del dueño (hoy solo por base). El WhatsApp de los
+  miembros no se verifica (alguien podría anotarse con un número ajeno; impacto bajo).
+- **Academia, más adelante:** "alumno del mes", pruebas físicas mensuales con gráfico de progreso, fotos de clases.
 - **Después de las fiestas (7/1/2027):** la web vuelve sola al diseño tradicional (verde). Conviene entrar a
   ojedita.com ese día y confirmar que se ve en verde. Si para fin de 2027 se quiere repetir, solo hay que cambiar el año
   del logo/piezas si hiciera falta: el script del `<head>` se activa todos los diciembres.
@@ -254,6 +273,12 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 ---
 
 ## 7. Cómo retomar en un chat nuevo
+**Estado al 19/12/2026 (último PR: rachas en grupo con fueguito).** Todo lo de arriba está publicado y funcionando.
+Datos reales a cuidar: inscriptos de la Academia (17+), reservas desde el 1/12. Rol `profesor` creado pero todavía sin
+cuenta asignada: el profesor se registra con profesor@unshowmas.com y el dueño lo asigna en Panel → Academia.
+Excepciones de cobro hechas a mano (quedan en `notas` del turno): Edgar Guerrero (E944D5, 1,5 h), Micaela Barreto
+(CFD192, 30 min por cancha resbalosa: $12.500).
+
 1. En claude.ai/code abrir una sesión nueva sobre el repositorio `alejolegal/sistema-de-reservas`, eligiendo el
    entorno **"sistema-de-reservas"** (ya tiene permitidos Supabase, Vercel y ojedita.com).
 2. Primer mensaje sugerido:

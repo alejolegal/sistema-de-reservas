@@ -649,22 +649,96 @@ button.insc-opcion:active { transform: scale(.99); }
 }
 
 .rachas-seccion { margin: 0 0 1.5rem; }
-.rachas-inicio { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.25rem; background: var(--marca-oscuro); color: var(--blanco); border-radius: var(--radio); padding: 1.4rem; box-shadow: var(--sombra); }
+.rachas-inicio { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; align-items: center; background: var(--marca-oscuro); color: var(--blanco); border-radius: var(--radio); padding: 1.4rem; box-shadow: var(--sombra); }
 .rachas-kicker { margin: 0; font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--acento); }
 .rachas-como h2 { margin: .25rem 0 .8rem; font-size: 1.45rem; line-height: 1.2; color: var(--blanco); }
 .rachas-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
 .rachas-pasos li { display: flex; gap: .65rem; align-items: flex-start; }
 .rachas-pasos b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: var(--marca-oscuro); font-size: .85rem; }
 .rachas-pasos span { opacity: .92; }
-.rachas-mia { margin: .9rem 0 0; padding: .6rem .8rem; border-radius: 10px; background: rgba(255, 255, 255, .08); }
-.rachas-mia strong { color: var(--acento); }
-.rachas-ranking { background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; }
-.rachas-ranking h3 { margin: 0 0 .6rem; font-size: 1rem; color: var(--blanco); }
-.rachas-ranking ol { list-style: none; margin: 0 0 .9rem; padding: 0; }
-.rachas-ranking li { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
-.rachas-ranking li b { width: 22px; text-align: center; color: var(--acento); }
-.rachas-ranking li span { flex: 1; }
-.rachas-ranking li strong { font-size: .9rem; }
-.rachas-ranking .muted { color: rgba(255, 255, 255, .75); }
-.rachas-ranking .btn { margin-top: auto; align-self: flex-start; background: var(--acento); border-color: var(--acento); color: var(--marca-oscuro); font-weight: 800; }
+.rachas-lado { display: flex; flex-direction: column; align-items: center; gap: .6rem; text-align: center; background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 1.1rem; }
+.rachas-lado p { margin: 0; }
+.rachas-mia strong, .rachas-vivos strong { color: var(--acento); }
+.rachas-lado .btn, .rachas-hero .btn { background: var(--acento); border-color: var(--acento); color: var(--marca-oscuro); font-weight: 800; }
 @media (max-width: 760px) { .rachas-inicio { grid-template-columns: 1fr; } }
+
+/* Fueguito: tres llamas en gota + brasa. Solo se animan transform y opacidad. */
+.fuego { --t: 46px; position: relative; flex: none; width: var(--t); height: calc(var(--t) * 1.2); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fuego .llama { position: absolute; left: 50%; bottom: 8%; border-radius: 50% 0 50% 50%; transform-origin: 50% 70%; }
+.fuego .l1 { width: 72%; height: 72%; margin-left: -36%; background: radial-gradient(circle at 60% 40%, var(--fuego-2), var(--fuego-1) 70%); transform: rotate(-45deg); animation: fuego-baila 1.6s ease-in-out infinite; }
+.fuego .l2 { width: 48%; height: 48%; margin-left: -24%; background: radial-gradient(circle at 60% 40%, var(--fuego-3), var(--fuego-2) 75%); transform: rotate(-45deg); animation: fuego-baila 1.2s ease-in-out infinite reverse; }
+.fuego .l3 { width: 24%; height: 24%; margin-left: -12%; bottom: 10%; background: var(--fuego-3); transform: rotate(-45deg); opacity: .9; animation: fuego-baila .9s ease-in-out infinite; }
+.fuego .brasa { position: absolute; left: 18%; right: 18%; bottom: 0; height: 10%; border-radius: 999px; background: var(--fuego-1); opacity: .35; filter: blur(3px); }
+@keyframes fuego-baila { 0%, 100% { transform: rotate(-45deg) scale(1); } 50% { transform: rotate(-41deg) scale(1.08, .95); } }
+.fuego-chico { --t: 40px; }
+.fuego-medio { --t: 50px; }
+.fuego-grande { --t: 60px; }
+.fuego-peligro .llama { animation-duration: 2.6s; opacity: .7; }
+.fuego-peligro .l3 { opacity: .3; }
+.fuego-apagado .llama { animation: none; background: var(--fuego-apagado); opacity: .45; }
+.fuego-apagado .brasa { background: var(--fuego-apagado); }
+.fuego.grande-inicio { --t: 84px; }
+.fuego.gigante { --t: 150px; }
+.fuego.soplo { animation: fuego-soplo .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes fuego-soplo { 0% { transform: scale(1); } 35% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.chispa { position: absolute; left: 50%; bottom: 40%; width: 6px; height: 6px; border-radius: 50%; background: var(--fuego-3); pointer-events: none; opacity: 0; animation: chispa 1.1s ease-out forwards; }
+@keyframes chispa { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.3); } }
+
+/* Festejo en pantalla al activar o subir la racha */
+.racha-festejo { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 1.5rem; background: rgba(8, 10, 14, .97); opacity: 0; transition: opacity .25s; }
+.racha-festejo.visible { opacity: 1; }
+.racha-festejo.chau { opacity: 0; }
+.racha-festejo-in { text-align: center; color: var(--blanco); max-width: 380px; transform: scale(.85); transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); }
+.racha-festejo.visible .racha-festejo-in { transform: scale(1); }
+.racha-festejo-fuego { position: relative; display: inline-block; margin-bottom: .4rem; }
+.racha-festejo-fuego .fuego { animation: fuego-nace .9s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes fuego-nace { 0% { transform: scale(0) translateY(40px); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+.racha-festejo-num { position: absolute; left: 0; right: 0; bottom: 22%; font-size: 2.6rem; font-weight: 900; color: var(--blanco); text-shadow: 0 2px 10px rgba(0, 0, 0, .45); pointer-events: none; }
+.racha-festejo h2 { margin: .3rem 0 .4rem; font-size: 1.6rem; line-height: 1.2; color: var(--blanco); }
+.racha-festejo p { margin: 0 0 1.2rem; color: rgba(255, 255, 255, .85); }
+.racha-festejo .btn { background: var(--fuego-2); border-color: var(--fuego-2); color: #1b1006; font-weight: 800; min-width: 160px; }
+
+/* Tarjeta de racha: el fueguito va dentro del número */
+.racha-num .fuego { margin-bottom: .2rem; }
+.racha-semanas li.lluvia { background: var(--celeste); }
+.racha-semanas li.comodin { background: var(--fuego-2); opacity: .6; }
+.racha-semanas li.antes { background: rgba(255, 255, 255, .06); }
+
+/* Página de Rachas */
+.rachas-hero { display: flex; align-items: center; gap: 1.2rem; background: var(--marca-oscuro); color: var(--blanco); border-radius: var(--radio); padding: 1.4rem; margin-bottom: 1.25rem; }
+.rachas-hero h1 { margin: .2rem 0 .4rem; color: var(--blanco); }
+.rachas-hero p { margin: 0; opacity: .9; }
+.rachas-hero-fuego .fuego.gigante { --t: 110px; }
+@media (max-width: 600px) { .rachas-hero { flex-direction: column; text-align: center; } }
+.grupos-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.grupos-lista > .vacio, .grupos-lista > .aca-demo { grid-column: 1 / -1; }
+.grupo-card { background: var(--marca-oscuro); color: var(--blanco); border-radius: var(--radio); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .55rem; }
+.grupo-card.peligro { outline: 2px solid var(--acento); outline-offset: -2px; }
+.grupo-card header { display: flex; align-items: center; gap: .8rem; }
+.grupo-tit { flex: 1; min-width: 0; }
+.grupo-tit h3 { margin: 0; color: var(--blanco); font-size: 1.1rem; }
+.grupo-tit p { margin: .1rem 0 0; font-size: .85rem; opacity: .85; }
+.grupo-num { text-align: center; line-height: 1; }
+.grupo-num strong { display: block; font-size: 2rem; color: var(--acento); }
+.grupo-num span { font-size: .72rem; opacity: .8; }
+.grupo-card .racha-semanas { max-width: none; margin: 0; }
+.grupo-datos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; opacity: .9; }
+.grupo-datos b { color: var(--acento); }
+.grupo-miembros { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.grupo-miembros span { font-size: .78rem; padding: .15rem .55rem; border-radius: 999px; background: rgba(255, 255, 255, .1); }
+.grupo-card .racha-meta { margin: 0; }
+.grupo-card .btn-secundario { background: transparent; color: var(--blanco); border-color: rgba(255, 255, 255, .45); }
+.grupo-card .btn:not(.btn-secundario):not(.btn-whatsapp) { background: var(--acento); border-color: var(--acento); color: var(--marca-oscuro); font-weight: 800; }
+.rp-invitado { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.rp-invitado h2 { margin: .1rem 0; }
+.rp-invitado .fuego .llama { filter: none; }
+.rachas-reglas ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .45rem; }
+.rachas-academia { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; padding: 1.1rem 1.2rem; border-radius: var(--radio); background: var(--aca-noche); color: var(--aca-tinta); margin-bottom: 1.25rem; }
+.rachas-academia strong { display: block; color: var(--aca-volt); }
+.rachas-academia span { opacity: .85; font-size: .92rem; }
+.rachas-academia .btn-secundario { background: transparent; color: var(--aca-tinta); border-color: var(--aca-volt); }
+.perfil-invitar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; padding: 1rem 1.2rem; border-radius: var(--radio); background: var(--acento-suave); border: 1px solid var(--borde); margin-bottom: 1.25rem; }
+.perfil-invitar strong { display: block; }
+.perfil-invitar span { color: var(--texto-suave); font-size: .92rem; }
+.racha-festejo-num.sube { animation: num-sube .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes num-sube { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }

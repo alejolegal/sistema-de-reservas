@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Rachas | Un Show Más</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0c2a14">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/marca/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/img/marca/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="assets/img/marca/favicon-96.png">
+    <link rel="apple-touch-icon" href="assets/img/marca/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script>/* Fiestas (1/12 al 6/1, hora AR): paleta navideña antes de pintar */(function () { var d = new Date(Date.now() - 108e5), m = d.getUTCMonth(); if (m === 11 || (m === 0 && d.getUTCDate() <= 6)) { document.documentElement.classList.add('fiestas'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.content = '#4a0f0c'; } })();</script>
+</head>
+
+<body class="pagina-rachas">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="contenido" class="container rachas-pagina">
+        <section class="rachas-hero">
+            <div class="rachas-hero-fuego" id="rh-fuego"></div>
+            <div>
+                <p class="rachas-kicker">Rachas</p>
+                <h1>Que no se apague el fuego</h1>
+                <p>Armá un grupo con tus amigos. Cada semana (de lunes a domingo) en que alguno del grupo juega, la racha suma y el fuego crece.
+                    Lleguen a las metas y compitan por premios y beneficios.</p>
+            </div>
+        </section>
+
+        <section id="rp-unirse" class="card-box rp-unirse" hidden></section>
+
+        <div id="rp-mia"></div>
+
+        <section class="card-box" aria-labelledby="rp-grupos-tit">
+            <h2 id="rp-grupos-tit" class="perfil-sec-title">Tus grupos</h2>
+            <div id="rp-grupos" class="grupos-lista"><div class="skeleton"></div></div>
+        </section>
+
+        <section class="card-box" aria-labelledby="rp-crear-tit">
+            <h2 id="rp-crear-tit" class="perfil-sec-title">Crear un grupo</h2>
+            <form id="rp-crear" novalidate>
+                <div class="form-grid cols-3">
+                    <div class="field"><label for="rc-grupo">Nombre del grupo</label><input id="rc-grupo" maxlength="40" required placeholder="Ej: Los del martes"></div>
+                    <div class="field"><label for="rc-nombre">Tu nombre</label><input id="rc-nombre" maxlength="60" required autocomplete="name"></div>
+                    <div class="field"><label for="rc-tel">Tu WhatsApp</label><input id="rc-tel" type="tel" inputmode="numeric" required placeholder="Ej: 3794123456" autocomplete="tel"></div>
+                </div>
+                <p class="hint">Usá el mismo WhatsApp con el que reservás: así tus turnos suman a la racha.</p>
+                <button type="submit" class="btn">Crear grupo</button>
+            </form>
+        </section>
+
+        <section class="rachas-reglas card-box" aria-labelledby="rp-reglas-tit">
+            <h2 id="rp-reglas-tit" class="perfil-sec-title">Cómo funciona</h2>
+            <ul>
+                <li><strong>Cuenta en grupo.</strong> Alcanza con que uno del grupo juegue un turno en la semana. Se pasan la posta.</li>
+                <li><strong>La lluvia no corta.</strong> Si se suspendió el turno por el clima, esa semana queda protegida.</li>
+                <li><strong>Comodines.</strong> Cada amigo que invitás, se suma y juega le da un comodín al grupo (hasta 2 guardados): salva una semana en la que no pudieron venir.</li>
+                <li><strong>Metas.</strong> 4, 8, 12, 24 y 52 semanas seguidas. Los grupos que llegan compiten por premios y beneficios.</li>
+                <li><strong>Hasta 20 por grupo</strong> y cada persona puede estar en 5 grupos.</li>
+            </ul>
+        </section>
+
+        <section class="rachas-academia" aria-label="Academia">
+            <div><strong>Además, conocé la Academia</strong><span>Escuelita de fútbol y Pretemporada para mujeres y hombres. Primera clase gratis.</span></div>
+            <a class="btn btn-secundario" href="academia.html">Ver la Academia</a>
+        </section>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="vendor/supabase-2.119.0.js"></script>
+    <script src="js/env.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/booking.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/rachas.js"></script>
+    <script src="js/rachas-pagina.js"></script>
+</body>
+
+</html>

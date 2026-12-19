@@ -121,7 +121,7 @@ const UI = (() => {
         const enlace = (href, texto, clave) =>
             `<a href="${href}"${activa === clave ? ' aria-current="page"' : ''}>${texto}</a>`;
 
-        const items = [enlace('index.html', 'Reservar', 'inicio'), enlace('perfil.html', 'Mis reservas', 'perfil'), enlace('academia.html', 'Academia', 'academia'), enlace('torneos.html', 'Torneos', 'torneos')];
+        const items = [enlace('index.html', 'Reservar', 'inicio'), enlace('perfil.html', 'Mis reservas', 'perfil'), enlace('rachas.html', 'Rachas', 'rachas'), enlace('academia.html', 'Academia', 'academia'), enlace('torneos.html', 'Torneos', 'torneos')];
         if (!appInstalada()) items.push(enlace('instalar.html', 'Descargar app', 'instalar'));
         if (usuario) {
             if (Auth.esStaff()) items.push(enlace('admin.html', 'Panel', 'admin'));

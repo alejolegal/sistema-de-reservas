@@ -25,6 +25,12 @@
     --ambar: #b7791f;
     --ambar-claro: #fdf3dc;
 
+    /* ---- Fueguito de las rachas (solo para el fuego y sus chispas) ---- */
+    --fuego-1: #ff6a13;
+    --fuego-2: #ffab1f;
+    --fuego-3: #ffe27a;
+    --fuego-apagado: #8f98a3;
+
     /* ---- Neutros ---- */
     --texto: #13200f;
     --texto-suave: #55624f;
