@@ -37,6 +37,8 @@ simple y sin tecnicismos innecesarios (el dueño y el personal no son técnicos)
   no mostrar días ni fecha de inicio de clases. Rol `profesor` con su panel (`profesor.html`: alumnos, asistencia,
   cuotas); nunca probar escribiendo cuotas/asistencias sobre alumnos reales (simular la base en Playwright).
   A futuro: que los alumnos vean planes y progreso en la web, configurado por el profesor.
-- Rachas (semanas seguidas jugando, por número de WhatsApp): premios todavía sin definir; no prometer premios concretos.
+- Rachas (semanas seguidas jugando, por número de WhatsApp; personales y en grupo con comodines): sin ranking público
+  (el dueño lo pidió así, era injusto); se compite por metas "por premios y beneficios", nunca prometer premios concretos.
+  Fueguito y festejos solo con CSS (opacidad/transform), sin emojis.
 - Diseño: colores solo vía variables de `css/main.css`; grillas parejas (sin campos sueltos); sin barras de
   desplazamiento visibles (carruseles con flechas/deslizar); paginador `UI.paginador` para listas largas.

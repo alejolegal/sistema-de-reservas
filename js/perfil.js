@@ -17,8 +17,18 @@
             document.getElementById('form-password').addEventListener('submit', guardarPassword);
         }
         await renderReservas();
-        const racha = await Rachas.delVisitante();
-        if (racha) document.getElementById('racha-perfil').innerHTML = Rachas.tarjeta(racha);
+        // Rachas: la tuya, tus grupos y para invitar a más gente
+        const [racha, grupos] = await Promise.all([Rachas.delVisitante(), Rachas.misGrupos().catch(() => [])]);
+        const cfg = Config.get();
+        const invitar = Utils.linkCompartir(`Te paso ${cfg.nombreComplejo}: reservás la cancha en un minuto, armamos grupo de racha y competimos por premios y beneficios. También tienen Academia de fútbol y Pretemporada. ${location.origin}`);
+        document.getElementById('racha-perfil').innerHTML = `${racha ? Rachas.tarjeta(racha) : ''}
+            ${grupos.length ? `<section class="card-box"><h2 class="perfil-sec-title">Tus grupos de racha</h2><div class="grupos-lista">${grupos.map(Rachas.tarjetaGrupo).join('')}</div></section>` : ''}
+            <section class="perfil-invitar">
+                <div><strong>${grupos.length ? 'Sumá más amigos' : 'Armá tu grupo de racha'}</strong><span>Invitalos por WhatsApp: cuantos más juegan, más fácil mantener el fuego y competir por premios y beneficios.</span></div>
+                <div class="racha-acciones"><a class="btn" href="rachas.html">${grupos.length ? 'Ver mis grupos' : 'Crear grupo'}</a><a class="btn btn-whatsapp" href="${Utils.esc(invitar)}" target="_blank" rel="noopener">Invitar a la app</a></div>
+            </section>`;
+        if (racha) Rachas.revisarFestejo('yo', racha);
+        grupos.forEach((g) => { Rachas.guardarCodigo(g.codigo); Rachas.revisarFestejo(`g:${g.codigo}`, g, g.nombre); });
     }
 
     function renderResumen(reservas = []) {

@@ -53,6 +53,11 @@
       "permanent": false
     },
     {
+      "source": "/rachas",
+      "destination": "/rachas.html",
+      "permanent": false
+    },
+    {
       "source": "/profesor",
       "destination": "/profesor.html",
       "permanent": false
