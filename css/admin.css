@@ -324,8 +324,6 @@ input[readonly] { background: var(--suave); }
     .profe-as-botones { width: 100%; }
     .profe-as-pie .btn { width: 100%; }
 }
-.profe-asignar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin-top: .5rem; }
-.profe-asignar .field { flex: 1 1 260px; margin: 0; }
 @media (max-width: 600px) {
     #profe-kpis { grid-template-columns: repeat(2, 1fr); }
     .profe .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }

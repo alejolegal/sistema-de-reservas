@@ -114,7 +114,7 @@ const AdminInscripciones = (() => {
     // Profesor/es de la Academia: el dueño los asigna por email (la cuenta tiene que existir).
     async function pintarProfesores() {
         const caja = $('insc-profes');
-        if (!caja || caja.contains(document.activeElement)) return;   // no borrar lo que se está escribiendo
+        if (!caja) return;
         let profes = [];
         try { profes = await Db.rpc('profesores'); } catch (_) { /* sin permiso o sin conexión */ }
         caja.innerHTML = `<div class="panel-cabecera">
@@ -122,17 +122,13 @@ const AdminInscripciones = (() => {
                     <h2 class="perfil-sec-title">Profesor de la Academia</h2>
                     <p class="muted">${profes.length
                         ? `Tienen acceso al panel del profesor: ${profes.map((p) => `<strong>${esc(p.nombre)}</strong> (${esc(p.email)})`).join(', ')}.`
-                        : 'Todavía no hay ningún profesor asignado. El profesor se registra en la web y después lo asignás acá o en Clientes (columna Cuenta, opción Profesor).'}
+                        : 'Todavía no hay ningún profesor asignado. El profesor se registra en la web y después lo elegís en Clientes (columna Cuenta, opción Profesor).'}
                     Ve a sus alumnos, cobra cuotas y toma asistencia; no ve turnos ni la plata de las canchas.</p>
                 </div>
                 <div class="filtros">
                     <a class="btn" href="profesor.html">Abrir panel del profesor</a>
                 </div>
-            </div>
-            <form class="profe-asignar" id="form-profe">
-                <div class="field"><label for="profe-email">Email del profesor</label><input type="email" id="profe-email" required placeholder="profesor@unshowmas.com" autocomplete="off"></div>
-                <button type="submit" class="btn btn-secundario">Darle acceso de profesor</button>
-            </form>`;
+            </div>`;
     }
 
     function detalle(id) {
@@ -213,19 +209,6 @@ const AdminInscripciones = (() => {
         });
         $('insc-buscar')?.addEventListener('input', Utils.debounce(() => { pagina = 1; pintar(); }, 250));
         $('btn-insc-excel')?.addEventListener('click', excel);
-        $('insc-profes')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = $('profe-email').value.trim();
-            if (!email) return;
-            const boton = e.target.querySelector('button[type=submit]');
-            await UI.conBoton(boton, 'Asignando…', async () => {
-                try {
-                    const r = await Db.rpc('asignar_profesor', { p_email: email });
-                    UI.toast(`Listo: ${r?.nombre || 'esa cuenta'} ahora es profesor de la Academia.`);
-                    pintarProfesores();
-                } catch (err) { UI.toast(err.message, 'error'); }
-            });
-        });
         $('lista-inscripciones')?.addEventListener('click', (e) => {
             const pg = e.target.closest('[data-pagina]');
             if (pg) { pagina = Number(pg.dataset.pagina); pintar(); return; }
