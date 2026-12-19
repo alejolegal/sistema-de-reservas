@@ -125,6 +125,7 @@ const UI = (() => {
         if (!appInstalada()) items.push(enlace('instalar.html', 'Descargar app', 'instalar'));
         if (usuario) {
             if (Auth.esStaff()) items.push(enlace('admin.html', 'Panel', 'admin'));
+            if (Auth.esProfesor()) items.push(enlace('profesor.html', 'Mis alumnos', 'profesor'));
             items.push('<button type="button" class="nav-salir" data-accion="salir">Salir</button>');
         } else {
             items.push(enlace('login.html', 'Ingresar', 'login'));

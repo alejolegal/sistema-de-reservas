@@ -63,6 +63,20 @@
         } catch (_) { /* si falla, igual vence sola a los pocos minutos */ }
     }
 
+    // Racha de quien reservó (se pide una sola vez por visita)
+    let rachaHtml = '';
+    let rachaPedida = false;
+    async function pintarRacha() {
+        if (rachaPedida || typeof Rachas === 'undefined') return;
+        rachaPedida = true;
+        try {
+            const r = await Db.rpc('racha_reserva', { p_id: reserva.id, p_token: token });
+            rachaHtml = r ? Rachas.tarjeta(r, { compacta: true }) : '';
+            const caja = document.getElementById('racha-reserva');
+            if (caja) caja.innerHTML = rachaHtml;
+        } catch (_) { /* opcional */ }
+    }
+
     function noEncontrada() {
         const main = document.getElementById('contenido');
         main.innerHTML = `<div class="estado-vacio"><div class="estado-icono" aria-hidden="true">?</div>
@@ -170,11 +184,13 @@
                 <dl class="ticket-datos">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
             </article>
             ${acciones.length ? `<div class="acciones-reserva">${acciones.join('')}</div>` : ''}
+            <div id="racha-reserva">${rachaHtml}</div>
             <div class="pie-reserva">
                 ${cancelar}
                 <p class="hint">Guardá este enlace: con él podés ver o cancelar tu reserva. También la encontrás en <a href="perfil.html">Mis reservas</a> desde este celular.</p>
                 <a class="btn btn-block" href="index.html">Reservar otro turno</a>
             </div>`;
+        if (['confirmada', 'jugada'].includes(visible)) pintarRacha();
 
         const cuenta = document.querySelector('.cuenta-regresiva');
         if (cuenta) {

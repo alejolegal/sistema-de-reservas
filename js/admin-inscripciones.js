@@ -7,8 +7,9 @@ const AdminInscripciones = (() => {
     const ACT = { escuelita: 'Escuelita', pretemporada: 'Pretemporada' };
     const TURNO = { manana: 'Mañana', tarde: 'Tarde', indistinto: 'Me da igual' };
     const GENERO = { femenino: 'Femenino', masculino: 'Masculino' };
-    const ESTADO = { inscripto: ['Inscripto', 'badge-pendiente'], contactado: ['Contactado', 'badge-activa'], baja: ['Baja', 'badge-cancelada'] };
+    const ESTADO = { inscripto: ['Inscripto', 'badge-pendiente'], contactado: ['Contactado', 'badge-pendiente'], activo: ['Alumno activo', 'badge-activa'], baja: ['Baja', 'badge-cancelada'] };
     let filas = [];
+    let pagos = [];
     let filtro = '';
     let filtroGenero = '';
     let pagina = 1;
@@ -18,7 +19,11 @@ const AdminInscripciones = (() => {
     const creada = (r) => { const p = Utils.deInstante(r.creada); return `${fecha(Utils.fechaISO(p))} ${Utils.horaDe(p)}`; };
 
     async function cargar() {
-        filas = await Db.todas(() => Db.sb.from('inscripciones').select('*').order('numero', { ascending: false }));
+        [filas, pagos] = await Promise.all([
+            Db.todas(() => Db.sb.from('inscripciones').select('*').order('numero', { ascending: false })),
+            Db.todas(() => Db.sb.from('academia_pagos').select('inscripcion_id, periodo, monto'))
+        ]);
+        pintarProfesores();
     }
 
     async function render() {
@@ -60,20 +65,21 @@ const AdminInscripciones = (() => {
         const deHoy = activas.filter((r) => diaDe(r) === hoy).length;
         const cuenta = (fn) => activas.filter(fn).length;
         const sinContactar = cuenta((r) => r.estado === 'inscripto');
+        const delMes = pagos.filter((p) => p.periodo === `${hoy.slice(0, 7)}-01`);
         const kpi = (v, t, extra = '', delta = '') => `<div class="kpi ${extra}"><strong>${v}</strong><span>${t}</span>${delta}</div>`;
         $('insc-kpis').innerHTML = kpi(activas.length, 'Inscriptos en total', '', deHoy ? `<em class="delta sube">${deHoy} hoy</em>` : '')
             + kpi(cuenta((r) => r.genero === 'femenino'), 'Femenino')
             + kpi(cuenta((r) => r.genero === 'masculino'), 'Masculino')
             + kpi(sinContactar, 'Falta escribirles', sinContactar ? 'kpi-alerta' : '')
-            + kpi(cuenta((r) => r.lesion), 'Con lesión o problema de salud');
+            + kpi(Utils.moneda(delMes.reduce((s, p) => s + p.monto, 0)), 'Cuotas cobradas este mes', '', `<em class="delta">${delMes.length} de ${cuenta((r) => r.estado === 'activo')} alumnos activos</em>`);
 
         const caja = $('insc-resumen');
         if (!caja) return;
         if (!activas.length) { caja.innerHTML = ''; caja.hidden = true; return; }
         caja.hidden = false;
-        const barras = (titulo, items) => {
+        const barras = (titulo, items, fmt = (x) => x) => {
             const max = Math.max(1, ...items.map((i) => i[1]));
-            return `<div class="insc-stat"><h3>${titulo}</h3>${items.map(([k, v]) => `<div class="insc-barra"><span class="insc-barra-k">${esc(k)}</span><span class="insc-barra-v"><i style="width:${Math.round((v / max) * 100)}%"></i></span><b>${v}</b></div>`).join('')}</div>`;
+            return `<div class="insc-stat"><h3>${titulo}</h3>${items.map(([k, v]) => `<div class="insc-barra"><span class="insc-barra-k">${esc(k)}</span><span class="insc-barra-v"><i style="width:${Math.round((v / max) * 100)}%"></i></span><b>${esc(fmt(v))}</b></div>`).join('')}</div>`;
         };
         const porActGen = (a) => {
             const de = activas.filter((r) => r.actividad === a);
@@ -83,17 +89,50 @@ const AdminInscripciones = (() => {
         const dias = {};
         activas.forEach((r) => { const k = diaDe(r); dias[k] = (dias[k] || 0) + 1; });
         const porDia = Object.keys(dias).sort().slice(-7).map((k) => [k === hoy ? 'Hoy' : Utils.fechaCorta(k), dias[k]]);
-        const menores = cuenta((r) => edad(r) < 18);
         caja.innerHTML = `<h2 class="perfil-sec-title">Cómo va la inscripción</h2>
             <div class="insc-stats">
                 ${barras('Escuelita', porActGen('escuelita'))}
                 ${barras('Pretemporada', porActGen('pretemporada'))}
                 ${barras('Inscriptos por día', porDia)}
                 ${barras('Horario que prefieren', Object.keys(TURNO).map((k) => [TURNO[k], cuenta((r) => r.turno_preferido === k)]))}
-                ${barras('Edades', [['Menores de 18', menores], ['Mayores de 18', activas.length - menores]])}
-                ${barras('Seguimiento', [['Falta escribirles', sinContactar], ['Ya contactados', cuenta((r) => r.estado === 'contactado')], ['Dados de baja', filas.length - activas.length]])}
+                ${barras('Seguimiento', [['Falta escribirles', sinContactar], ['Ya contactados', cuenta((r) => r.estado === 'contactado')], ['Alumnos activos', cuenta((r) => r.estado === 'activo')], ['Dados de baja', filas.length - activas.length]])}
+                ${barras('Cuotas cobradas por mes', ultimosMeses().map((m) => [m.nombre, pagos.filter((p) => p.periodo === `${m.clave}-01`).reduce((s, p) => s + p.monto, 0)]), Utils.moneda)}
             </div>
             ${sinDato ? `<p class="muted">${sinDato} ${sinDato === 1 ? 'inscripto se anotó' : 'inscriptos se anotaron'} antes de que el formulario preguntara la categoría (femenino o masculino): conviene preguntárselo cuando les escriban y anotarlo en las notas.</p>` : ''}`;
+    }
+
+    function ultimosMeses(n = 4) {
+        const res = [];
+        for (let i = n - 1; i >= 0; i--) {
+            const d = new Date(`${Utils.hoyISO().slice(0, 7)}-15T12:00:00Z`);
+            d.setUTCMonth(d.getUTCMonth() - i);
+            res.push({ clave: d.toISOString().slice(0, 7), nombre: Utils.capitalizar(d.toLocaleDateString('es-AR', { month: 'long', timeZone: 'UTC' })) });
+        }
+        return res;
+    }
+
+    // Profesor/es de la Academia: el dueño los asigna por email (la cuenta tiene que existir).
+    async function pintarProfesores() {
+        const caja = $('insc-profes');
+        if (!caja || caja.contains(document.activeElement)) return;   // no borrar lo que se está escribiendo
+        let profes = [];
+        try { profes = await Db.rpc('profesores'); } catch (_) { /* sin permiso o sin conexión */ }
+        caja.innerHTML = `<div class="panel-cabecera">
+                <div>
+                    <h2 class="perfil-sec-title">Profesor de la Academia</h2>
+                    <p class="muted">${profes.length
+                        ? `Tienen acceso al panel del profesor: ${profes.map((p) => `<strong>${esc(p.nombre)}</strong> (${esc(p.email)})`).join(', ')}.`
+                        : 'Todavía no hay ningún profesor asignado. El profesor se registra en la web con su email y después lo asignás acá.'}
+                    Ve a sus alumnos, cobra cuotas y toma asistencia; no ve turnos ni la plata de las canchas.</p>
+                </div>
+                <div class="filtros">
+                    <a class="btn" href="profesor.html">Abrir panel del profesor</a>
+                </div>
+            </div>
+            <form class="profe-asignar" id="form-profe">
+                <div class="field"><label for="profe-email">Email del profesor</label><input type="email" id="profe-email" required placeholder="profesor@unshowmas.com" autocomplete="off"></div>
+                <button type="submit" class="btn btn-secundario">Darle acceso de profesor</button>
+            </form>`;
     }
 
     function detalle(id) {
@@ -174,6 +213,19 @@ const AdminInscripciones = (() => {
         });
         $('insc-buscar')?.addEventListener('input', Utils.debounce(() => { pagina = 1; pintar(); }, 250));
         $('btn-insc-excel')?.addEventListener('click', excel);
+        $('insc-profes')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = $('profe-email').value.trim();
+            if (!email) return;
+            const boton = e.target.querySelector('button[type=submit]');
+            await UI.conBoton(boton, 'Asignando…', async () => {
+                try {
+                    const r = await Db.rpc('asignar_profesor', { p_email: email });
+                    UI.toast(`Listo: ${r?.nombre || 'esa cuenta'} ahora es profesor de la Academia.`);
+                    pintarProfesores();
+                } catch (err) { UI.toast(err.message, 'error'); }
+            });
+        });
         $('lista-inscripciones')?.addEventListener('click', (e) => {
             const pg = e.target.closest('[data-pagina]');
             if (pg) { pagina = Number(pg.dataset.pagina); pintar(); return; }

@@ -21,6 +21,7 @@
         renderCatalogo();
         UI.revelar('.cancha-card, .reglas-card, .cta-fijo, .promo-temporada, .aca-banner');
         seccionEscuela();
+        Rachas.seccionInicio(document.getElementById('rachas'));
         await refrescar();
         mostrarPopupPromo();
 

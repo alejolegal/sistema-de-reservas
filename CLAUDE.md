@@ -34,6 +34,9 @@ simple y sin tecnicismos innecesarios (el dueño y el personal no son técnicos)
 - Temporada de fiestas (1/12 al 6/1): paleta navideña automática (`html.fiestas` en `css/main.css`); después se vuelve
   solo al diseño tradicional verde. Efectos/animaciones: sección EFECTOS de `css/components.css` (solo opacidad/transform).
 - Academia (Escuelita y Pretemporada): mundo aparte con identidad propia (azul noche + verde lima, variables `--aca-*`);
-  no mostrar días ni fecha de inicio de clases. Pendiente a futuro: rol "Coach" con panel de alumnos y mensualidades.
+  no mostrar días ni fecha de inicio de clases. Rol `profesor` con su panel (`profesor.html`: alumnos, asistencia,
+  cuotas); nunca probar escribiendo cuotas/asistencias sobre alumnos reales (simular la base en Playwright).
+  A futuro: que los alumnos vean planes y progreso en la web, configurado por el profesor.
+- Rachas (semanas seguidas jugando, por número de WhatsApp): premios todavía sin definir; no prometer premios concretos.
 - Diseño: colores solo vía variables de `css/main.css`; grillas parejas (sin campos sueltos); sin barras de
   desplazamiento visibles (carruseles con flechas/deslizar); paginador `UI.paginador` para listas largas.

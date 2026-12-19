@@ -50,6 +50,17 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
   "Marcar contactado", "Dar de baja", notas, filtro por categoría y **Descargar Excel**) con un tablero "Cómo va la
   inscripción" (por actividad y categoría, por día, horario preferido, edades y seguimiento). En el resumen general del
   panel el dueño tiene una franja "Academia" con el total y los de hoy, que lleva a esa pestaña.
+- **Panel del profesor** (`profesor.html`, `js/profesor.js`; rol `profesor`, migración 015): Alumnos (ficha, horario
+  asignado mañana/tarde, estado Nuevo → Contactado → Alumno activo → Baja, WhatsApp, "Copiar teléfonos" para listas de
+  difusión), Asistencia (día + grupo, Vino/Faltó; tabla `academia_asistencias`), Cuotas (por mes; cobrar, anular,
+  recordar por WhatsApp, Excel; tabla `academia_pagos`, una por alumno y mes) y Resumen. Pagan cuota los "Alumno activo";
+  cobrar la cuota pasa al alumno a activo solo. El profesor NO es personal (`es_staff()`): no ve turnos ni clientes.
+  RLS con `es_academia()` (profesor o dueño). El dueño entra al mismo panel y, en la pestaña Academia del suyo, ve las
+  cuotas cobradas y asigna profesores por email (`asignar_profesor`; la cuenta tiene que existir: se registra en la web).
+- **Rachas** (`js/rachas.js`, migración 016): semanas seguidas (lunes a domingo) con al menos un turno confirmado
+  jugado. Va por número de WhatsApp (`clave_tel`), porque casi todos reservan sin cuenta. Se ve en el inicio (cómo
+  funciona + ranking público con nombre e inicial del apellido, rachas vivas de 2 o más), en Mis reservas y en la página
+  de cada turno (`racha_reserva`). Premios: todavía sin definir (los hitos 4/8/12… de `js/rachas.js` son solo metas).
 - **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
 - **Efectos ("que se sienta lindo"):** ver sección **4. Marca y tono → Efectos y movimiento**.
 
@@ -129,8 +140,10 @@ scripts/dev.mjs  servidor local que imita Vercel
 | 012 | Apertura de la Academia pasa al miércoles 16/12 a las 12 h |
 | 013 | Academia: columna `genero` (femenino/masculino; vacía en las primeras inscripciones) |
 | 014 | Pretemporada desde los 11 años |
+| 015 | Panel del profesor: rol `profesor`, `academia_pagos`, `academia_asistencias`, horario y estado "activo" |
+| 016 | Rachas: `clave_tel`, `racha_de_clave`, `mi_racha`, `racha_reserva`, `ranking_rachas` |
 
-Proyecto desde cero: ejecutar 001→014 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
+Proyecto desde cero: ejecutar 001→016 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
 en la web y `update perfiles set rol = 'duenio' where email = '…';`.
 
 ### Tareas automáticas
@@ -220,8 +233,10 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 ## 6. Pendientes y advertencias
 - **Academia:** la fecha de apertura está en dos lugares (`js/escuela.js` y `crear_inscripcion` en la base); si se
   cambia, cambiar los dos. No tiene fecha de cierre todavía.
-- **A futuro (pedido del cliente): perfil "Coach".** Un rol nuevo con su propio panel para registrar a sus alumnos,
-  controlar las mensualidades (quién pagó cada mes), asistencia y demás, a partir de la tabla `inscripciones`.
+- **A futuro (pedido del cliente), Academia interactiva:** que los alumnos entren a la sección Academia y vean sus planes
+  de entrenamiento, para qué sirve cada uno y su progreso (estadísticas que cambian), todo configurable por el profesor
+  desde su panel. Ya existe la base (alumnos, asistencias, cuotas).
+- **Rachas:** falta definir premios (cuántas semanas y qué premio) y, si se quiere, rachas por grupo de amigos.
 - **Después de las fiestas (7/1/2027):** la web vuelve sola al diseño tradicional (verde). Conviene entrar a
   ojedita.com ese día y confirmar que se ve en verde. Si para fin de 2027 se quiere repetir, solo hay que cambiar el año
   del logo/piezas si hiciera falta: el script del `<head>` se activa todos los diciembres.
