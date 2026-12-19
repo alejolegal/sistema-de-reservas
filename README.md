@@ -274,9 +274,9 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 ---
 
 ## 7. Cómo retomar en un chat nuevo
-**Estado al 19/12/2026 (último PR: rachas en grupo con fueguito).** Todo lo de arriba está publicado y funcionando.
-Datos reales a cuidar: inscriptos de la Academia (17+), reservas desde el 1/12. Rol `profesor` creado pero todavía sin
-cuenta asignada: el profesor se registra con profesor@unshowmas.com y el dueño lo asigna en Panel → Academia.
+**Estado al 19/12/2026 (último PR: #38, rol Profesor solo desde Clientes).** Todo lo de arriba está publicado y funcionando.
+Datos reales a cuidar: inscriptos de la Academia (17+), reservas desde el 1/12. Equipo actual: profesor **Brahim Noel
+Zarza** (rol `profesor`); control: "Control alquiler" e Ismael Aquino. Los roles se cambian en Panel → Clientes.
 Excepciones de cobro hechas a mano (quedan en `notas` del turno): Edgar Guerrero (E944D5, 1,5 h), Micaela Barreto
 (CFD192, 30 min por cancha resbalosa: $12.500).
 
