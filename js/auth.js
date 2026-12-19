@@ -4,11 +4,13 @@
 const Auth = (() => {
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const PASSWORD_MIN = 6;
-    const PAGINAS_PERMITIDAS = ['index.html', 'perfil.html', 'admin.html', 'torneos.html'];
+    const PAGINAS_PERMITIDAS = ['index.html', 'perfil.html', 'admin.html', 'torneos.html', 'profesor.html'];
     let usuario = null; // perfil + email
 
     const esStaff = (u = usuario) => !!u && ['control', 'duenio'].includes(u.rol);
     const esDuenio = (u = usuario) => !!u && u.rol === 'duenio';
+    const esProfesor = (u = usuario) => !!u && u.rol === 'profesor';
+    const esAcademia = (u = usuario) => esProfesor(u) || esDuenio(u);   // panel del profesor: profesor y dueño
 
     function traducir(error) {
         const t = String(error?.message || error || '');
@@ -100,6 +102,12 @@ const Auth = (() => {
         return usuario;
     }
 
+    function requerirAcademia() {
+        if (!usuario) { irALogin(); return null; }
+        if (!esAcademia()) { location.replace('index.html'); return null; }
+        return usuario;
+    }
+
     async function logout() {
         await Db.sb.auth.signOut();
         usuario = null;
@@ -107,8 +115,8 @@ const Auth = (() => {
     }
 
     return {
-        iniciar, login, registrar, logout, actualizarPerfil, cambiarPassword, requerirStaff, destinoSeguro,
+        iniciar, login, registrar, logout, actualizarPerfil, cambiarPassword, requerirStaff, requerirAcademia, destinoSeguro,
         recargar: async () => cargarPerfil((await Db.sb.auth.getUser()).data?.user || null),
-        usuario: () => usuario, esStaff, esDuenio
+        usuario: () => usuario, esStaff, esDuenio, esProfesor, esAcademia
     };
 })();

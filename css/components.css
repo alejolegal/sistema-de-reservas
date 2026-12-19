@@ -622,3 +622,49 @@ button.insc-opcion:active { transform: scale(.99); }
 .academia .insc-nav .btn:not(.btn-secundario) { background: var(--aca-volt); color: var(--aca-noche); font-weight: 800; border-color: var(--aca-volt); }
 .academia .insc-nav .btn:not(.btn-secundario):hover { filter: brightness(.95); }
 .academia .insc-nav .btn:disabled { background: var(--borde); border-color: var(--borde); color: var(--texto-suave); }
+
+/* ===== RACHAS (inicio, Mis reservas y página del turno): semanas seguidas jugando ===== */
+.racha-card { display: flex; gap: 1.1rem; align-items: stretch; background: var(--marca-oscuro); color: var(--blanco); border-radius: var(--radio); padding: 1.1rem 1.2rem; margin-bottom: 1.25rem; box-shadow: var(--sombra); }
+.racha-card.peligro { outline: 2px solid var(--acento); outline-offset: -2px; }
+.racha-num { flex: none; width: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: rgba(255, 255, 255, .08); text-align: center; padding: .6rem .4rem; }
+.racha-num strong { font-size: 2.8rem; line-height: 1; color: var(--acento); font-variant-numeric: tabular-nums; }
+.racha-num span { font-size: .78rem; line-height: 1.25; margin-top: .3rem; opacity: .85; }
+.racha-info { flex: 1; min-width: 0; }
+.racha-titulo { margin: 0; font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--acento); }
+.racha-estado { margin: .2rem 0 .6rem; font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+.racha-semanas { list-style: none; display: grid; grid-template-columns: repeat(8, 1fr); gap: .35rem; margin: 0 0 .6rem; padding: 0; max-width: 300px; }
+.racha-semanas li { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); }
+.racha-semanas li.si { background: var(--acento); }
+.racha-semanas li.hoy { box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); }
+.racha-meta { margin: 0 0 .7rem; font-size: .85rem; opacity: .85; }
+.racha-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.racha-card .btn-secundario { background: transparent; color: var(--blanco); border-color: rgba(255, 255, 255, .45); }
+.racha-card .btn:not(.btn-secundario) { background: var(--acento); border-color: var(--acento); color: var(--marca-oscuro); font-weight: 800; }
+.racha-card.compacta { margin-top: 1rem; }
+@media (max-width: 480px) {
+    .racha-card { flex-direction: column; }
+    .racha-num { width: 100%; flex-direction: row; gap: .6rem; padding: .5rem; }
+    .racha-num span { margin: 0; text-align: left; }
+    .racha-num span br { display: none; }
+}
+
+.rachas-seccion { margin: 0 0 1.5rem; }
+.rachas-inicio { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.25rem; background: var(--marca-oscuro); color: var(--blanco); border-radius: var(--radio); padding: 1.4rem; box-shadow: var(--sombra); }
+.rachas-kicker { margin: 0; font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--acento); }
+.rachas-como h2 { margin: .25rem 0 .8rem; font-size: 1.45rem; line-height: 1.2; color: var(--blanco); }
+.rachas-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.rachas-pasos li { display: flex; gap: .65rem; align-items: flex-start; }
+.rachas-pasos b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: var(--marca-oscuro); font-size: .85rem; }
+.rachas-pasos span { opacity: .92; }
+.rachas-mia { margin: .9rem 0 0; padding: .6rem .8rem; border-radius: 10px; background: rgba(255, 255, 255, .08); }
+.rachas-mia strong { color: var(--acento); }
+.rachas-ranking { background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; }
+.rachas-ranking h3 { margin: 0 0 .6rem; font-size: 1rem; color: var(--blanco); }
+.rachas-ranking ol { list-style: none; margin: 0 0 .9rem; padding: 0; }
+.rachas-ranking li { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.rachas-ranking li b { width: 22px; text-align: center; color: var(--acento); }
+.rachas-ranking li span { flex: 1; }
+.rachas-ranking li strong { font-size: .9rem; }
+.rachas-ranking .muted { color: rgba(255, 255, 255, .75); }
+.rachas-ranking .btn { margin-top: auto; align-self: flex-start; background: var(--acento); border-color: var(--acento); color: var(--marca-oscuro); font-weight: 800; }
+@media (max-width: 760px) { .rachas-inicio { grid-template-columns: 1fr; } }

@@ -253,4 +253,4 @@ details.plegable > summary::-webkit-details-marker { display: none; }
 .btn[hidden] { display: none; }
 
 /* Dentro de la Academia los colores de marca pasan a los de su identidad (también en fiestas) */
-.academia, .aca-banner { --marca: #15305a; --marca-2: #0b1a2e; --marca-oscuro: #0b1a2e; --acento-suave: #f1fbd2; --suave: #eef2f8; --borde: #d5deeb; --texto-suave: #55627a; --anillo-seleccion: rgba(200, 240, 49, .6); }
+.academia, .aca-banner, .pagina-profesor { --marca: #15305a; --marca-2: #0b1a2e; --marca-oscuro: #0b1a2e; --acento-suave: #f1fbd2; --suave: #eef2f8; --borde: #d5deeb; --texto-suave: #55627a; --anillo-seleccion: rgba(200, 240, 49, .6); }

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Panel del profesor | Un Show Más</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0b1a2e">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/marca/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/img/marca/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="assets/img/marca/favicon-96.png">
+    <link rel="apple-touch-icon" href="assets/img/marca/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body class="pagina-profesor">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header id="site-header" class="site-header"></header>
+
+    <main id="contenido" class="academia profe" hidden>
+        <section class="profe-hero">
+            <div class="container admin-container">
+                <p class="aca-kicker">Academia Un Show Más</p>
+                <h1 id="profe-saludo">Panel del profesor</h1>
+                <p class="profe-sub">Tus alumnos, las cuotas y la asistencia, todo en un lugar.</p>
+            </div>
+        </section>
+
+        <div class="container admin-container profe-cuerpo">
+            <section id="profe-kpis" class="kpis" aria-label="Resumen"></section>
+
+            <div class="admin-tabs" role="tablist" aria-label="Secciones">
+                <button type="button" role="tab" class="admin-tab active" data-ptab="alumnos" aria-selected="true">Alumnos</button>
+                <button type="button" role="tab" class="admin-tab" data-ptab="asistencia" aria-selected="false">Asistencia</button>
+                <button type="button" role="tab" class="admin-tab" data-ptab="cuotas" aria-selected="false">Cuotas</button>
+                <button type="button" role="tab" class="admin-tab" data-ptab="resumen" aria-selected="false">Resumen</button>
+            </div>
+
+            <!-- ALUMNOS -->
+            <section class="admin-panel" id="ppanel-alumnos" role="tabpanel">
+                <div class="card-box">
+                    <div class="panel-cabecera">
+                        <div>
+                            <h2 class="perfil-sec-title">Alumnos</h2>
+                            <p class="muted">Tocá un alumno para ver su ficha, asignarle horario y escribirle.</p>
+                        </div>
+                        <div class="filtros">
+                            <div class="segmentado" id="pa-act">
+                                <button type="button" data-v="" class="active">Todas</button>
+                                <button type="button" data-v="escuelita">Escuelita</button>
+                                <button type="button" data-v="pretemporada">Pretemporada</button>
+                            </div>
+                            <div class="segmentado" id="pa-hor">
+                                <button type="button" data-v="" class="active">Todo horario</button>
+                                <button type="button" data-v="manana">Mañana</button>
+                                <button type="button" data-v="tarde">Tarde</button>
+                                <button type="button" data-v="sin">Sin asignar</button>
+                            </div>
+                            <div class="field field-busqueda">
+                                <label for="pa-buscar" class="sr-only">Buscar alumno</label>
+                                <input type="search" id="pa-buscar" placeholder="Buscar por nombre, DNI o teléfono">
+                            </div>
+                            <button type="button" class="btn btn-secundario" id="pa-telefonos">Copiar teléfonos</button>
+                        </div>
+                    </div>
+                    <div id="pa-lista" class="tabla-wrap"></div>
+                </div>
+            </section>
+
+            <!-- ASISTENCIA -->
+            <section class="admin-panel" id="ppanel-asistencia" role="tabpanel" hidden>
+                <div class="card-box">
+                    <div class="panel-cabecera">
+                        <div>
+                            <h2 class="perfil-sec-title">Tomar asistencia</h2>
+                            <p class="muted">Elegí el día y el grupo, marcá quién vino y guardá.</p>
+                        </div>
+                        <div class="filtros">
+                            <div class="field"><label for="as-fecha" class="sr-only">Día de la clase</label><input type="date" id="as-fecha"></div>
+                            <div class="segmentado" id="as-act">
+                                <button type="button" data-v="escuelita" class="active">Escuelita</button>
+                                <button type="button" data-v="pretemporada">Pretemporada</button>
+                            </div>
+                            <div class="segmentado" id="as-hor">
+                                <button type="button" data-v="" class="active">Todos</button>
+                                <button type="button" data-v="manana">Mañana</button>
+                                <button type="button" data-v="tarde">Tarde</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="as-lista"></div>
+                </div>
+            </section>
+
+            <!-- CUOTAS -->
+            <section class="admin-panel" id="ppanel-cuotas" role="tabpanel" hidden>
+                <div class="card-box">
+                    <div class="panel-cabecera">
+                        <div>
+                            <h2 class="perfil-sec-title">Cuotas del mes</h2>
+                            <p class="muted">Pagan los alumnos activos (los que ya vienen a clases). Registrá cada cobro y mandá recordatorios a los que deben.</p>
+                        </div>
+                        <div class="filtros">
+                            <div class="field"><label for="cu-mes" class="sr-only">Mes</label><select id="cu-mes"></select></div>
+                            <div class="segmentado" id="cu-ver">
+                                <button type="button" data-v="" class="active">Todos</button>
+                                <button type="button" data-v="debe">Deben</button>
+                                <button type="button" data-v="pago">Pagaron</button>
+                            </div>
+                            <button type="button" class="btn btn-secundario" id="cu-excel">Descargar Excel</button>
+                        </div>
+                    </div>
+                    <div id="cu-kpis" class="kpis kpis-chicos"></div>
+                    <div id="cu-lista" class="tabla-wrap"></div>
+                </div>
+            </section>
+
+            <!-- RESUMEN -->
+            <section class="admin-panel" id="ppanel-resumen" role="tabpanel" hidden>
+                <div class="card-box" id="re-caja"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer id="site-footer" class="site-footer"></footer>
+
+    <script src="vendor/supabase-2.119.0.js"></script>
+    <script src="js/env.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/escuela.js"></script>
+    <script src="js/profesor.js"></script>
+</body>
+
+</html>

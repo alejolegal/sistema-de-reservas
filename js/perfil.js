@@ -17,6 +17,8 @@
             document.getElementById('form-password').addEventListener('submit', guardarPassword);
         }
         await renderReservas();
+        const racha = await Rachas.delVisitante();
+        if (racha) document.getElementById('racha-perfil').innerHTML = Rachas.tarjeta(racha);
     }
 
     function renderResumen(reservas = []) {

@@ -3,7 +3,7 @@
 document.addEventListener('DOMContentLoaded', () => UI.arrancar('login', async () => {
     const parametros = new URLSearchParams(location.search);
     const destino = Auth.destinoSeguro(parametros.get('next'));
-    const irADestino = () => location.replace(destino || (Auth.esStaff() ? 'admin.html' : 'index.html'));
+    const irADestino = () => location.replace(destino || (Auth.esStaff() ? 'admin.html' : Auth.esProfesor() ? 'profesor.html' : 'index.html'));
 
     if (Auth.usuario()) { irADestino(); return; }
 
