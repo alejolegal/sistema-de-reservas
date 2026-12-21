@@ -131,6 +131,8 @@ const UI = (() => {
             items.push(enlace('login.html', 'Ingresar', 'login'));
         }
 
+        // Botón de racha en el encabezado (en las páginas que cargan js/rachas.js, menos la propia página de Rachas)
+        const conRachas = typeof Rachas !== 'undefined' && activa !== 'rachas';
         const tipos = [...new Set(Config.canchasActivas().map((c) => c.tipo).filter(Boolean))].join(' · ');
         host.className = 'site-header';
         host.innerHTML = `
@@ -139,6 +141,7 @@ const UI = (() => {
                     <img class="brand-logo" src="assets/img/marca/logo-160.webp" alt="" width="54" height="48">
                     <span class="brand-text"><strong>${Utils.esc(nombre)}</strong><small>${Utils.esc(tipos || 'Reservas online')}</small></span>
                 </a>
+                ${conRachas ? '<div class="racha-chip-host" id="racha-chip"></div>' : ''}
                 <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu">Menú</button>
                 <nav id="nav-menu" class="nav-menu" aria-label="Principal">${items.join('')}</nav>
             </div>`;
@@ -151,6 +154,7 @@ const UI = (() => {
         });
         const salir = host.querySelector('[data-accion="salir"]');
         if (salir) salir.addEventListener('click', Auth.logout);
+        if (conRachas) Rachas.montarChip(host.querySelector('#racha-chip'));
     }
 
     function montarPie() {

@@ -80,10 +80,28 @@
                 <form id="form-cargar" class="cargar-grid" onsubmit="return false" novalidate>
                     <div class="cargar-col cargar-quien">
                         <p class="paso-titulo"><span>1</span> ¿Quién reserva?</p>
-                        <div id="cg-credito" class="credito-activo" hidden></div>
-                        <div id="cg-sugerencia" class="credito-sugerencia" hidden></div>
-                        <div class="field"><label for="cg-nombre">Nombre y apellido</label><input type="text" id="cg-nombre" list="cg-clientes" autocomplete="off" required maxlength="80"></div>
-                        <div class="field"><label for="cg-tel">WhatsApp</label><input type="tel" id="cg-tel" inputmode="numeric" placeholder="Ej: 3794789285"></div>
+                        <div class="segmentado cg-tipo" id="cg-tipo" role="group" aria-label="Para quién es el turno">
+                            <button type="button" data-tipo="cliente" class="active" aria-pressed="true">Un cliente</button>
+                            <button type="button" data-tipo="academia" aria-pressed="false">La Academia</button>
+                        </div>
+                        <div id="cg-aca" class="cg-aca" hidden>
+                            <strong>Turno de la Academia</strong>
+                            <small>Para los entrenamientos. No se cobra y en la web el horario se ve como "Academia" en vez de "Ocupado".</small>
+                            <div class="field"><label for="cg-semanas">¿Se repite?</label>
+                                <select id="cg-semanas">
+                                    <option value="1">Solo este día</option>
+                                    <option value="4">Todas las semanas, por 4 semanas</option>
+                                    <option value="8">Todas las semanas, por 8 semanas</option>
+                                    <option value="12">Todas las semanas, por 12 semanas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="cg-cliente">
+                            <div id="cg-credito" class="credito-activo" hidden></div>
+                            <div id="cg-sugerencia" class="credito-sugerencia" hidden></div>
+                            <div class="field"><label for="cg-nombre">Nombre y apellido</label><input type="text" id="cg-nombre" list="cg-clientes" autocomplete="off" required maxlength="80"></div>
+                            <div class="field"><label for="cg-tel">WhatsApp</label><input type="tel" id="cg-tel" inputmode="numeric" placeholder="Ej: 3794789285"></div>
+                        </div>
                         <datalist id="cg-clientes"></datalist>
                     </div>
 
@@ -99,7 +117,8 @@
                     </div>
 
                     <div class="cargar-col cargar-pago">
-                        <p class="paso-titulo"><span>4</span> ¿Pagó seña?</p>
+                        <p class="paso-titulo" id="cg-paso4"><span>4</span> ¿Pagó seña?</p>
+                        <p id="cg-pago-aca" class="hint" hidden>Los turnos de la Academia no se cobran.</p>
                         <p id="cg-pago-credito" class="hint" hidden></p>
                         <div id="cg-pago-opciones" class="chips-elegir" role="group" aria-label="Seña">
                             <button type="button" class="chip-elegir active" data-pago="0" aria-pressed="true">No pagó</button>

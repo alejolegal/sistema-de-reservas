@@ -75,8 +75,18 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
     (chico / medio / grande), se apaga en gris con 0 y tiembla en "peligro". Al tocarlo se aviva y suelta chispas.
     **Festejo en pantalla** (`Rachas.celebrar`) la primera vez que se activa una racha y cada vez que sube (se recuerda
     lo visto en `localStorage.rachaVista`), al crear un grupo y al sumarse. Simulación: `rachas.html?demo=1`.
-  - Dónde se ve: inicio (sección Rachas), página Rachas, Mis reservas (tu racha, tus grupos, "Invitar a la app") y la
-    página de cada turno.
+  - **Botón de racha en el encabezado** (`Rachas.montarChip`, lo monta `UI.montarEncabezado` en las páginas que cargan
+    `js/rachas.js`: inicio, Mis reservas y turno; no en la propia página Rachas): chico, como las rachas de las redes,
+    fueguito + número (la mejor racha entre la personal y la de sus grupos) + "Racha". Late hasta que lo tocan la primera
+    vez (`localStorage.rachaChipVisto`). Al tocarlo se despliega un menú con su racha, sus grupos (con "Invitar" por
+    WhatsApp), "Crear mi grupo", "Invitar amigos" y "Ver todo". Ya no hay sección grande de Rachas en el inicio.
+  - Dónde más se ve: página Rachas, Mis reservas (tu racha, tus grupos, "Invitar a la app") y la página de cada turno.
+- **Turnos de la Academia** (migración 018): en **Cargar turno** el paso 1 tiene "Un cliente / La Academia". En modo
+  Academia no pide nombre ni cobra, permite hasta 3 horas y repetir el mismo día y hora 4, 8 o 12 semanas
+  (`crear_turno_academia`: saltea días cerrados u ocupados y los informa). Columna `reservas.academia`; precio 0.
+  En la web el horario se ve **"Academia"** (azul noche y lima) y el aviso del día dice "La Academia entrena a las …";
+  en la grilla del panel se ve como "Academia · Entrenamiento". El primer entrenamiento fue el **lunes 21/12/2026 a las
+  9 en la cancha de Fútbol 7** (turno B96B64).
 - **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
 - **Efectos ("que se sienta lindo"):** ver sección **4. Marca y tono → Efectos y movimiento**.
 
@@ -159,8 +169,9 @@ scripts/dev.mjs  servidor local que imita Vercel
 | 015 | Panel del profesor: rol `profesor`, `academia_pagos`, `academia_asistencias`, horario y estado "activo" |
 | 016 | Rachas: `clave_tel`, `racha_de_clave`, `mi_racha`, `racha_reserva`, `ranking_rachas` |
 | 017 | Rachas en grupo: `racha_grupos`, `racha_miembros`, comodines, lluvia protegida, `rachas_resumen`; sin ranking |
+| 018 | Turnos de la Academia: `reservas.academia`, `crear_turno_academia`, `ocupacion` devuelve `academia` |
 
-Proyecto desde cero: ejecutar 001→017 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
+Proyecto desde cero: ejecutar 001→018 en el SQL Editor de Supabase; desactivar "Confirm email" en Auth; registrarse
 en la web y `update perfiles set rol = 'duenio' where email = '…';`.
 
 ### Tareas automáticas
@@ -274,7 +285,7 @@ Claude hace falta `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle
 ---
 
 ## 7. Cómo retomar en un chat nuevo
-**Estado al 19/12/2026 (último PR: #38, rol Profesor solo desde Clientes).** Todo lo de arriba está publicado y funcionando.
+**Estado al 21/12/2026 (último PR: turnos de la Academia y botón de racha en el encabezado).** Todo lo de arriba está publicado y funcionando.
 Datos reales a cuidar: inscriptos de la Academia (17+), reservas desde el 1/12. Equipo actual: profesor **Brahim Noel
 Zarza** (rol `profesor`); control: "Control alquiler" e Ismael Aquino. Los roles se cambian en Panel → Clientes.
 Excepciones de cobro hechas a mano (quedan en `notas` del turno): Edgar Guerrero (E944D5, 1,5 h), Micaela Barreto

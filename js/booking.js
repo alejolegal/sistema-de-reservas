@@ -57,11 +57,11 @@ const Booking = (() => {
     const ocupante = (ctx, canchaId, fecha, hora) => ctx.ocupacion.find((o) =>
         o.cancha_id === canchaId && o.fecha === fecha && hora >= o.hora_inicio && hora < o.hora_inicio + o.horas) || null;
 
-    // 'libre' | 'ocupado' | 'fijo' | 'reservando' | 'vencido' | 'cerrado'
+    // 'libre' | 'ocupado' | 'fijo' | 'academia' | 'reservando' | 'vencido' | 'cerrado'
     function estadoHora(ctx, canchaId, fecha, hora) {
         if (ctx.cerradas.has(fecha)) return 'cerrado';
         const o = ocupante(ctx, canchaId, fecha, hora);
-        if (o) return o.estado === 'pendiente_pago' ? 'reservando' : o.fijo ? 'fijo' : 'ocupado';
+        if (o) return o.estado === 'pendiente_pago' ? 'reservando' : o.academia ? 'academia' : o.fijo ? 'fijo' : 'ocupado';
         const limite = Utils.crearFecha(fecha, hora);
         limite.setUTCMinutes(limite.getUTCMinutes() + Config.get().toleranciaMinutos);
         return ctx.ahora > limite ? 'vencido' : 'libre';
@@ -108,13 +108,14 @@ const Booking = (() => {
         return { total, lista, descuento, promo: hora < cancha.precioHora, senia, saldo: total - senia, comision, aPagarOnline: senia + comision };
     }
 
-    function validarSeleccion(ctx, { canchaId, fecha, hora, horas = 1 }) {
+    function validarSeleccion(ctx, { canchaId, fecha, hora, horas = 1, max }) {
         const cfg = Config.get();
+        const tope = max || cfg.maxHorasReserva;
         const cancha = Config.canchaPorId(canchaId);
         if (!cancha || !cancha.activa) return { ok: false, mensaje: 'La cancha elegida no está disponible.' };
         if (ctx.cerradas.has(fecha)) return { ok: false, mensaje: 'El complejo está cerrado ese día.' };
         if (hora === null || hora === undefined) return { ok: false, mensaje: 'Elegí un horario.' };
-        if (horas < 1 || horas > cfg.maxHorasReserva) return { ok: false, mensaje: `Se pueden reservar entre 1 y ${cfg.maxHorasReserva} horas seguidas.` };
+        if (horas < 1 || horas > tope) return { ok: false, mensaje: `Se pueden reservar entre 1 y ${tope} horas seguidas.` };
         const tramo = horasConsecutivas(hora, horas);
         if (!tramo) return { ok: false, mensaje: 'El turno se pasa del horario de cierre.' };
         for (const h of tramo) {

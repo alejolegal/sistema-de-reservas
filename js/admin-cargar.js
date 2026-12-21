@@ -5,7 +5,9 @@
 const AdminCargar = (() => {
     const $ = (id) => document.getElementById(id);
     const SEMANAS = 2;
-    const estado = { cancha: null, fecha: null, hora: null, horas: 1, credito: null };
+    const estado = { cancha: null, fecha: null, hora: null, horas: 1, credito: null, academia: false };
+    const MAX_ACADEMIA = 3; // los entrenamientos pueden durar más que un alquiler común
+    const maxHoras = () => (estado.academia ? Math.max(MAX_ACADEMIA, Config.get().maxHorasReserva) : Config.get().maxHorasReserva);
     let creditos = []; // turnos suspendidos con seña a favor
     let ctx = null;
     let conocidos = [];
@@ -32,6 +34,7 @@ const AdminCargar = (() => {
             if (p.nombre !== undefined) $('cg-nombre').value = p.nombre;
             if (p.telefono !== undefined) $('cg-tel').value = p.telefono;
             if (p.credito) aplicarCredito(p.credito);
+            if (estado.academia && (p.nombre !== undefined || p.credito)) elegirTipo(false);
         }
         if (!estado.cancha || !canchas.some((c) => c.id === estado.cancha)) estado.cancha = canchas[0]?.id || null;
         if (!estado.fecha || estado.fecha < Utils.hoyISO()) estado.fecha = Utils.hoyISO();
@@ -80,7 +83,6 @@ const AdminCargar = (() => {
     }
 
     function renderHorarios() {
-        const cfg = Config.get();
         if (ctx.cerradas.has(estado.fecha)) {
             $('cg-horas').innerHTML = `<p class="aviso-cerrado"><strong>El complejo está cerrado ese día.</strong> ${Utils.esc(ctx.cerradas.get(estado.fecha) || '')}</p>`;
             $('cg-duracion').innerHTML = '';
@@ -94,11 +96,11 @@ const AdminCargar = (() => {
                 const marcado = tramo.includes(h);
                 return `<button type="button" class="slot libre${marcado ? ' seleccionado' : ''}" data-hora="${h}" aria-pressed="${marcado}">${Utils.hhmm(h)}</button>`;
             }
-            const texto = { ocupado: 'Ocupado', fijo: 'Fijo', reservando: 'Ocupado', vencido: 'Pasó' }[e] || '';
+            const texto = { ocupado: 'Ocupado', fijo: 'Fijo', academia: 'Academia', reservando: 'Ocupado', vencido: 'Pasó' }[e] || '';
             return `<button type="button" class="slot ${e}" disabled>${Utils.hhmm(h)}<small>${texto}</small></button>`;
         }).join('');
-        $('cg-duracion').innerHTML = cfg.maxHorasReserva > 1
-            ? Array.from({ length: cfg.maxHorasReserva }, (_, i) => `<button type="button" class="opcion-duracion${estado.horas === i + 1 ? ' active' : ''}" data-horas="${i + 1}" aria-pressed="${estado.horas === i + 1}">${i + 1} hora${i ? 's' : ''}</button>`).join('')
+        $('cg-duracion').innerHTML = maxHoras() > 1
+            ? Array.from({ length: maxHoras() }, (_, i) => `<button type="button" class="opcion-duracion${estado.horas === i + 1 ? ' active' : ''}" data-horas="${i + 1}" aria-pressed="${estado.horas === i + 1}">${i + 1} hora${i ? 's' : ''}</button>`).join('')
             : '';
         renderResumen();
     }
@@ -169,6 +171,14 @@ const AdminCargar = (() => {
             b.setAttribute('aria-pressed', String(b.dataset.pago === tipo));
         });
         const c = calculo();
+        if (estado.academia) {
+            $('cg-resumen').innerHTML = c
+                ? `<strong>Academia</strong> · ${Utils.esc(c.cancha.nombre)} · ${Utils.esc(Utils.fechaAmigable(estado.fecha))} · ${Booking.rango({ hora_inicio: estado.hora, horas: estado.horas })}<br>
+                   ${Number($('cg-semanas').value) > 1 ? `Se repite ${$('cg-semanas').value} semanas (mismo día y hora)` : 'Solo este día'} · Sin cobro`
+                : 'Elegí un horario libre.';
+            $('cg-guardar').disabled = !c;
+            return;
+        }
         const seniaBtn = document.querySelector('#cg-pago-opciones [data-pago="senia"]');
         seniaBtn.textContent = c ? `Pagó la seña (${Utils.moneda(c.senia)})` : 'Pagó la seña';
         $('cg-resumen').innerHTML = c
@@ -178,7 +188,67 @@ const AdminCargar = (() => {
         $('cg-guardar').disabled = !c;
     }
 
+    // Para quién es el turno: un cliente o la Academia (entrenamientos, sin cobro).
+    function elegirTipo(academia) {
+        estado.academia = academia;
+        if (academia && estado.credito) quitarCredito();
+        $('cg-tipo').querySelectorAll('[data-tipo]').forEach((b) => {
+            const on = (b.dataset.tipo === 'academia') === academia;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
+        $('cg-aca').hidden = !academia;
+        $('cg-cliente').hidden = academia;
+        $('cg-pago-aca').hidden = !academia;
+        $('cg-pago-opciones').hidden = academia || !!estado.credito;
+        $('cg-monto-campo').hidden = true;
+        $('cg-paso4').innerHTML = `<span>4</span> ${academia ? 'Cobro' : '¿Pagó seña?'}`;
+        $('cg-guardar').textContent = academia ? 'Guardar turno de la Academia' : 'Guardar turno';
+        if (estado.horas > maxHoras()) { estado.horas = 1; }
+        if (ctx) renderHorarios();
+        if (!academia) sugerirCredito(); else $('cg-sugerencia').hidden = true;
+    }
+
+    async function guardarAcademia() {
+        const error = $('cg-error');
+        const mostrar = (m) => { error.textContent = m; error.hidden = !m; };
+        const c = calculo();
+        if (!c) { mostrar('Elegí un horario libre.'); return; }
+        mostrar('');
+        let r;
+        try {
+            r = await UI.conBoton($('cg-guardar'), 'Guardando…', () => Db.rpc('crear_turno_academia', {
+                p_cancha: estado.cancha, p_fecha: estado.fecha, p_hora: estado.hora, p_horas: estado.horas,
+                p_semanas: Number($('cg-semanas').value) || 1, p_notas: $('cg-notas').value.trim()
+            }));
+        } catch (e) { mostrar(e.message); cargarHorarios(); return; }
+        const creados = r?.creados || [];
+        const salteados = r?.salteados || [];
+        if (!creados.length) { mostrar(`No se cargó ningún turno: ${salteados.map((s) => `${Utils.fechaCorta(s.fecha)} (${s.motivo.toLowerCase()})`).join(', ')}.`); cargarHorarios(); return; }
+        $('form-cargar').hidden = true;
+        $('cg-listo').hidden = false;
+        $('cg-listo').innerHTML = `
+            <div class="estado-hero tono-ok"><div class="estado-icono" aria-hidden="true">✓</div><h3>${creados.length > 1 ? `${creados.length} turnos de la Academia guardados` : 'Turno de la Academia guardado'}</h3>
+            <p>${Utils.esc(c.cancha.nombre)} · ${Booking.rango({ hora_inicio: estado.hora, horas: estado.horas })} · ${creados.map((x) => Utils.esc(Utils.fechaCorta(x.fecha))).join(', ')}</p>
+            <p class="muted">En la web esos horarios se ven como "Academia".</p></div>
+            ${salteados.length ? `<p class="aviso-cerrado"><strong>No se cargaron:</strong> ${salteados.map((s) => `${Utils.esc(Utils.fechaCorta(s.fecha))} (${Utils.esc(s.motivo.toLowerCase())})`).join(', ')}.</p>` : ''}
+            <div class="acciones-reserva">
+                <button type="button" class="btn" data-otro>Cargar otro turno</button>
+                <button type="button" class="btn btn-secundario" data-ver-grilla>Ver en la grilla</button>
+            </div>`;
+        $('cg-listo').querySelector('[data-otro]').addEventListener('click', () => {
+            estado.hora = null;
+            estado.horas = 1;
+            $('cg-notas').value = '';
+            render();
+        });
+        $('cg-listo').querySelector('[data-ver-grilla]').addEventListener('click', () => Admin.activar('grilla'));
+        $('cg-listo').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        Admin.refrescar();
+    }
+
     async function guardar() {
+        if (estado.academia) { guardarAcademia(); return; }
         const error = $('cg-error');
         const mostrar = (m) => { error.textContent = m; error.hidden = !m; };
         const nombre = $('cg-nombre').value.trim();
@@ -272,7 +342,7 @@ const AdminCargar = (() => {
             if (!b || b.disabled) return;
             const h = Number(b.dataset.hora);
             if (estado.hora === h) { estado.hora = null; renderHorarios(); return; }
-            const v = Booking.validarSeleccion(ctx, { canchaId: estado.cancha, fecha: estado.fecha, hora: h, horas: estado.horas });
+            const v = Booking.validarSeleccion(ctx, { canchaId: estado.cancha, fecha: estado.fecha, hora: h, horas: estado.horas, max: maxHoras() });
             if (!v.ok) { UI.toast(estado.horas > 1 ? `Desde las ${Utils.hhmm(h)} no hay ${estado.horas} horas seguidas libres.` : v.mensaje, 'aviso'); return; }
             estado.hora = h;
             renderHorarios();
@@ -281,7 +351,7 @@ const AdminCargar = (() => {
             const b = e.target.closest('[data-horas]');
             if (!b) return;
             estado.horas = Number(b.dataset.horas);
-            if (estado.hora !== null && !Booking.validarSeleccion(ctx, { canchaId: estado.cancha, fecha: estado.fecha, hora: estado.hora, horas: estado.horas }).ok) {
+            if (estado.hora !== null && !Booking.validarSeleccion(ctx, { canchaId: estado.cancha, fecha: estado.fecha, hora: estado.hora, horas: estado.horas, max: maxHoras() }).ok) {
                 UI.toast(`Desde las ${Utils.hhmm(estado.hora)} no hay ${estado.horas} horas seguidas libres. Elegí otro horario.`, 'aviso');
                 estado.hora = null;
             }
@@ -307,6 +377,11 @@ const AdminCargar = (() => {
         });
         $('cg-credito').addEventListener('click', (e) => { if (e.target.closest('[data-quitar-credito]')) quitarCredito(); });
         $('form-cargar').addEventListener('submit', (e) => { e.preventDefault(); guardar(); });
+        $('cg-tipo').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-tipo]');
+            if (b) elegirTipo(b.dataset.tipo === 'academia');
+        });
+        $('cg-semanas').addEventListener('change', renderResumen);
     });
 
     // Al refrescarse el panel (cada minuto o cuando entra una reserva) solo se actualizan los horarios libres.

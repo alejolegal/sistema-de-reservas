@@ -186,6 +186,13 @@ const Admin = (() => {
     }
 
     function htmlTurno(r) {
+        if (r.academia) {
+            return `<button type="button" class="turno estado-${r.estado} es-academia" data-reserva="${Utils.esc(r.id)}">
+                <strong>Academia</strong>
+                <small>${Booking.rango(r)}</small>
+                <span class="chips"><span class="mini mini-aca">Entrenamiento</span></span>
+            </button>`;
+        }
         const chips = [];
         if (r.estado === 'pendiente_pago') chips.push('<span class="mini mini-ambar">Esperando pago</span>');
         else if (r.turno_fijo_id) chips.push('<span class="mini mini-azul">Fijo</span>');
@@ -317,7 +324,7 @@ const Admin = (() => {
             titulo: 'Detalle del turno',
             clase: 'modal-ancho',
             cuerpo: `
-                <p><span class="badge ${e.clase}">${e.texto}</span>${r.turno_fijo_id ? ' <span class="mini mini-azul">Turno fijo</span>' : ''}</p>
+                <p><span class="badge ${e.clase}">${e.texto}</span>${r.turno_fijo_id ? ' <span class="mini mini-azul">Turno fijo</span>' : ''}${r.academia ? ' <span class="mini mini-aca">Turno de la Academia (no se cobra)</span>' : ''}</p>
                 <dl class="ticket-datos compacto">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
                 ${botones.length ? `<div class="acciones-detalle">${botones.join('')}</div>` : ''}
                 <div class="field"><label for="d-notas">Notas internas (no las ve el cliente)</label><textarea id="d-notas" maxlength="500">${Utils.esc(r.notas || '')}</textarea></div>

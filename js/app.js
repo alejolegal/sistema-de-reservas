@@ -21,7 +21,6 @@
         renderCatalogo();
         UI.revelar('.cancha-card, .reglas-card, .cta-fijo, .promo-temporada, .aca-banner');
         seccionEscuela();
-        Rachas.seccionInicio(document.getElementById('rachas'));
         await refrescar();
         mostrarPopupPromo();
 
@@ -302,7 +301,7 @@
                 const marcado = elegidas.includes(h);
                 return `<button type="button" class="slot libre${marcado ? ' seleccionado' : ''}" data-action="hora" data-hora="${h}" aria-pressed="${marcado}">${hora}</button>`;
             }
-            const texto = { ocupado: 'Ocupado', fijo: 'Turno fijo', reservando: 'Reservando', vencido: 'Pasó', cerrado: 'Cerrado' }[estado];
+            const texto = { ocupado: 'Ocupado', fijo: 'Turno fijo', academia: 'Academia', reservando: 'Reservando', vencido: 'Pasó', cerrado: 'Cerrado' }[estado];
             return `<button type="button" class="slot ${estado}" disabled aria-label="${hora}, ${texto}">${hora}<small>${texto}</small></button>`;
         }).join('');
 
@@ -317,7 +316,7 @@
 
         const delDia = ctx.ocupacion.filter((o) => o.cancha_id === cancha.id && o.fecha === s.fecha && o.estado === 'confirmada' && o.nombre_corto)
             .sort((a, b) => a.hora_inicio - b.hora_inicio);
-        const itemsFeed = delDia.map((o) => `<div class="feed-item"><span class="avatar" aria-hidden="true">${Utils.esc(o.nombre_corto.charAt(0))}</span><span><strong>${Utils.esc(o.nombre_corto)}</strong> juega a las <strong>${Utils.hhmm(o.hora_inicio)} hs</strong></span></div>`);
+        const itemsFeed = delDia.map((o) => `<div class="feed-item"><span class="avatar" aria-hidden="true">${Utils.esc(o.nombre_corto.charAt(0))}</span><span><strong>${Utils.esc(o.academia ? 'La Academia' : o.nombre_corto)}</strong> ${o.academia ? 'entrena' : 'juega'} a las <strong>${Utils.hhmm(o.hora_inicio)} hs</strong></span></div>`);
         const libresHoy = Config.horarios().filter((h) => Booking.estadoHora(ctx, cancha.id, s.fecha, h) === 'libre').length;
         const feed = itemsFeed.length ? `<div class="feed" data-feed aria-live="off">${itemsFeed[0]}</div>`
             : `<div class="feed feed-vacio">${libresHoy ? '¡Todavía está todo libre este día!' : 'No quedan horarios este día'}</div>`;
