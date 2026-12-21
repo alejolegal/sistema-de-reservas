@@ -733,8 +733,11 @@ button.insc-opcion:active { transform: scale(.99); }
 .racha-festejo-num.sube { animation: num-sube .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes num-sube { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-/* Botón de racha en el encabezado (chico, siempre a la vista) y su menú desplegable */
-.racha-chip-host { margin-left: auto; display: flex; }
+/* Botón flotante de racha (arriba del de WhatsApp) y su menú desplegable */
+.racha-flotante { position: fixed; right: 16px; bottom: 82px; z-index: 91; display: flex; }
+@supports (padding: max(0px)) { .racha-flotante { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 66px); } }
+.racha-flotante .racha-chip { background: var(--marca-oscuro); border-color: rgba(255, 255, 255, .2); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); min-height: 44px; padding: .3rem .75rem .3rem .45rem; }
+.racha-flotante .racha-chip .fuego.mini { --t: 24px; }
 .racha-chip { position: relative; display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem .25rem .4rem; min-height: 38px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .08); color: var(--blanco); font: inherit; cursor: pointer; transition: transform .15s ease; -webkit-tap-highlight-color: transparent; }
 .racha-chip:active { transform: scale(.94); }
 .racha-chip .fuego.mini { --t: 22px; cursor: inherit; }
@@ -747,7 +750,7 @@ button.insc-opcion:active { transform: scale(.99); }
 @keyframes chip-pulso { 0% { opacity: .9; transform: scale(.92); } 70%, 100% { opacity: 0; transform: scale(1.18); } }
 @keyframes chip-tiembla { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-10deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
 
-.racha-pop { position: fixed; z-index: 1500; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: none; background: var(--marca-oscuro); color: var(--blanco); border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; padding: .85rem 1rem 1rem; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); opacity: 0; transform: translateY(-8px) scale(.97); transform-origin: var(--flecha, 50%) 0; transition: opacity .2s ease, transform .22s cubic-bezier(.3, 1.4, .5, 1); }
+.racha-pop { position: fixed; z-index: 1500; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 170px); overflow-y: auto; scrollbar-width: none; background: var(--marca-oscuro); color: var(--blanco); border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; padding: .85rem 1rem 1rem; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); opacity: 0; transform: translateY(8px) scale(.97); transform-origin: var(--flecha, 50%) 100%; transition: opacity .2s ease, transform .22s cubic-bezier(.3, 1.4, .5, 1); }
 .racha-pop::-webkit-scrollbar { display: none; }
 .racha-pop.visible { opacity: 1; transform: none; }
 .racha-pop p { margin: 0; }
@@ -775,17 +778,3 @@ button.insc-opcion:active { transform: scale(.99); }
 .racha-pop-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .7rem !important; font-size: .8rem; opacity: .85; }
 .racha-pop-pie b { color: var(--acento); }
 .racha-pop-pie a { color: var(--blanco); font-weight: 700; }
-@media (max-width: 760px) {
-    .header-inner .brand { flex: 1 1 0; min-width: 0; }
-    .brand-text { min-width: 0; }
-    .brand-text strong, .brand-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .racha-chip-host { margin-left: 0; }
-    .header-inner { gap: .4rem; }
-    .nav-toggle { padding: .45rem .6rem; }
-    /* En el celular: fueguito con el número arriba y "Racha" abajo, para que entre al lado del nombre */
-    .racha-chip { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: .25rem; align-items: center; min-height: 38px; padding: .15rem .5rem .15rem .3rem; }
-    .racha-chip .fuego.mini { grid-row: 1 / 3; }
-    .racha-chip b { font-size: 1rem; align-self: end; }
-    .racha-chip .racha-chip-txt { font-size: .5rem; letter-spacing: .05em; align-self: start; line-height: 1.1; }
-}
-@media (max-width: 350px) { .racha-chip .racha-chip-txt { display: none; } .racha-chip b { align-self: center; } }
