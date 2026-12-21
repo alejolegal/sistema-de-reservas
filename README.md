@@ -75,11 +75,12 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
     (chico / medio / grande), se apaga en gris con 0 y tiembla en "peligro". Al tocarlo se aviva y suelta chispas.
     **Festejo en pantalla** (`Rachas.celebrar`) la primera vez que se activa una racha y cada vez que sube (se recuerda
     lo visto en `localStorage.rachaVista`), al crear un grupo y al sumarse. Simulación: `rachas.html?demo=1`.
-  - **Botón de racha en el encabezado** (`Rachas.montarChip`, lo monta `UI.montarEncabezado` en las páginas que cargan
-    `js/rachas.js`: inicio, Mis reservas y turno; no en la propia página Rachas): chico, como las rachas de las redes,
-    fueguito + número (la mejor racha entre la personal y la de sus grupos) + "Racha". Late hasta que lo tocan la primera
-    vez (`localStorage.rachaChipVisto`). Al tocarlo se despliega un menú con su racha, sus grupos (con "Invitar" por
-    WhatsApp), "Crear mi grupo", "Invitar amigos" y "Ver todo". Ya no hay sección grande de Rachas en el inicio.
+  - **Botón flotante de racha** arriba del de WhatsApp (`Rachas.montarChip`, lo monta `UI.montarRacha` en las páginas
+    que cargan `js/rachas.js`: inicio, Mis reservas y turno; no en la propia página Rachas). Chico, como las rachas de las
+    redes: fueguito + número (la mejor racha entre la personal y la de sus grupos) + "Racha". Late hasta que lo tocan la
+    primera vez (`localStorage.rachaChipVisto`). Al tocarlo se abre hacia arriba un menú con su racha, sus grupos (con
+    "Invitar" por WhatsApp), "Crear mi grupo", "Invitar amigos" y "Ver todo". (Se probó en el encabezado, pero en PC
+    desarmaba el menú.) No hay sección grande de Rachas en el inicio.
   - Dónde más se ve: página Rachas, Mis reservas (tu racha, tus grupos, "Invitar a la app") y la página de cada turno.
 - **Turnos de la Academia** (migración 018): en **Cargar turno** el paso 1 tiene "Un cliente / La Academia". En modo
   Academia no pide nombre ni cobra, permite hasta 3 horas y repetir el mismo día y hora 4, 8 o 12 semanas

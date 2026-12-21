@@ -178,7 +178,7 @@ const Rachas = (() => {
         </article>`;
     }
 
-    // ---------- Botón de racha en el encabezado (chico, como las rachas de las redes) ----------
+    // ---------- Botón flotante de racha, arriba del de WhatsApp (chico, como las rachas de las redes) ----------
     // Muestra la mejor racha del visitante (la suya o la de sus grupos). Al tocarlo se despliega
     // un menú con su racha, sus grupos, invitar amigos y crear grupo.
     const CLAVE_CHIP = 'rachaChipVisto';
@@ -253,12 +253,11 @@ const Rachas = (() => {
 
     function ubicarPop(boton) {
         if (!pop) return;
-        const header = document.getElementById('site-header');
-        const top = header ? header.getBoundingClientRect().bottom : 0;
+        // Se abre hacia arriba, alineado a la derecha con el botón
         const rb = boton.getBoundingClientRect();
-        pop.style.top = `${Math.max(0, top) + 8}px`;
+        pop.style.bottom = `${Math.round(window.innerHeight - rb.top + 10)}px`;
         const ancho = pop.offsetWidth;
-        const izq = Math.min(Math.max(12, rb.left + rb.width / 2 - ancho / 2), window.innerWidth - ancho - 12);
+        const izq = Math.min(Math.max(12, rb.right - ancho), window.innerWidth - ancho - 12);
         pop.style.left = `${izq}px`;
         pop.style.setProperty('--flecha', `${Math.round(rb.left + rb.width / 2 - izq)}px`);
     }
