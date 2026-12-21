@@ -151,8 +151,9 @@ form[hidden] { display: none; }
 .btn-dia.cerrado { text-decoration: none; }
 .btn-dia.cerrado.active small, .btn-dia.lleno.active small { color: #dfe5f5; }
 .slot.fijo { background: #eef1fb; color: #55624f; border-style: solid; cursor: not-allowed; }
-.slot.academia { background: var(--aca-noche); color: var(--aca-volt); border-color: var(--aca-noche-2); border-style: solid; cursor: not-allowed; }
-.slot.academia small { color: var(--aca-volt); }
+/* Academia: como "Ocupado" pero en azul suave (mismo peso visual que el resto de la grilla) */
+.slot.es-academia { background: color-mix(in srgb, var(--aca-noche-2) 10%, transparent); color: color-mix(in srgb, var(--aca-noche-2) 70%, transparent); border-color: color-mix(in srgb, var(--aca-noche-2) 28%, transparent); border-style: dashed; cursor: not-allowed; }
+.slot.es-academia small { color: var(--aca-noche-2); font-weight: 700; }
 .slot.reservando { background: var(--ambar-claro); color: #8a5a0c; border-color: #f0d28a; cursor: not-allowed; }
 .slot.cerrado { background: #f4f6f0; color: #a9b3a0; cursor: not-allowed; }
 .cancha-body .resumen { margin-top: 1rem; }

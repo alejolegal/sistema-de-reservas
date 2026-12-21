@@ -84,7 +84,7 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
 - **Turnos de la Academia** (migración 018): en **Cargar turno** el paso 1 tiene "Un cliente / La Academia". En modo
   Academia no pide nombre ni cobra, permite hasta 3 horas y repetir el mismo día y hora 4, 8 o 12 semanas
   (`crear_turno_academia`: saltea días cerrados u ocupados y los informa). Columna `reservas.academia`; precio 0.
-  En la web el horario se ve **"Academia"** (azul noche y lima) y el aviso del día dice "La Academia entrena a las …";
+  En la web el horario se ve **"Academia"** (azul suave con transparencia, como "Ocupado"; clase `.slot.es-academia`, no `.academia` porque esa es la de la página) y el aviso del día dice "La Academia entrena a las …";
   en la grilla del panel se ve como "Academia · Entrenamiento". El primer entrenamiento fue el **lunes 21/12/2026 a las
   9 en la cancha de Fútbol 7** (turno B96B64).
 - **Fiestas (temporada navideña, del 1/12 al 6/1):** ver sección **4. Marca y tono → Temporada de fiestas**.
