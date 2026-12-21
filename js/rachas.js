@@ -210,13 +210,13 @@ const Rachas = (() => {
         const visto = Utils.local.leer(CLAVE_CHIP, false);
         const b = host.querySelector('.racha-chip');
         b.className = `racha-chip${!visto ? ' llama-atencion' : ''}${r && enPeligro(r) ? ' peligro' : ''}${n ? ' encendida' : ''}`;
-        b.innerHTML = `${fuegoIcono(r || { actual: 0 }, 'mini')}<b>${n}</b><span class="racha-chip-txt">Racha</span>`;
+        b.innerHTML = `${fuegoIcono(r || { actual: 0 }, 'mini')}<b>${n}</b>`;
         b.setAttribute('aria-label', n ? `Tu racha: ${plural(n, 'semana', 'semanas')}. Abrir rachas` : 'Rachas: armá tu grupo y no dejen que se apague el fuego');
     }
 
     function montarChip(host) {
         if (!host) return;
-        host.innerHTML = `<button type="button" class="racha-chip llama-atencion" aria-haspopup="dialog" aria-expanded="false">${fuegoIcono({ actual: 0 }, 'mini')}<b>0</b><span class="racha-chip-txt">Racha</span></button>`;
+        host.innerHTML = `<button type="button" class="racha-chip llama-atencion" aria-haspopup="dialog" aria-expanded="false">${fuegoIcono({ actual: 0 }, 'mini')}<b>0</b></button>`;
         const boton = host.querySelector('.racha-chip');
         boton.addEventListener('click', (e) => { e.stopPropagation(); pop ? cerrarPop() : abrirPop(boton); });
         cargarDatos().then(() => {

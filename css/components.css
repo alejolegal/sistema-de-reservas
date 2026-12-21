@@ -736,13 +736,12 @@ button.insc-opcion:active { transform: scale(.99); }
 /* Botón flotante de racha (arriba del de WhatsApp) y su menú desplegable */
 .racha-flotante { position: fixed; right: 16px; bottom: 82px; z-index: 91; display: flex; }
 @supports (padding: max(0px)) { .racha-flotante { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 66px); } }
-.racha-flotante .racha-chip { background: var(--marca-oscuro); border-color: rgba(255, 255, 255, .2); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); min-height: 44px; padding: .3rem .75rem .3rem .45rem; }
+.racha-flotante .racha-chip { background: var(--marca-oscuro); border-color: rgba(255, 255, 255, .2); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); min-height: 44px; padding: .3rem .7rem .3rem .5rem; }
 .racha-flotante .racha-chip .fuego.mini { --t: 24px; }
 .racha-chip { position: relative; display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem .25rem .4rem; min-height: 38px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .08); color: var(--blanco); font: inherit; cursor: pointer; transition: transform .15s ease; -webkit-tap-highlight-color: transparent; }
 .racha-chip:active { transform: scale(.94); }
 .racha-chip .fuego.mini { --t: 22px; cursor: inherit; }
 .racha-chip b { font-size: 1.05rem; line-height: 1; font-weight: 900; }
-.racha-chip .racha-chip-txt { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
 .racha-chip.encendida { border-color: var(--fuego-2); }
 .racha-chip.encendida b { color: var(--fuego-3); }
 .racha-chip.peligro .fuego { animation: chip-tiembla 2.4s ease-in-out infinite; }

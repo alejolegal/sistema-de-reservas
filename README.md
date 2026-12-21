@@ -77,7 +77,7 @@ nube** (Supabase) y **panel de gestión** para el dueño y el personal. En produ
     lo visto en `localStorage.rachaVista`), al crear un grupo y al sumarse. Simulación: `rachas.html?demo=1`.
   - **Botón flotante de racha** arriba del de WhatsApp (`Rachas.montarChip`, lo monta `UI.montarRacha` en las páginas
     que cargan `js/rachas.js`: inicio, Mis reservas y turno; no en la propia página Rachas). Chico, como las rachas de las
-    redes: fueguito + número (la mejor racha entre la personal y la de sus grupos) + "Racha". Late hasta que lo tocan la
+    redes: solo fueguito + número (la mejor racha entre la personal y la de sus grupos), sin la palabra "Racha". Late hasta que lo tocan la
     primera vez (`localStorage.rachaChipVisto`). Al tocarlo se abre hacia arriba un menú con su racha, sus grupos (con
     "Invitar" por WhatsApp), "Crear mi grupo", "Invitar amigos" y "Ver todo". (Se probó en el encabezado, pero en PC
     desarmaba el menú.) No hay sección grande de Rachas en el inicio.
