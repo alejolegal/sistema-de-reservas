@@ -302,7 +302,7 @@
                 return `<button type="button" class="slot libre${marcado ? ' seleccionado' : ''}" data-action="hora" data-hora="${h}" aria-pressed="${marcado}">${hora}</button>`;
             }
             const texto = { ocupado: 'Ocupado', fijo: 'Turno fijo', academia: 'Academia', reservando: 'Reservando', vencido: 'Pasó', cerrado: 'Cerrado' }[estado];
-            return `<button type="button" class="slot ${estado}" disabled aria-label="${hora}, ${texto}">${hora}<small>${texto}</small></button>`;
+            return `<button type="button" class="slot ${estado === 'academia' ? 'es-academia' : estado}" disabled aria-label="${hora}, ${texto}">${hora}<small>${texto}</small></button>`;
         }).join('');
 
         let duracion = '';

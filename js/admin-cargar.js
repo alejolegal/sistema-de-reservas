@@ -97,7 +97,7 @@ const AdminCargar = (() => {
                 return `<button type="button" class="slot libre${marcado ? ' seleccionado' : ''}" data-hora="${h}" aria-pressed="${marcado}">${Utils.hhmm(h)}</button>`;
             }
             const texto = { ocupado: 'Ocupado', fijo: 'Fijo', academia: 'Academia', reservando: 'Ocupado', vencido: 'Pasó' }[e] || '';
-            return `<button type="button" class="slot ${e}" disabled>${Utils.hhmm(h)}<small>${texto}</small></button>`;
+            return `<button type="button" class="slot ${e === 'academia' ? 'es-academia' : e}" disabled>${Utils.hhmm(h)}<small>${texto}</small></button>`;
         }).join('');
         $('cg-duracion').innerHTML = maxHoras() > 1
             ? Array.from({ length: maxHoras() }, (_, i) => `<button type="button" class="opcion-duracion${estado.horas === i + 1 ? ' active' : ''}" data-horas="${i + 1}" aria-pressed="${estado.horas === i + 1}">${i + 1} hora${i ? 's' : ''}</button>`).join('')
