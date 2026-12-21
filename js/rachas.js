@@ -15,8 +15,11 @@ const Rachas = (() => {
         if (r.actual > 0 && !r.jugo_esta_semana && !r.turno_esta_semana) return 'peligro';
         return r.actual >= 8 ? 'grande' : r.actual >= 4 ? 'medio' : 'chico';
     }
+    const LLAMAS = '<i class="llama l1"></i><i class="llama l2"></i><i class="llama l3"></i><i class="brasa"></i>';
     const fuego = (r, extra = '') => `<button type="button" class="fuego fuego-${nivel(r)} ${extra}" data-fuego aria-label="Fueguito de la racha: ${r?.actual || 0} semanas">
-        <i class="llama l1"></i><i class="llama l2"></i><i class="llama l3"></i><i class="brasa"></i></button>`;
+        ${LLAMAS}</button>`;
+    // Versión de adorno (va dentro de otros botones, no se toca por separado)
+    const fuegoIcono = (r, extra = '') => `<span class="fuego fuego-${nivel(r)} ${extra}" aria-hidden="true">${LLAMAS}</span>`;
 
     function chispas(host, cantidad = 10) {
         if (UI.sinMovimiento()) return;
@@ -175,32 +178,120 @@ const Rachas = (() => {
         </article>`;
     }
 
-    // ---------- Inicio ----------
-    async function seccionInicio(contenedor) {
-        if (!contenedor) return;
-        let res = null;
-        let mia = null;
-        try { [res, mia] = await Promise.all([Db.rpc('rachas_resumen'), delVisitante()]); } catch (_) { /* nada */ }
-        contenedor.innerHTML = `<div class="rachas-inicio">
-            <div class="rachas-como">
-                <p class="rachas-kicker">Rachas</p>
-                <h2 id="rachas-titulo">Armá tu grupo y no dejen que se apague el fuego</h2>
-                <ol class="rachas-pasos">
-                    <li><b>1</b><span>Creá tu grupo e invitá a tus amigos por WhatsApp.</span></li>
-                    <li><b>2</b><span>Cada semana que alguno del grupo juega, el fuego crece. La lluvia no corta la racha.</span></li>
-                    <li><b>3</b><span>Lleguen a las metas de 4, 8 y 12 semanas: compiten por premios y beneficios.</span></li>
-                </ol>
-            </div>
-            <div class="rachas-lado">
-                ${fuego(mia && mia.actual ? mia : { actual: 5, jugo_esta_semana: true }, 'grande-inicio')}
-                ${mia && mia.total_semanas ? `<p class="rachas-mia">Tu racha: <strong>${plural(mia.actual, 'semana', 'semanas')}</strong></p>` : ''}
-                ${res && res.grupos_vivos ? `<p class="rachas-vivos"><strong>${res.grupos_vivos}</strong> ${res.grupos_vivos === 1 ? 'grupo mantiene' : 'grupos mantienen'} el fuego encendido</p>` : ''}
-                <a class="btn" href="rachas.html">Armar mi grupo</a>
-            </div>
-        </div>`;
-        contenedor.hidden = false;
-        if (mia) revisarFestejo('yo', mia);
+    // ---------- Botón de racha en el encabezado (chico, como las rachas de las redes) ----------
+    // Muestra la mejor racha del visitante (la suya o la de sus grupos). Al tocarlo se despliega
+    // un menú con su racha, sus grupos, invitar amigos y crear grupo.
+    const CLAVE_CHIP = 'rachaChipVisto';
+    let datos = null;      // { mia, grupos, resumen }
+    let cargando = null;
+    let pop = null;
+
+    function cargarDatos() {
+        if (!cargando) {
+            cargando = Promise.all([
+                delVisitante(),
+                misGrupos().catch(() => []),
+                Db.rpc('rachas_resumen').catch(() => null)
+            ]).then(([mia, grupos, resumen]) => (datos = { mia, grupos: grupos || [], resumen }));
+        }
+        return cargando;
     }
 
-    return { delVisitante, tarjeta, seccionInicio, estado, fuego, celebrar, revisarFestejo, misGrupos, tarjetaGrupo, guardarCodigo, codigosGuardados, METAS, textoMeta };
+    // La racha que se muestra en el botón: la más alta entre la personal y la de los grupos.
+    function principal(d) {
+        const lista = [d?.mia, ...(d?.grupos || [])].filter((x) => x && x.actual !== undefined);
+        if (!lista.length) return null;
+        return lista.reduce((m, x) => (x.actual > m.actual ? x : m));
+    }
+
+    function pintarChip(host) {
+        const r = principal(datos);
+        const n = r?.actual || 0;
+        const visto = Utils.local.leer(CLAVE_CHIP, false);
+        const b = host.querySelector('.racha-chip');
+        b.className = `racha-chip${!visto ? ' llama-atencion' : ''}${r && enPeligro(r) ? ' peligro' : ''}${n ? ' encendida' : ''}`;
+        b.innerHTML = `${fuegoIcono(r || { actual: 0 }, 'mini')}<b>${n}</b><span class="racha-chip-txt">Racha</span>`;
+        b.setAttribute('aria-label', n ? `Tu racha: ${plural(n, 'semana', 'semanas')}. Abrir rachas` : 'Rachas: armá tu grupo y no dejen que se apague el fuego');
+    }
+
+    function montarChip(host) {
+        if (!host) return;
+        host.innerHTML = `<button type="button" class="racha-chip llama-atencion" aria-haspopup="dialog" aria-expanded="false">${fuegoIcono({ actual: 0 }, 'mini')}<b>0</b><span class="racha-chip-txt">Racha</span></button>`;
+        const boton = host.querySelector('.racha-chip');
+        boton.addEventListener('click', (e) => { e.stopPropagation(); pop ? cerrarPop() : abrirPop(boton); });
+        cargarDatos().then(() => {
+            pintarChip(host);
+            if (datos.mia) revisarFestejo('yo', datos.mia);
+            datos.grupos.forEach((g) => { guardarCodigo(g.codigo); revisarFestejo(`g:${g.codigo}`, g, g.nombre); });
+        }).catch(() => {});
+    }
+
+    function htmlPop() {
+        const cfg = Config.get();
+        const { mia, grupos, resumen } = datos || { grupos: [] };
+        const r = principal(datos);
+        const invitarApp = Utils.linkCompartir(`Armemos un grupo de racha en ${cfg.nombreComplejo}: si alguno de nosotros juega cada semana, el fuego sigue encendido y competimos por premios y beneficios. Entrá acá: ${location.origin}/rachas.html`);
+        const cabeza = mia && (mia.actual || mia.total_semanas)
+            ? `<div class="racha-pop-yo">${fuego(mia)}<div><p class="racha-pop-n"><strong>${mia.actual}</strong> ${mia.actual === 1 ? 'semana seguida' : 'semanas seguidas'}</p><p>${esc(estado(mia))}</p></div></div>${semanas(mia)}`
+            : `<div class="racha-pop-yo">${fuego(r || { actual: 0 })}<div><p class="racha-pop-n"><strong>Rachas</strong></p><p>Jugá una vez por semana con tus amigos y no dejen que se apague el fuego.</p></div></div>`;
+        const listaGrupos = grupos.length
+            ? `<p class="racha-pop-sub">Tus grupos</p><ul class="racha-pop-grupos">${grupos.slice(0, 4).map((g) => `<li>
+                    ${fuegoIcono(g, 'mini')}
+                    <span class="rpg-nom"><strong>${esc(g.nombre)}</strong><small>${plural(g.actual, 'semana', 'semanas')} · ${plural(g.miembros.length, 'integrante', 'integrantes')}</small></span>
+                    <a class="rpg-inv" href="${esc(Utils.linkCompartir(`Sumate a "${g.nombre}", nuestro grupo de racha en ${cfg.nombreComplejo}: si cualquiera de nosotros juega cada semana, la racha sigue. Competimos por premios y beneficios. Entrá acá: ${linkInvitacion(g)}`))}" target="_blank" rel="noopener">Invitar</a>
+                </li>`).join('')}</ul>`
+            : `<ol class="racha-pop-pasos"><li>Creá tu grupo e invitá a tus amigos por WhatsApp.</li><li>Cada semana que alguno juega, el fuego crece. La lluvia no corta.</li><li>Lleguen a 4, 8 y 12 semanas: compiten por premios y beneficios.</li></ol>`;
+        return `<div class="racha-pop-cab"><p>Rachas</p><button type="button" class="racha-pop-x" data-cerrar aria-label="Cerrar">✕</button></div>
+            ${cabeza}
+            ${listaGrupos}
+            <div class="racha-pop-acciones">
+                <a class="btn btn-chico" href="rachas.html#rp-crear">${grupos.length ? 'Crear otro grupo' : 'Crear mi grupo'}</a>
+                <a class="btn btn-whatsapp btn-chico" href="${esc(invitarApp)}" target="_blank" rel="noopener">Invitar amigos</a>
+            </div>
+            <p class="racha-pop-pie">${resumen && resumen.grupos_vivos ? `<span><b>${resumen.grupos_vivos}</b> ${resumen.grupos_vivos === 1 ? 'grupo mantiene' : 'grupos mantienen'} el fuego encendido</span>` : '<span>Metas de 4, 8 y 12 semanas</span>'}<a href="rachas.html">Ver todo</a></p>`;
+    }
+
+    function ubicarPop(boton) {
+        if (!pop) return;
+        const header = document.getElementById('site-header');
+        const top = header ? header.getBoundingClientRect().bottom : 0;
+        const rb = boton.getBoundingClientRect();
+        pop.style.top = `${Math.max(0, top) + 8}px`;
+        const ancho = pop.offsetWidth;
+        const izq = Math.min(Math.max(12, rb.left + rb.width / 2 - ancho / 2), window.innerWidth - ancho - 12);
+        pop.style.left = `${izq}px`;
+        pop.style.setProperty('--flecha', `${Math.round(rb.left + rb.width / 2 - izq)}px`);
+    }
+
+    async function abrirPop(boton) {
+        Utils.local.guardar(CLAVE_CHIP, true);
+        boton.classList.remove('llama-atencion');
+        boton.setAttribute('aria-expanded', 'true');
+        pop = document.createElement('div');
+        pop.className = 'racha-pop';
+        pop.setAttribute('role', 'dialog');
+        pop.setAttribute('aria-label', 'Rachas');
+        pop.innerHTML = datos ? htmlPop() : '<div class="skeleton"></div>';
+        document.body.appendChild(pop);
+        ubicarPop(boton);
+        requestAnimationFrame(() => pop && pop.classList.add('visible'));
+        const p = pop;
+        if (!datos) { await cargarDatos().catch(() => {}); if (pop === p) { p.innerHTML = htmlPop(); ubicarPop(boton); } }
+        p.addEventListener('click', (e) => { if (e.target.closest('[data-cerrar]')) cerrarPop(); });
+        pop._boton = boton;
+    }
+
+    function cerrarPop() {
+        if (!pop) return;
+        const p = pop;
+        pop = null;
+        p._boton?.setAttribute('aria-expanded', 'false');
+        p.classList.remove('visible');
+        setTimeout(() => p.remove(), 220);
+    }
+    document.addEventListener('click', (e) => { if (pop && !pop.contains(e.target) && !e.target.closest('.racha-chip')) cerrarPop(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarPop(); });
+    window.addEventListener('resize', () => cerrarPop());
+
+    return { delVisitante, tarjeta, montarChip, estado, fuego, celebrar, revisarFestejo, misGrupos, tarjetaGrupo, guardarCodigo, codigosGuardados, METAS, textoMeta };
 })();

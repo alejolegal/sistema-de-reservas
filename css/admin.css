@@ -217,7 +217,7 @@
 .chip-elegir { min-height: 44px; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--borde); background: var(--blanco); font: inherit; font-weight: 600; color: var(--texto); cursor: pointer; }
 .chip-elegir:hover { background: var(--suave); }
 .chip-elegir.active { background: var(--marca); border-color: var(--marca); color: #fff; }
-.cargar .duracion { margin-top: .75rem; }
+.cargar .duracion { margin-top: .75rem; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
 .cargar .resumen-linea { margin: 1rem 0; }
 .cargar .estado-hero h3 { font-size: 1.4rem; margin-bottom: .25rem; }
 .cargar #cg-listo .acciones-reserva { margin-top: .75rem; }
@@ -329,3 +329,18 @@ input[readonly] { background: var(--suave); }
     .profe .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
     .profe .admin-tab { padding: .5rem .2rem; font-size: .88rem; }
 }
+
+/* Cargar turno: turno de la Academia */
+.cg-tipo { display: flex; width: 100%; margin-bottom: .75rem; }
+.cg-tipo button { flex: 1; }
+.cg-tipo button[data-tipo="academia"].active { background: var(--aca-noche); color: var(--aca-volt); }
+.cg-aca { display: flex; flex-direction: column; gap: .35rem; border-radius: 12px; padding: .75rem .9rem; margin-bottom: .75rem; background: var(--aca-noche); color: var(--aca-tinta); }
+.cg-aca[hidden] { display: none; }
+.cg-aca strong { color: var(--aca-volt); }
+.cg-aca small { color: var(--aca-suave); }
+.cg-aca .field { margin: .35rem 0 0; }
+.cg-aca label { color: var(--aca-tinta); }
+.turno.es-academia { background: var(--aca-noche); border-left-color: var(--aca-volt); color: var(--aca-tinta); }
+.turno.es-academia strong { color: var(--aca-volt); }
+.turno.es-academia small { color: var(--aca-suave); }
+.mini-aca { background: var(--aca-volt); color: var(--aca-noche); }

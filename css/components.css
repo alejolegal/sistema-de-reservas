@@ -151,6 +151,8 @@ form[hidden] { display: none; }
 .btn-dia.cerrado { text-decoration: none; }
 .btn-dia.cerrado.active small, .btn-dia.lleno.active small { color: #dfe5f5; }
 .slot.fijo { background: #eef1fb; color: #55624f; border-style: solid; cursor: not-allowed; }
+.slot.academia { background: var(--aca-noche); color: var(--aca-volt); border-color: var(--aca-noche-2); border-style: solid; cursor: not-allowed; }
+.slot.academia small { color: var(--aca-volt); }
 .slot.reservando { background: var(--ambar-claro); color: #8a5a0c; border-color: #f0d28a; cursor: not-allowed; }
 .slot.cerrado { background: #f4f6f0; color: #a9b3a0; cursor: not-allowed; }
 .cancha-body .resumen { margin-top: 1rem; }
@@ -648,19 +650,7 @@ button.insc-opcion:active { transform: scale(.99); }
     .racha-num span br { display: none; }
 }
 
-.rachas-seccion { margin: 0 0 1.5rem; }
-.rachas-inicio { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; align-items: center; background: var(--marca-oscuro); color: var(--blanco); border-radius: var(--radio); padding: 1.4rem; box-shadow: var(--sombra); }
-.rachas-kicker { margin: 0; font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--acento); }
-.rachas-como h2 { margin: .25rem 0 .8rem; font-size: 1.45rem; line-height: 1.2; color: var(--blanco); }
-.rachas-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
-.rachas-pasos li { display: flex; gap: .65rem; align-items: flex-start; }
-.rachas-pasos b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: var(--marca-oscuro); font-size: .85rem; }
-.rachas-pasos span { opacity: .92; }
-.rachas-lado { display: flex; flex-direction: column; align-items: center; gap: .6rem; text-align: center; background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 1.1rem; }
-.rachas-lado p { margin: 0; }
-.rachas-mia strong, .rachas-vivos strong { color: var(--acento); }
-.rachas-lado .btn, .rachas-hero .btn { background: var(--acento); border-color: var(--acento); color: var(--marca-oscuro); font-weight: 800; }
-@media (max-width: 760px) { .rachas-inicio { grid-template-columns: 1fr; } }
+.rachas-hero .btn { background: var(--acento); border-color: var(--acento); color: var(--marca-oscuro); font-weight: 800; }
 
 /* Fueguito: tres llamas en gota + brasa. Solo se animan transform y opacidad. */
 .fuego { --t: 46px; position: relative; flex: none; width: var(--t); height: calc(var(--t) * 1.2); padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -677,7 +667,6 @@ button.insc-opcion:active { transform: scale(.99); }
 .fuego-peligro .l3 { opacity: .3; }
 .fuego-apagado .llama { animation: none; background: var(--fuego-apagado); opacity: .45; }
 .fuego-apagado .brasa { background: var(--fuego-apagado); }
-.fuego.grande-inicio { --t: 84px; }
 .fuego.gigante { --t: 150px; }
 .fuego.soplo { animation: fuego-soplo .55s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes fuego-soplo { 0% { transform: scale(1); } 35% { transform: scale(1.25); } 100% { transform: scale(1); } }
@@ -742,3 +731,60 @@ button.insc-opcion:active { transform: scale(.99); }
 .perfil-invitar span { color: var(--texto-suave); font-size: .92rem; }
 .racha-festejo-num.sube { animation: num-sube .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes num-sube { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* Botón de racha en el encabezado (chico, siempre a la vista) y su menú desplegable */
+.racha-chip-host { margin-left: auto; display: flex; }
+.racha-chip { position: relative; display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem .25rem .4rem; min-height: 38px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .08); color: var(--blanco); font: inherit; cursor: pointer; transition: transform .15s ease; -webkit-tap-highlight-color: transparent; }
+.racha-chip:active { transform: scale(.94); }
+.racha-chip .fuego.mini { --t: 22px; cursor: inherit; }
+.racha-chip b { font-size: 1.05rem; line-height: 1; font-weight: 900; }
+.racha-chip .racha-chip-txt { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+.racha-chip.encendida { border-color: var(--fuego-2); }
+.racha-chip.encendida b { color: var(--fuego-3); }
+.racha-chip.peligro .fuego { animation: chip-tiembla 2.4s ease-in-out infinite; }
+.racha-chip.llama-atencion::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid var(--fuego-2); opacity: 0; animation: chip-pulso 2.2s ease-out infinite; pointer-events: none; }
+@keyframes chip-pulso { 0% { opacity: .9; transform: scale(.92); } 70%, 100% { opacity: 0; transform: scale(1.18); } }
+@keyframes chip-tiembla { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-10deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
+
+.racha-pop { position: fixed; z-index: 1500; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: none; background: var(--marca-oscuro); color: var(--blanco); border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; padding: .85rem 1rem 1rem; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); opacity: 0; transform: translateY(-8px) scale(.97); transform-origin: var(--flecha, 50%) 0; transition: opacity .2s ease, transform .22s cubic-bezier(.3, 1.4, .5, 1); }
+.racha-pop::-webkit-scrollbar { display: none; }
+.racha-pop.visible { opacity: 1; transform: none; }
+.racha-pop p { margin: 0; }
+.racha-pop-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
+.racha-pop-cab p { font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--acento); }
+.racha-pop-x { border: 0; background: rgba(255, 255, 255, .1); color: var(--blanco); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font: inherit; }
+.racha-pop-yo { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; }
+.racha-pop-yo .fuego { --t: 46px; }
+.racha-pop-yo p { font-size: .88rem; opacity: .9; }
+.racha-pop-n { font-size: 1rem !important; opacity: 1 !important; }
+.racha-pop-n strong { font-size: 1.5rem; color: var(--fuego-3); }
+.racha-pop .racha-semanas { max-width: none; margin-bottom: .7rem; }
+.racha-pop-sub { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .7; margin-bottom: .35rem !important; }
+.racha-pop-grupos { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+.racha-pop-grupos li { display: flex; align-items: center; gap: .55rem; background: rgba(255, 255, 255, .07); border-radius: 10px; padding: .45rem .55rem; }
+.racha-pop-grupos .fuego.mini { --t: 24px; cursor: default; }
+.rpg-nom { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.rpg-nom strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpg-nom small { font-size: .75rem; opacity: .75; }
+.rpg-inv { flex: none; font-size: .8rem; font-weight: 700; color: var(--marca-oscuro); background: var(--acento); border-radius: 999px; padding: .3rem .7rem; text-decoration: none; }
+.racha-pop-pasos { margin: 0 0 .8rem; padding-left: 1.1rem; display: grid; gap: .3rem; font-size: .86rem; opacity: .92; }
+.racha-pop-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.racha-pop-acciones .btn { width: 100%; justify-content: center; text-align: center; }
+.racha-pop-acciones .btn:not(.btn-whatsapp) { background: var(--acento); border-color: var(--acento); color: var(--marca-oscuro); font-weight: 800; }
+.racha-pop-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .7rem !important; font-size: .8rem; opacity: .85; }
+.racha-pop-pie b { color: var(--acento); }
+.racha-pop-pie a { color: var(--blanco); font-weight: 700; }
+@media (max-width: 760px) {
+    .header-inner .brand { flex: 1 1 0; min-width: 0; }
+    .brand-text { min-width: 0; }
+    .brand-text strong, .brand-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .racha-chip-host { margin-left: 0; }
+    .header-inner { gap: .4rem; }
+    .nav-toggle { padding: .45rem .6rem; }
+    /* En el celular: fueguito con el número arriba y "Racha" abajo, para que entre al lado del nombre */
+    .racha-chip { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: .25rem; align-items: center; min-height: 38px; padding: .15rem .5rem .15rem .3rem; }
+    .racha-chip .fuego.mini { grid-row: 1 / 3; }
+    .racha-chip b { font-size: 1rem; align-self: end; }
+    .racha-chip .racha-chip-txt { font-size: .5rem; letter-spacing: .05em; align-self: start; line-height: 1.1; }
+}
+@media (max-width: 350px) { .racha-chip .racha-chip-txt { display: none; } .racha-chip b { align-self: center; } }
